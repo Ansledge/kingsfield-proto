@@ -52,6 +52,10 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1.0, 100.0, 0.5) var acceleration_virage := 35.0
 ## Force de la gravité du joueur. Plus grand = on retombe plus vite et les sauts sont plus secs.
 @export_range(0.0, 50.0, 0.5) var gravite := 20.0
+## Hauteur maximale (mètres) d'une marche qu'on monte toute seule en avançant, sans sauter. 0 = coupé. Au-delà, il faut sauter ou escalader.
+@export_range(0.0, 1.0, 0.05) var hauteur_petite_marche := 0.5
+## Vitesse (m/s) à laquelle le joueur s'élève en montant une petite marche, comme sur une pente. Plus grand = la marche est montée plus sèchement, plus petit = plus doux mais plus lent.
+@export_range(0.5, 10.0, 0.5) var vitesse_montee_petite_marche := 3.0
 
 @export_group("Esquive")
 ## Durée totale du déplacement de l'esquive (secondes).
@@ -315,6 +319,7 @@ var _temps_coyote := 0.0
 var _etat := Etat.REPOS
 var _charge := 0.0
 var _flash_charge := 0.0
+var _montee_marche := 0.0
 var _charge_etait_pleine := false
 var _temps_charge := 0.0
 var _materiau_epee := StandardMaterial3D.new()
@@ -1063,6 +1068,7 @@ func _physics_process(delta: float) -> void:
         velocity.y -= gravite * delta
 
     var vitesse_verticale_avant := velocity.y
+    _monter_petite_marche(delta, au_sol)
     move_and_slide()
     _glisser_hors_des_ennemis()
     # Atterrissage après une chute assez rapide : bruit.
@@ -1947,6 +1953,66 @@ func _ajouter_morceau_arc(taille: Vector3, position_morceau: Vector3, angle_x: f
     morceau.material = materiau
     _arc.add_child(morceau)
     return morceau
+
+
+# Petites marches : une marche basse (jusqu'à « hauteur_petite_marche ») se monte comme une pente.
+# Quand on avance contre elle, le joueur s'élève régulièrement (sans gravité) tout en continuant d'avancer,
+# jusqu'à être posé dessus. Les coffres, les ennemis et les objets interactifs ne se montent pas.
+func _monter_petite_marche(delta: float, au_sol: bool) -> void:
+    if hauteur_petite_marche <= 0.0 or _accroche or _temps_hissage >= 0.0 or _grappin_actif:
+        _montee_marche = 0.0
+        return
+    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+    var direction := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+    direction.y = 0.0
+    var veut_avancer := entree.length() >= 0.3 and direction.length() >= 0.1 and not _penche_actif
+    var vitesse_horizontale := Vector2(velocity.x, velocity.z).length()
+    # En train de monter : on s'élève et on continue d'avancer.
+    if _montee_marche > 0.0:
+        # Un saut ou l'arrêt du mouvement interrompt la montée.
+        if not veut_avancer or velocity.y > 0.1:
+            _montee_marche = 0.0
+            return
+        direction = direction.normalized()
+        var pas := minf(_montee_marche, vitesse_montee_petite_marche * delta)
+        global_position.y += pas
+        _montee_marche -= pas
+        var vitesse := maxf(vitesse_horizontale, vitesse_marche * 0.8)
+        velocity.x = direction.x * vitesse
+        velocity.z = direction.z * vitesse
+        velocity.y = 0.0
+        return
+    if not au_sol or velocity.y > 0.1 or not veut_avancer:
+        return
+    direction = direction.normalized()
+    var motion := direction * (0.12 + vitesse_horizontale * delta)
+    # Rien devant : pas de marche à monter.
+    var devant := KinematicCollision3D.new()
+    if not test_move(global_transform, motion, devant):
+        return
+    var obstacle := devant.get_collider() as Node
+    if obstacle != null and (obstacle.is_in_group(&"interactif") or obstacle.is_in_group(&"ennemi") or obstacle.has_method(&"prendre_coup")):
+        return
+    var h := hauteur_petite_marche
+    # De la place au-dessus de la tête pour se lever.
+    if test_move(global_transform, Vector3.UP * h):
+        return
+    # On vérifie que le dessus de la marche est libre et plat (sinon c'est un mur, pas une marche).
+    var ecart := devant.get_travel().length()
+    var avance := direction * (ecart + _capsule.radius + 0.05)
+    var leve := global_transform.translated(Vector3.UP * h)
+    if test_move(leve, avance):
+        return
+    var resultat := KinematicCollision3D.new()
+    var apres := leve.translated(avance)
+    if not test_move(apres, Vector3.DOWN * (h + 0.05), resultat):
+        return
+    if resultat.get_normal().y < 0.7:
+        return
+    var gain := h + resultat.get_travel().y
+    if gain < 0.02 or gain > h:
+        return
+    _montee_marche = gain + 0.02
 
 
 # Flash blanc sur toutes les pièces de l'arbalète (même principe que l'épée).

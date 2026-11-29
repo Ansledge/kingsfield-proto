@@ -159,13 +159,13 @@ material = SubResource("StandardMaterial3D_atelier")
 [node name="PlateformeB" type="CSGBox3D" parent="AtelierSaut" unique_id=1838799726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.25, 7)
 use_collision = true
-size = Vector3(1.5, 0.5, 2)
+size = Vector3(1.5, 0.4, 2)
 material = SubResource("StandardMaterial3D_atelier")
 
 [node name="PlateformeC" type="CSGBox3D" parent="AtelierSaut" unique_id=1393131309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.25, 7)
 use_collision = true
-size = Vector3(1.5, 0.5, 2)
+size = Vector3(1.5, 0.3, 2)
 material = SubResource("StandardMaterial3D_atelier")
 
 [node name="MurSalleGauche" type="CSGBox3D" parent="." unique_id=1495745845]
