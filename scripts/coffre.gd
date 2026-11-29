@@ -1,0 +1,305 @@
+@tool
+extends StaticBody3D
+
+# Un coffre fermé, avec un couvercle qui s'ouvre. On le regarde de près et on appuie sur la touche
+# d'interaction : il s'ouvre une seule fois et donne son contenu au joueur : potions, équipement
+# (qui débloque une compétence), paquet de carreaux ou clé. Tout ce qu'on peut ramasser dans le niveau
+# peut être mis dans un coffre.
+
+# Doit rester dans le même ordre que dans objet_soin.gd et joueur.gd.
+enum TypeObjet { PETITE_POTION, GRANDE_POTION, POTION_MAGIE }
+enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE }
+
+## Ce que contient le coffre : une potion, un équipement (débloque une compétence), un paquet de carreaux ou une clé.
+@export var contenu: Contenu = Contenu.POTION:
+    set(valeur):
+        contenu = valeur
+        _mettre_a_jour_etiquette()
+        notify_property_list_changed()
+## Quel équipement le coffre contient (si le contenu est un équipement).
+@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues") var type_equipement := 0:
+    set(valeur):
+        type_equipement = valeur
+        _mettre_a_jour_etiquette()
+## Places ajoutées au carquois (si le contenu est un paquet de carreaux).
+@export_range(1, 10, 1) var places_carquois := 1:
+    set(valeur):
+        places_carquois = valeur
+        _mettre_a_jour_etiquette()
+## Identifiant de la clé (si le contenu est une clé) : rouge, bleu, vert ou jaune, comme la porte à ouvrir.
+@export var identifiant_cle := "rouge":
+    set(valeur):
+        identifiant_cle = valeur
+        _mettre_a_jour_etiquette()
+
+@export var type_objet: TypeObjet = TypeObjet.PETITE_POTION:
+    set(valeur):
+        type_objet = valeur
+        _mettre_a_jour_etiquette()
+@export_range(1, 10, 1) var quantite := 1:
+    set(valeur):
+        quantite = valeur
+        _mettre_a_jour_etiquette()
+@export_range(0.1, 3.0, 0.05) var duree_ouverture := 0.7
+
+const NOMS := ["petite potion", "grande potion", "potion de magie"]
+const NOMS_EQUIPEMENTS := ["épée", "couteau", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues"]
+const ANGLE_OUVERT := 110.0
+
+var _ouvert := false
+var _pret := false
+var _restant := 0
+var _objet_visible: Node3D
+var _pivot_couvercle := Node3D.new()
+var _etiquette: Label3D
+
+
+func _ready() -> void:
+    if not Engine.is_editor_hint():
+        add_to_group(&"interactif")
+
+    var forme := CollisionShape3D.new()
+    var boite := BoxShape3D.new()
+    boite.size = Vector3(1.0, 0.6, 0.6)
+    forme.shape = boite
+    add_child(forme)
+
+    var bois := _materiau(Color(0.45, 0.28, 0.12))
+    var metal := _materiau(Color(0.2, 0.2, 0.22))
+    var or_ := _materiau(Color(0.85, 0.7, 0.2))
+
+    # Le bas du coffre.
+    _ajouter_boite(self, Vector3(1.0, 0.4, 0.6), Vector3(0.0, -0.1, 0.0), bois)
+    _ajouter_boite(self, Vector3(1.04, 0.08, 0.64), Vector3(0.0, -0.2, 0.0), metal)
+
+    # Le couvercle tourne autour d'une charnière à l'arrière, en haut du bas du coffre.
+    _pivot_couvercle.position = Vector3(0.0, 0.1, 0.3)
+    add_child(_pivot_couvercle)
+    _ajouter_boite(_pivot_couvercle, Vector3(1.0, 0.2, 0.6), Vector3(0.0, 0.1, -0.3), bois)
+    _ajouter_boite(_pivot_couvercle, Vector3(1.04, 0.06, 0.64), Vector3(0.0, 0.1, -0.3), metal)
+
+    # Serrure dorée sur la face avant.
+    _ajouter_boite(self, Vector3(0.14, 0.16, 0.05), Vector3(0.0, 0.08, -0.31), or_)
+
+    # Dans l'éditeur seulement : un texte au-dessus du coffre rappelle son contenu.
+    # La serrure dorée est sur la face avant (le côté par où on l'ouvre).
+    if Engine.is_editor_hint():
+        _etiquette = Label3D.new()
+        _etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        _etiquette.pixel_size = 0.006
+        _etiquette.position = Vector3(0.0, 0.8, 0.0)
+        _etiquette.modulate = Color(1.0, 0.9, 0.5)
+        _etiquette.outline_size = 10
+        add_child(_etiquette)
+        _mettre_a_jour_etiquette()
+
+
+# N'affiche dans l'inspecteur que les réglages du contenu choisi.
+func _validate_property(propriete: Dictionary) -> void:
+    var visible_ := true
+    match propriete.name:
+        &"type_objet", &"quantite":
+            visible_ = contenu == Contenu.POTION
+        &"type_equipement":
+            visible_ = contenu == Contenu.EQUIPEMENT
+        &"places_carquois":
+            visible_ = contenu == Contenu.CARREAUX
+        &"identifiant_cle":
+            visible_ = contenu == Contenu.CLE
+    if not visible_:
+        propriete.usage = PROPERTY_USAGE_NO_EDITOR
+
+
+func _nom_contenu() -> String:
+    match contenu:
+        Contenu.EQUIPEMENT:
+            return NOMS_EQUIPEMENTS[type_equipement]
+        Contenu.CARREAUX:
+            return "carreaux"
+        Contenu.CLE:
+            return "clé %s" % identifiant_cle
+    return NOMS[type_objet]
+
+
+func _mettre_a_jour_etiquette() -> void:
+    if _etiquette == null:
+        return
+    var texte := _nom_contenu()
+    if contenu == Contenu.POTION:
+        texte = "%s x%d" % [texte, quantite]
+    elif contenu == Contenu.CARREAUX:
+        texte = "%s +%d" % [texte, places_carquois]
+    _etiquette.text = "Coffre : %s" % texte
+
+
+func _materiau(couleur: Color) -> StandardMaterial3D:
+    var materiau := StandardMaterial3D.new()
+    materiau.albedo_color = couleur
+    return materiau
+
+
+func _ajouter_boite(parent: Node, taille: Vector3, position_boite: Vector3, materiau: Material) -> void:
+    var boite := CSGBox3D.new()
+    boite.size = taille
+    boite.position = position_boite
+    boite.material = materiau
+    parent.add_child(boite)
+
+
+func texte_interaction() -> String:
+    if not _ouvert:
+        return "Ouvrir le coffre"
+    if not _pret:
+        return ""
+    if _restant > 0:
+        return "Prendre : %s" % _nom_contenu()
+    return ""
+
+
+# Première fois : le coffre s'ouvre et on voit son contenu à l'intérieur.
+# Ensuite : on prend le contenu avec la même touche.
+func interagir(joueur: Node) -> void:
+    if not _ouvert:
+        _ouvrir()
+    elif _pret and _restant > 0:
+        if joueur.has_method(&"ouvrir_focus"):
+            joueur.call(&"ouvrir_focus", self)
+        else:
+            _prendre(joueur)
+
+
+func _ouvrir() -> void:
+    _ouvert = true
+    _restant = quantite if contenu == Contenu.POTION else 1
+    var tween := create_tween()
+    tween.tween_property(_pivot_couvercle, "rotation_degrees:x", ANGLE_OUVERT, duree_ouverture) \
+            .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    # La fiole apparaît quand le couvercle a fini de s'ouvrir.
+    tween.finished.connect(_faire_apparaitre_objet)
+
+
+func _faire_apparaitre_objet() -> void:
+    _pret = true
+    _objet_visible = _creer_objet_visuel()
+    _objet_visible.position = Vector3(0.0, 0.12, 0.0)
+    add_child(_objet_visible)
+    var echelle := 1.0
+    if contenu == Contenu.EQUIPEMENT:
+        echelle = 0.6
+    elif contenu == Contenu.CARREAUX:
+        echelle = 0.8
+    # Petit effet de pop : l'objet grossit rapidement.
+    _objet_visible.scale = Vector3.ONE * 0.01
+    create_tween().tween_property(_objet_visible, "scale", Vector3.ONE * echelle, 0.25) \
+            .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# Construit l'objet que le coffre contient : un simple décor, pas ramassable tout seul.
+func _creer_objet_visuel() -> Node3D:
+    var objet: Node3D
+    match contenu:
+        Contenu.EQUIPEMENT:
+            objet = load("res://scripts/equipement.gd").new()
+            objet.type_equipement = type_equipement
+        Contenu.CARREAUX:
+            objet = load("res://scripts/carreaux.gd").new()
+        Contenu.CLE:
+            objet = load("res://scripts/cle.gd").new()
+            objet.identifiant = identifiant_cle
+        _:
+            var script_objet: GDScript = load("res://scripts/objet_soin.gd")
+            objet = script_objet.new()
+            objet.visuel_seulement = true
+            objet.type_objet = int(type_objet)
+    if contenu != Contenu.POTION:
+        objet.decor = true
+        objet.collision_layer = 0
+        objet.collision_mask = 0
+    return objet
+
+
+# --- Focus : l'objet est montré au centre de l'écran (jeu en pause) avant d'être pris. ---
+func nom_focus() -> String:
+    var nom := _nom_contenu()
+    nom = nom.substr(0, 1).to_upper() + nom.substr(1)
+    if contenu == Contenu.POTION and quantite > 1:
+        nom += " x%d" % quantite
+    return nom
+
+
+func taille_focus() -> float:
+    match contenu:
+        Contenu.EQUIPEMENT:
+            return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6][type_equipement]
+        Contenu.CARREAUX:
+            return 0.42
+        Contenu.CLE:
+            return 0.4
+    return [0.38, 0.55, 0.44][type_objet]
+
+
+func focus_cacher(cache: bool) -> void:
+    if _objet_visible != null:
+        _objet_visible.visible = not cache
+
+
+func position_focus() -> Vector3:
+    if _objet_visible != null:
+        return _objet_visible.global_position
+    return global_position + Vector3.UP * 0.3
+
+
+func creer_visuel_focus() -> Node3D:
+    return _creer_objet_visuel()
+
+
+func confirmer_focus(joueur: Node) -> void:
+    _prendre(joueur)
+
+
+func _prendre(joueur: Node) -> void:
+    if contenu != Contenu.POTION:
+        _prendre_autre(joueur)
+        return
+    if not joueur.has_method(&"ramasser_objet"):
+        return
+    var recu := 0
+    for i in _restant:
+        if joueur.call(&"ramasser_objet", int(type_objet)):
+            recu += 1
+        else:
+            break
+    # Sac plein : le contenu reste dans le coffre.
+    if recu == 0:
+        if joueur.has_method(&"annoncer"):
+            joueur.call(&"annoncer", "Sac plein")
+        return
+    _restant -= recu
+    if _restant <= 0 and _objet_visible != null:
+        _objet_visible.queue_free()
+        _objet_visible = null
+    var texte := "Obtenu : %s x%d" % [NOMS[type_objet].substr(0, 1).to_upper() + NOMS[type_objet].substr(1), recu]
+    if joueur.has_method(&"notifier"):
+        joueur.call(&"notifier", texte)
+    elif joueur.has_method(&"annoncer"):
+        joueur.call(&"annoncer", texte)
+
+
+# Équipement, carreaux ou clé : un seul objet, pris d'un coup. Le joueur annonce lui-même ce qu'il obtient.
+func _prendre_autre(joueur: Node) -> void:
+    var pris := false
+    match contenu:
+        Contenu.EQUIPEMENT:
+            pris = joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", type_equipement)
+        Contenu.CARREAUX:
+            pris = joueur.has_method(&"agrandir_carquois") and joueur.call(&"agrandir_carquois", places_carquois)
+        Contenu.CLE:
+            pris = joueur.has_method(&"ramasser_cle") and joueur.call(&"ramasser_cle", identifiant_cle)
+            if not pris and joueur.has_method(&"annoncer"):
+                joueur.call(&"annoncer", "Tu as déjà cette clé")
+    if not pris:
+        return
+    _restant = 0
+    if _objet_visible != null:
+        _objet_visible.queue_free()
+        _objet_visible = null

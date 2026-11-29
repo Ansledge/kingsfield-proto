@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://c4gqpp1e206f3"]
+
+[ext_resource type="Script" uid="uid://c5ci17x2stji5" path="res://scripts/joueur.gd" id="1_joueur"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_joueur"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
+size = Vector3(1.4, 1.6, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sens"]
+albedo_color = Color(0.2, 0.5, 1, 1)
+
+[node name="Joueur" type="CharacterBody3D" unique_id=698812437]
+script = ExtResource("1_joueur")
+freinage = 25.0
+acceleration_virage = 50.0
+duree_esquive = 0.4
+duree_invincibilite = 0.0
+penche_distance = 0.9
+penche_hauteur = 0.7
+delai_reaccroche = 0.4
+hauteur_hissage = 1.5
+duree_hissage = 0.5
+vitesse_saut = 8.0
+portee_interaction = 1.8
+degats_coup = 3
+duree_charge_pleine = 3.0
+multiplicateur_charge = 4.0
+marche_pendant_charge = 1.0
+duree_bandage_plein = 3.0
+degats_fleche = 5
+fleches_max = 1
+delai_recharge_fleche = 20.0
+ralenti_vitesse = 0.15000000000000002
+ralenti_duree = 3.0
+inertie_elan_grappin = 0.5
+magie_max = 30.0
+rayon_bruit_tir = 3.5
+rayon_bruit_course = 20.0
+rayon_bruit_marche = 12.0
+rayon_bruit_chute = 20.0
+points_de_vie_max = 50
+duree_noir_reapparition = 1.5
+endurance_max = 25.0
+cout_coup = 10.0
+cout_course = 7.5
+cout_esquive = 10.0
+cout_saut_mur = 10.0
+delai_regeneration = 1.5
+vitesse_regeneration = 20.0
+
+[node name="Forme" type="CollisionShape3D" parent="." unique_id=1848525148]
+shape = SubResource("CapsuleShape3D_joueur")
+
+[node name="Tete" type="Node3D" parent="." unique_id=49007745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="Camera" type="Camera3D" parent="Tete" unique_id=1538835927]
+current = true
+
+[node name="PivotEpee" type="Node3D" parent="Tete/Camera" unique_id=1905075138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.35, -0.5)
+
+[node name="Epee" type="CSGBox3D" parent="Tete/Camera/PivotEpee" unique_id=1517205238]
+transform = Transform3D(1, 0, 0, 0, 0.34202012, -0.93969256, 0, 0.93969256, 0.34202012, 0, 0, -0.45)
+size = Vector3(0.08, 0.08, 0.9)
+
+[node name="ZoneCoup" type="Area3D" parent="." unique_id=453357340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -1)
+
+[node name="Forme" type="CollisionShape3D" parent="ZoneCoup" unique_id=1915754125]
+shape = SubResource("BoxShape3D_zone")
+
+[node name="IndicateurSens" type="Node3D" parent="." unique_id=1615925469]
+
+[node name="Tige" type="CSGBox3D" parent="IndicateurSens" unique_id=687005842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.1)
+size = Vector3(0.15, 0.15, 1.6)
+material = SubResource("StandardMaterial3D_sens")
+
+[node name="Pointe" type="CSGBox3D" parent="IndicateurSens" unique_id=1497608064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -2)
+size = Vector3(0.5, 0.15, 0.3)
+material = SubResource("StandardMaterial3D_sens")

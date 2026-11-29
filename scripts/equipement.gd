@@ -1,0 +1,176 @@
+@tool
+extends Area3D
+
+# Un équipement posé dans le niveau. On le vise et on appuie sur la touche d'interaction pour le
+# ramasser : la compétence correspondante se débloque (voir « Équipements » dans le joueur).
+
+enum Type { EPEE, COUTEAU, ARBALETE, GRAPPIN, LUNETTES, BOTTES }
+
+const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues"]
+
+## Quel équipement est posé ici. Le joueur débloque la compétence correspondante en le ramassant.
+@export var type_equipement := Type.EPEE:
+    set(valeur):
+        type_equipement = valeur
+        _construire_visuel()
+
+var _visuel: Node3D
+
+
+func _ready() -> void:
+    if not Engine.is_editor_hint() and not decor:
+        add_to_group(&"interactif")
+    var forme := CollisionShape3D.new()
+    var sphere := SphereShape3D.new()
+    sphere.radius = 0.5
+    forme.shape = sphere
+    forme.position.y = 0.15
+    add_child(forme)
+    if not Engine.is_editor_hint() and not decor:
+        _poser_au_sol.call_deferred()
+        load("res://scripts/lueur_objet.gd").ajouter(self)
+    _construire_visuel()
+
+
+func _construire_visuel() -> void:
+    if not is_inside_tree():
+        return
+    if _visuel != null:
+        _visuel.queue_free()
+    _visuel = Node3D.new()
+    add_child(_visuel)
+    var acier := _materiau(Color(0.75, 0.78, 0.82))
+    var bois := _materiau(Color(0.45, 0.3, 0.15))
+    var sombre := _materiau(Color(0.25, 0.25, 0.28))
+    # Posé à plat sur le sol (épée, couteau, grappin, lunettes : couchés ; l'arbalète l'est déjà).
+    var hauteur_pose := 0.04
+    match type_equipement:
+        Type.EPEE:
+            _visuel.rotation_degrees.x = 90.0
+            hauteur_pose = 0.03
+        Type.COUTEAU:
+            _visuel.rotation_degrees.x = 90.0
+            hauteur_pose = 0.025
+        Type.GRAPPIN:
+            hauteur_pose = 0.07
+        Type.LUNETTES:
+            _visuel.rotation_degrees.x = 90.0
+            hauteur_pose = 0.02
+        Type.BOTTES:
+            hauteur_pose = 0.1
+    _visuel.position.y = hauteur_pose
+    match type_equipement:
+        Type.EPEE:
+            _boite(Vector3(0.07, 0.75, 0.02), Vector3(0.0, 0.1, 0.0), acier)
+            _boite(Vector3(0.3, 0.05, 0.05), Vector3(0.0, -0.28, 0.0), sombre)
+            _boite(Vector3(0.06, 0.2, 0.06), Vector3(0.0, -0.4, 0.0), bois)
+        Type.COUTEAU:
+            _boite(Vector3(0.05, 0.3, 0.015), Vector3(0.0, 0.08, 0.0), acier)
+            _boite(Vector3(0.12, 0.03, 0.04), Vector3(0.0, -0.08, 0.0), sombre)
+            _boite(Vector3(0.05, 0.14, 0.05), Vector3(0.0, -0.17, 0.0), bois)
+        Type.ARBALETE:
+            _boite(Vector3(0.07, 0.08, 0.55), Vector3(0.0, 0.0, 0.0), bois)
+            _boite(Vector3(0.55, 0.04, 0.05), Vector3(0.0, 0.03, -0.2), sombre)
+            _boite(Vector3(0.03, 0.03, 0.4), Vector3(0.0, 0.07, -0.05), acier)
+        Type.GRAPPIN:
+            var corps := CSGCylinder3D.new()
+            corps.radius = 0.07
+            corps.height = 0.3
+            corps.rotation_degrees.x = 90.0
+            corps.material = sombre
+            _visuel.add_child(corps)
+            _boite(Vector3(0.05, 0.05, 0.18), Vector3(0.0, 0.0, -0.22), acier)
+            _boite(Vector3(0.12, 0.04, 0.04), Vector3(0.0, 0.0, -0.32), acier)
+        Type.LUNETTES:
+            var verre := _materiau(Color(0.55, 0.4, 1.0))
+            for cote in [-1.0, 1.0]:
+                var anneau := CSGTorus3D.new()
+                anneau.inner_radius = 0.07
+                anneau.outer_radius = 0.11
+                anneau.rotation_degrees.x = 90.0
+                anneau.position = Vector3(cote * 0.13, 0.0, 0.0)
+                anneau.material = verre
+                _visuel.add_child(anneau)
+            _boite(Vector3(0.1, 0.03, 0.03), Vector3(0.0, 0.0, 0.0), sombre)
+        Type.BOTTES:
+            var cuir := _materiau(Color(0.5, 0.3, 0.15))
+            var or_ := _materiau(Color(0.9, 0.75, 0.25))
+            for cote in [-1.0, 1.0]:
+                _boite(Vector3(0.12, 0.2, 0.12), Vector3(cote * 0.12, 0.1, 0.03), cuir)
+                _boite(Vector3(0.13, 0.07, 0.28), Vector3(cote * 0.12, 0.0, -0.04), cuir)
+                _boite(Vector3(0.14, 0.03, 0.14), Vector3(cote * 0.12, 0.2, 0.03), or_)
+    if Engine.is_editor_hint():
+        var etiquette := Label3D.new()
+        etiquette.text = "Équipement : %s" % NOMS[type_equipement]
+        etiquette.pixel_size = 0.004
+        etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        etiquette.position = Vector3(0.0, 0.7, 0.0)
+        _visuel.add_child(etiquette)
+
+
+func _boite(taille: Vector3, position_: Vector3, materiau: StandardMaterial3D) -> void:
+    var boite := CSGBox3D.new()
+    boite.size = taille
+    boite.position = position_
+    boite.material = materiau
+    _visuel.add_child(boite)
+
+
+func _materiau(couleur: Color) -> StandardMaterial3D:
+    var materiau := StandardMaterial3D.new()
+    materiau.albedo_color = couleur
+    return materiau
+
+
+
+func texte_interaction() -> String:
+    return "Ramasser : %s" % NOMS[type_equipement]
+
+
+func interagir(joueur: Node) -> void:
+    if joueur.has_method(&"ouvrir_focus"):
+        joueur.call(&"ouvrir_focus", self)
+    else:
+        confirmer_focus(joueur)
+
+
+# --- Focus : l'objet est montré au centre de l'écran (jeu en pause) avant d'être pris. ---
+func nom_focus() -> String:
+    return NOMS[type_equipement]
+
+
+func focus_cacher(cache: bool) -> void:
+    visible = not cache
+
+
+func taille_focus() -> float:
+    return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6][type_equipement]
+
+
+func creer_visuel_focus() -> Node3D:
+    var script: GDScript = get_script()
+    var copie = script.new()
+    copie.decor = true
+    copie.type_equipement = type_equipement
+    return copie
+
+
+func confirmer_focus(joueur: Node) -> void:
+    if joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", int(type_equipement)):
+        queue_free()
+
+
+## Sert aux coffres : l'objet est juste montré dans le coffre (pas de pose au sol).
+var decor := false
+
+
+# L'objet est posé sur le sol, immobile : au lancement, il descend jusqu'au sol sous lui.
+func _poser_au_sol() -> void:
+    await get_tree().physics_frame
+    if not is_inside_tree():
+        return
+    var requete := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 6.0)
+    requete.collide_with_areas = false
+    var touche := get_world_3d().direct_space_state.intersect_ray(requete)
+    if not touche.is_empty():
+        global_position.y = touche.position.y

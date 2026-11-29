@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bb8aes11kwmag"]
+
+[ext_resource type="Script" uid="uid://blv7d0r5c0g2x" path="res://scripts/ennemi.gd" id="1_ennemi"]
+[ext_resource type="Script" uid="uid://cfqbv0a7af35t" path="res://scripts/point_routine.gd" id="2_point"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_garde"]
+radius = 0.45
+height = 1.8
+
+[node name="Garde" type="CharacterBody3D" unique_id=1441397668]
+script = ExtResource("1_ennemi")
+reapparait = false
+portee_vision = 30.0
+angle_vision = 40.0
+portee_peripherique = 7.0
+angle_peripherique = 80.0
+afficher_cone_vision = false
+courbe_reperage = 4.0
+hauteur_sans_effet = 5.0
+hauteur_invisible = 10.0
+vitesse_enquete = 1.5999999999999999
+duree_regard_enquete = 6.0
+duree_affichage_alerte = 2.5
+distance_suivi_alerte = 20.0
+vitesse_oubli = 0.3
+vitesse_poursuite = 3.0
+vitesse_trace = 2.5
+delai_perte_joueur = 4.0
+duree_recherche = 20.0
+jauge_depart_recherche = 0.95
+pause_balade = 1.0
+facteur_reperage_recherche = 1.0
+afficher_timers = false
+duree_elan = 0.4
+
+[node name="Forme" type="CollisionShape3D" parent="." unique_id=1078449994]
+shape = SubResource("CapsuleShape3D_garde")
+
+[node name="Poste" type="Marker3D" parent="." unique_id=884904259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+script = ExtResource("2_point")

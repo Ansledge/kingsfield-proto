@@ -1,0 +1,61 @@
+extends Area3D
+
+# Le corps d'un ennemi mort qui porte un butin. On le vise de près et on appuie sur la touche d'interaction
+# pour le fouiller : l'objet s'affiche en grand (focus) puis rejoint le joueur. Le vrai objet est caché dans le
+# corps (un objet ramassable normal, mais invisible et sans collision) : c'est lui qui sait comment être pris.
+# Créé par ennemi.gd à la mort de l'ennemi.
+
+var _objet: Node3D
+
+
+# L'objet doit être configuré (decor = true, etc.) AVANT cet appel.
+func preparer(objet: Node3D) -> void:
+	_objet = objet
+	_objet.visible = false
+	add_child(_objet)
+	var forme := CollisionShape3D.new()
+	var boite := BoxShape3D.new()
+	boite.size = Vector3(1.1, 1.9, 1.1)
+	forme.shape = boite
+	add_child(forme)
+	add_to_group(&"interactif")
+
+
+func texte_interaction() -> String:
+	return "Fouiller"
+
+
+func interagir(joueur: Node) -> void:
+	if joueur.has_method(&"ouvrir_focus"):
+		joueur.call(&"ouvrir_focus", self)
+	else:
+		confirmer_focus(joueur)
+
+
+func nom_focus() -> String:
+	return str(_objet.call(&"nom_focus"))
+
+
+func taille_focus() -> float:
+	return float(_objet.call(&"taille_focus"))
+
+
+func creer_visuel_focus() -> Node3D:
+	return _objet.call(&"creer_visuel_focus")
+
+
+# Le corps ne bouge pas : rien à cacher.
+func focus_cacher(_cache: bool) -> void:
+	pass
+
+
+# L'objet est au niveau du corps.
+func position_focus() -> Vector3:
+	return global_position
+
+
+func confirmer_focus(joueur: Node) -> void:
+	_objet.call(&"confirmer_focus", joueur)
+	# Pris : l'objet s'est supprimé, le corps n'a plus rien à donner.
+	if _objet.is_queued_for_deletion():
+		queue_free()

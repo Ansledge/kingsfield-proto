@@ -1,0 +1,359 @@
+[gd_scene format=3 uid="uid://j5d8u6yuipp1"]
+
+[ext_resource type="Script" uid="uid://berybh6o6xagj" path="res://scripts/porte.gd" id="5_porte"]
+[ext_resource type="Script" uid="uid://dbtc50fsu62cm" path="res://scripts/objet_soin.gd" id="9_objet"]
+[ext_resource type="Script" uid="uid://dxfobg36i6ft4" path="res://scripts/interrupteur.gd" id="12_interrupteur"]
+[ext_resource type="Script" uid="uid://d1d6cdlfr8hnc" path="res://scripts/horloge.gd" id="15_horloge"]
+[ext_resource type="Script" uid="uid://d4ht1cfmm3cin" path="res://scripts/navigation_niveau.gd" id="18_nav"]
+[ext_resource type="Script" uid="uid://c8eo2ygmudhrp" path="res://scripts/equipement.gd" id="19_equipement"]
+[ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="20_garde"]
+[ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="21_joueur"]
+
+[sub_resource type="Environment" id="Environment_niveau"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_salle_libre"]
+albedo_color = Color(0.75, 0.3, 0.55, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_salle_mur"]
+albedo_color = Color(0.45, 0.5, 0.62, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_salle_sol"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_salle_tour"]
+albedo_color = Color(0.85, 0.4, 0.2, 1)
+
+[node name="Niveau1" type="Node3D" unique_id=705240848]
+
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=1837260848]
+transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.7070999, 0, 5, 0)
+
+[node name="Environnement" type="WorldEnvironment" parent="." unique_id=1367744340]
+environment = SubResource("Environment_niveau")
+
+[node name="Navigation" type="Node" parent="." unique_id=1737862386]
+script = ExtResource("18_nav")
+
+[node name="Horloge" type="Node" parent="." unique_id=55061017]
+script = ExtResource("15_horloge")
+
+[node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 6)
+possede_epee = false
+possede_couteau = false
+possede_arbalete = false
+possede_grappin = false
+possede_lunettes = false
+possede_bottes = false
+
+[node name="Depart" type="Node3D" parent="." unique_id=1428165313]
+
+[node name="Promontoire" type="CSGBox3D" parent="Depart" unique_id=1621294800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 1.5)
+use_collision = true
+size = Vector3(8, 4, 13)
+material = SubResource("StandardMaterial3D_salle_libre")
+
+[node name="MurOuest" type="CSGBox3D" parent="Depart" unique_id=278247708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 6.1, 4.3)
+use_collision = true
+size = Vector3(0.4, 4, 8.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurEst" type="CSGBox3D" parent="Depart" unique_id=498160084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 6.1, 4.3)
+use_collision = true
+size = Vector3(0.4, 4, 8.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurSud" type="CSGBox3D" parent="Depart" unique_id=101183317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 8.2)
+use_collision = true
+size = Vector3(8.8, 4, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Plafond" type="CSGBox3D" parent="Depart" unique_id=581351007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 4.2)
+use_collision = true
+size = Vector3(8.8, 0.2, 8.6)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Salle1" type="Node3D" parent="." unique_id=556493907]
+
+[node name="Sol" type="CSGBox3D" parent="Salle1" unique_id=821558566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+use_collision = true
+size = Vector3(20, 0.2, 30)
+material = SubResource("StandardMaterial3D_salle_sol")
+
+[node name="MurOuest" type="CSGBox3D" parent="Salle1" unique_id=482949271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 4.1, -15)
+use_collision = true
+size = Vector3(0.4, 8, 30.8)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurEst" type="CSGBox3D" parent="Salle1" unique_id=684585892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 4.1, -15)
+use_collision = true
+size = Vector3(0.4, 8, 30.8)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurSudGauche" type="CSGBox3D" parent="Salle1" unique_id=1181443703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 4.1, 0)
+use_collision = true
+size = Vector3(9.4, 8, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurSudDroite" type="CSGBox3D" parent="Salle1" unique_id=1104565234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 4.1, 0)
+use_collision = true
+size = Vector3(9.4, 8, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="LinteauSud" type="CSGBox3D" parent="Salle1" unique_id=683973547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.55, 0)
+use_collision = true
+size = Vector3(2, 1.1, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurNordGauche" type="CSGBox3D" parent="Salle1" unique_id=330163318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 4.1, -30.2)
+use_collision = true
+size = Vector3(9.4, 8, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurNordDroite" type="CSGBox3D" parent="Salle1" unique_id=892354317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 4.1, -30.2)
+use_collision = true
+size = Vector3(9.4, 8, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="LinteauNord" type="CSGBox3D" parent="Salle1" unique_id=687917727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.55, -30.2)
+use_collision = true
+size = Vector3(2, 5.1, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="PilierA" type="CSGBox3D" parent="Salle1" unique_id=537587380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.1, -5)
+use_collision = true
+size = Vector3(1.2, 4, 1.2)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="PilierB" type="CSGBox3D" parent="Salle1" unique_id=1141946635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.1, -19)
+use_collision = true
+size = Vector3(1.2, 4, 1.2)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="PilierC" type="CSGBox3D" parent="Salle1" unique_id=527317159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -22)
+use_collision = true
+size = Vector3(1.2, 4, 1.2)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseA" type="CSGBox3D" parent="Salle1" unique_id=88247600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.7, -9)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseB" type="CSGBox3D" parent="Salle1" unique_id=606435707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.7, -19)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseC" type="CSGBox3D" parent="Salle1" unique_id=1836357853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.7, -26)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseD" type="CSGBox3D" parent="Salle1" unique_id=1825498435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.7, -13)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseE" type="CSGBox3D" parent="Salle1" unique_id=150768354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67499995, 4.475, -4.925)
+use_collision = true
+size = Vector3(2.75, 0.75, 0.25)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Couloir1" type="Node3D" parent="." unique_id=561692335]
+
+[node name="Sol" type="CSGBox3D" parent="Couloir1" unique_id=1613523798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34.1)
+use_collision = true
+size = Vector3(6, 0.2, 8.2)
+material = SubResource("StandardMaterial3D_salle_sol")
+
+[node name="MurOuest" type="CSGBox3D" parent="Couloir1" unique_id=611827318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.1, -34.2)
+use_collision = true
+size = Vector3(0.4, 4, 8.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurEst" type="CSGBox3D" parent="Couloir1" unique_id=793362185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.1, -34.2)
+use_collision = true
+size = Vector3(0.4, 4, 8.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Salle2" type="Node3D" parent="." unique_id=1324978106]
+
+[node name="Sol" type="CSGBox3D" parent="Salle2" unique_id=1777803526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48.2)
+use_collision = true
+size = Vector3(18, 0.2, 20)
+material = SubResource("StandardMaterial3D_salle_sol")
+
+[node name="MurOuest" type="CSGBox3D" parent="Salle2" unique_id=74270549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 3.1, -48.2)
+use_collision = true
+size = Vector3(0.4, 6, 20.8)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurEst" type="CSGBox3D" parent="Salle2" unique_id=528363520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 3.1, -48.2)
+use_collision = true
+size = Vector3(0.4, 6, 20.8)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurSudGauche" type="CSGBox3D" parent="Salle2" unique_id=1048259205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.45, 3.1, -38.2)
+use_collision = true
+size = Vector3(7.9, 6, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurSudDroite" type="CSGBox3D" parent="Salle2" unique_id=133674784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 3.1, -38.2)
+use_collision = true
+size = Vector3(7.9, 6, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="LinteauSud" type="CSGBox3D" parent="Salle2" unique_id=255222839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -38.2)
+use_collision = true
+size = Vector3(3, 3.1, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurNordGauche" type="CSGBox3D" parent="Salle2" unique_id=2137675694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 3.1, -58.2)
+use_collision = true
+size = Vector3(8.4, 6, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurNordDroite" type="CSGBox3D" parent="Salle2" unique_id=2036313889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 3.1, -58.2)
+use_collision = true
+size = Vector3(8.4, 6, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="LinteauNord" type="CSGBox3D" parent="Salle2" unique_id=1287715709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -58.2)
+use_collision = true
+size = Vector3(2, 3.1, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="CaisseA" type="CSGBox3D" parent="Salle2" unique_id=405210392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -41)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="CaisseB" type="CSGBox3D" parent="Salle2" unique_id=2087571882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.7, -53)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="PilierA" type="CSGBox3D" parent="Salle2" unique_id=117310301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.1, -51)
+use_collision = true
+size = Vector3(1.2, 4, 1.2)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Couloir2" type="Node3D" parent="." unique_id=209706045]
+
+[node name="Sol" type="CSGBox3D" parent="Couloir2" unique_id=1737097014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -63.2)
+use_collision = true
+size = Vector3(6, 0.2, 10.4)
+material = SubResource("StandardMaterial3D_salle_sol")
+
+[node name="MurOuest" type="CSGBox3D" parent="Couloir2" unique_id=1001118876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.1, -63.2)
+use_collision = true
+size = Vector3(0.4, 4, 10.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurEst" type="CSGBox3D" parent="Couloir2" unique_id=915418824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.1, -63.2)
+use_collision = true
+size = Vector3(0.4, 4, 10.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="MurFond" type="CSGBox3D" parent="Couloir2" unique_id=1177091158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -68.4)
+use_collision = true
+size = Vector3(6.8, 4, 0.4)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Table" type="CSGBox3D" parent="Couloir2" unique_id=493373288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -65.5)
+use_collision = true
+size = Vector3(2.4, 0.9, 0.8)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="PorteDepart" type="AnimatableBody3D" parent="." unique_id=2027742213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 5.55, 0)
+script = ExtResource("5_porte")
+
+[node name="PorteCle" type="AnimatableBody3D" parent="." unique_id=673767822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.55, -30.2)
+script = ExtResource("5_porte")
+type_porte = 2
+
+[node name="PorteMecanisme" type="AnimatableBody3D" parent="." unique_id=112831926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.55, -58.2)
+script = ExtResource("5_porte")
+type_porte = 1
+
+[node name="Levier" type="StaticBody3D" parent="." unique_id=1553062264]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3, 1.4, -51.6)
+script = ExtResource("12_interrupteur")
+
+[node name="EquipementEpee" type="Area3D" parent="." unique_id=897527798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.6, -24)
+script = ExtResource("19_equipement")
+
+[node name="PotionA" type="Area3D" parent="." unique_id=427579211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.3, -65.5)
+script = ExtResource("9_objet")
+
+[node name="PotionB" type="Area3D" parent="." unique_id=2105571882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -65.5)
+script = ExtResource("9_objet")
+
+[node name="PotionC" type="Area3D" parent="." unique_id=1362324393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.3, -65.5)
+script = ExtResource("9_objet")
+type_objet = 1
+
+[node name="GardeCle" parent="." unique_id=210269232 instance=ExtResource("20_garde")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 1.1, -14)
+butin = 4
+
+[node name="Garde1" parent="." unique_id=340428220 instance=ExtResource("20_garde")]
+transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -3, 1.1, -49)
+
+[node name="Garde2" parent="." unique_id=986936610 instance=ExtResource("20_garde")]
+transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 1, 1.1, -47)
