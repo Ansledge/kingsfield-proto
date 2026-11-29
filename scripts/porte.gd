@@ -42,6 +42,11 @@ enum TypePorte { NORMALE, INTERRUPTEUR, CLE, SECRETE }
 ## Porte secrète : de combien elle s'enfonce dans le sol (en mètres) et en combien de temps.
 @export_range(0.5, 6.0, 0.1) var profondeur_secrete := 3.2
 @export_range(0.2, 6.0, 0.1) var duree_secrete := 2.5
+## Porte secrète : le matériau du mur dans lequel elle est cachée (même couleur, même aspect). Vide = couleur par défaut.
+@export var materiau_secrete: Material:
+    set(valeur):
+        materiau_secrete = valeur
+        _construire()
 
 var _ouverte := false
 var _etiquette: Label3D
@@ -100,7 +105,7 @@ func _construire() -> void:
     _visuel.size = taille
     _visuel.position = Vector3(largeur * 0.5, decalage_y, 0.0)
     if secrete:
-        _visuel.material = null
+        _visuel.material = materiau_secrete
     else:
         var materiau := StandardMaterial3D.new()
         materiau.albedo_color = Color(0.45, 0.28, 0.14)

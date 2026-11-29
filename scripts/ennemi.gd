@@ -891,7 +891,7 @@ func _suivre_alertes_vues(delta: float) -> void:
 	avant.y = 0.0
 	avant = avant.normalized()
 	for autre in get_tree().get_nodes_in_group(&"ennemi"):
-		if autre == self or not (autre is Node3D) or autre.get(&"_repere") != true:
+		if autre == self or not (autre is Node3D) or autre.get(&"_repere") != true or autre.get(&"_etat") == Etat.MORT:
 			continue
 		var vers_autre: Vector3 = (autre as Node3D).global_position - global_position
 		vers_autre.y = 0.0
@@ -2244,6 +2244,10 @@ func _mourir(direction: Vector3) -> void:
 	_materiau.albedo_color = couleur_touche
 	_etiquette.visible = false
 	_signal.visible = false
+	# L'icône du bord de l'écran disparaît aussi (sinon elle reste affichée pour un ennemi mort).
+	_bord_label.visible = false
+	_bord_fleche.visible = false
+	_bord_fleche_fond.visible = false
 
 	var axe := Vector3.UP.cross(direction).normalized()
 	if axe.length() < 0.001:
