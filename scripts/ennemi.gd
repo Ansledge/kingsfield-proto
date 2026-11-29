@@ -47,7 +47,7 @@ const ANGLE_IMPACT := -55.0
 @export_range(1.0, 20.0, 0.5) var vitesse_rotation := 5.0
 
 @export_group("Ouïe")
-## Un mur entre le bruit et lui réduit la distance à laquelle il l'entend. 0.5 = la moitié, 1 = les murs ne changent rien, 0 = un mur étouffe tout.
+## Un mur entre le bruit et lui réduit la distance à laquelle il l'entend à travers le mur. 0.5 = la moitié, 1 = les murs ne changent rien, 0 = un mur étouffe tout. Le son contourne aussi les obstacles : il entend si le chemin de marche jusqu'au bruit reste dans la portée.
 @export_range(0.0, 1.0, 0.05) var facteur_bruit_mur := 0.5
 
 @export_group("Vue")
@@ -942,13 +942,38 @@ func entendre(source: Vector3, rayon: float) -> void:
 	var bloque: bool = not impact.is_empty() and impact["collider"] != _joueur \
 			and (impact["position"] as Vector3).distance_to(source + Vector3(0.0, 0.4, 0.0)) > 0.8
 	if bloque and distance > rayon * facteur_bruit_mur:
-		return
+		# Le son contourne les obstacles : il entend quand même si le chemin de marche jusqu'au bruit reste dans la portée.
+		var longueur := _longueur_chemin_du_son(source)
+		if longueur < 0.0 or longueur > rayon:
+			return
 	print("[%s] entend un bruit à %.1f m%s" % [name, distance, " (il se réveille)" if _dort else ""])
 	_dort = false
 	_enquete_cible = source
 	_enquete = 1
 	_temps_enquete = 0.0
 	_mettre_a_jour_signal()
+
+
+# Longueur du chemin que le son suivrait en contournant les murs (chemin de marche entre le bruit et lui).
+# Renvoie -1 si la carte n'est pas prête ou si aucun chemin n'existe.
+func _longueur_chemin_du_son(source: Vector3) -> float:
+	if not get_tree().has_meta(&"navmesh_pret"):
+		return -1.0
+	var carte := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(carte) == 0:
+		return -1.0
+	var depart: Vector3 = NavigationServer3D.map_get_closest_point_to_segment(carte, global_position, global_position + Vector3.DOWN * 1.4)
+	var arrivee: Vector3 = NavigationServer3D.map_get_closest_point_to_segment(carte, source + Vector3.UP * 0.3, source + Vector3.DOWN * 1.4)
+	var chemin := NavigationServer3D.map_get_path(carte, depart, arrivee, true)
+	if chemin.is_empty():
+		return -1.0
+	var longueur := global_position.distance_to(depart) + source.distance_to(arrivee)
+	for i in range(1, chemin.size()):
+		longueur += chemin[i - 1].distance_to(chemin[i])
+	# Le chemin doit vraiment mener jusqu'au bruit (sinon il s'arrête devant un obstacle).
+	if chemin[chemin.size() - 1].distance_to(arrivee) > 1.0:
+		return -1.0
+	return longueur
 
 
 # Il marche vers l'endroit du bruit, puis regarde autour, puis abandonne.

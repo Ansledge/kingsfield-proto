@@ -156,6 +156,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export var couleur_epee := Color(0.75, 0.75, 0.8)
 ## Couleur de l'épée quand la charge est pleine.
 @export var couleur_epee_chargee := Color(1.0, 0.45, 0.1)
+## Durée (secondes) du flash blanc sur l'arme quand la charge de l'épée ou le bandage de l'arbalète arrive au maximum. 0 = pas de flash.
+@export_range(0.0, 1.0, 0.05) var duree_flash_charge := 0.25
 
 @export_group("Arc")
 ## Durée (secondes) d'un bandage complet quand toute l'endurance est vide, comme la charge de l'épée : plus on est fatigué (en proportion de la barre), plus c'est long.
@@ -312,6 +314,8 @@ var _delai_regeneration := 0.0
 var _temps_coyote := 0.0
 var _etat := Etat.REPOS
 var _charge := 0.0
+var _flash_charge := 0.0
+var _charge_etait_pleine := false
 var _temps_charge := 0.0
 var _materiau_epee := StandardMaterial3D.new()
 var _temps_etat := 0.0
@@ -1945,6 +1949,22 @@ func _ajouter_morceau_arc(taille: Vector3, position_morceau: Vector3, angle_x: f
     return morceau
 
 
+# Flash blanc sur toutes les pièces de l'arbalète (même principe que l'épée).
+func _flasher_arc(intensite: float) -> void:
+    if _arc == null:
+        return
+    for enfant in _arc.get_children():
+        var piece := enfant as CSGPrimitive3D
+        if piece == null:
+            continue
+        var matiere := piece.material as StandardMaterial3D
+        if matiere == null:
+            continue
+        matiere.emission_enabled = intensite > 0.0
+        matiere.emission = Color.WHITE
+        matiere.emission_energy_multiplier = 2.5 * intensite
+
+
 # Quand on bande, l'arc vient vers le centre, la corde recule et la flèche apparaît.
 func _poser_arc() -> void:
     if not _arc_equipe:
@@ -2086,6 +2106,23 @@ func _poser_epee(delta: float) -> void:
     # L'épée change de couleur selon la charge (grise à vide, orange à pleine charge).
     var intensite := _charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE or _etat == Etat.IMPACT) else 0.0
     _materiau_epee.albedo_color = couleur_epee.lerp(couleur_epee_chargee, intensite)
+
+    # Flash blanc au moment où la charge (épée) ou le bandage (arbalète) arrive au maximum.
+    var pleine := false
+    if _arc_equipe:
+        pleine = _tension >= 1.0
+    else:
+        pleine = _charge >= 1.0 and (_etat == Etat.ELAN or _etat == Etat.CHARGE)
+    if pleine and not _charge_etait_pleine and duree_flash_charge > 0.0:
+        _flash_charge = duree_flash_charge
+    _charge_etait_pleine = pleine
+    _flash_charge = maxf(_flash_charge - delta / maxf(Engine.time_scale, 0.01), 0.0)
+    var flash := _flash_charge / duree_flash_charge if duree_flash_charge > 0.0 else 0.0
+    _materiau_epee.albedo_color = _materiau_epee.albedo_color.lerp(Color.WHITE, flash)
+    _materiau_epee.emission_enabled = flash > 0.0
+    _materiau_epee.emission = Color.WHITE
+    _materiau_epee.emission_energy_multiplier = 2.5 * flash
+    _flasher_arc(flash)
 
     # La charge s'affiche aussi sur la barre d'endurance.
     if _arc_equipe:
