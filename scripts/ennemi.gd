@@ -110,6 +110,8 @@ const ANGLE_IMPACT := -55.0
 @export var icone_a_travers_murs := true
 ## Si coché, quand l'ennemi est hors de l'écran (sur les côtés ou derrière), son icône d'état est affichée au bord de l'écran, dans sa direction.
 @export var icone_sur_les_bords := true
+## Secondes pendant lesquelles l'icône d'état reste visible quand un mur te sépare de l'ennemi, puis elle disparaît. Elle revient dès que plus aucun mur ne vous sépare, ou quand l'état change (par exemple « ? » devient « ?! »). 0 = elle reste toujours visible.
+@export_range(0.0, 10.0, 0.5) var duree_icone_derriere_mur := 3.0
 ## Si coché, quand il voit un autre ennemi alerté (dans sa zone de vue, sans mur), il se tourne dans la direction où cet ennemi regarde et va vers un point devant lui, à sa vitesse d'enquête. Il n'est pas alerté pour autant : il doit repérer le joueur lui-même. Décoché = il ignore les alertes des autres qu'il voit.
 @export var suit_les_alertes := true
 ## Distance (mètres) devant l'ennemi alerté, dans la direction où il regarde, du point que le voisin va voir. Plus grand = il va plus loin devant l'alerté.
@@ -246,6 +248,8 @@ var _etiquette_timer := Label3D.new()
 var _signal := Label3D.new()
 var _bord_couche := CanvasLayer.new()
 var _bord_label := Label.new()
+var _texte_icone_precedent := ""
+var _derriere_mur_depuis_ms := -1
 var _bord_fleche_fond := Polygon2D.new()
 var _bord_fleche := Polygon2D.new()
 var _temps_signal_alerte := 0.0
@@ -1644,12 +1648,45 @@ func _rafraichir_icone() -> void:
 		couleur = Color(0.6, 0.7, 1.0, 1.0)
 	elif _enquete != 0:
 		texte = "?"
+	# Derrière un mur depuis trop longtemps : l'icône disparaît (elle revient avec un nouvel état ou une vue dégagée).
+	if texte != "" and duree_icone_derriere_mur > 0.0:
+		var maintenant := Time.get_ticks_msec()
+		var derriere_mur := _derriere_un_mur()
+		if texte != _texte_icone_precedent:
+			_derriere_mur_depuis_ms = maintenant if derriere_mur else -1
+		elif not derriere_mur:
+			_derriere_mur_depuis_ms = -1
+		elif _derriere_mur_depuis_ms < 0:
+			_derriere_mur_depuis_ms = maintenant
+		if derriere_mur and _derriere_mur_depuis_ms >= 0 and maintenant - _derriere_mur_depuis_ms > int(duree_icone_derriere_mur * 1000.0):
+			_texte_icone_precedent = texte
+			texte = ""
+		else:
+			_texte_icone_precedent = texte
+	else:
+		_texte_icone_precedent = texte
+		_derriere_mur_depuis_ms = -1
 	_signal.visible = texte != ""
 	if texte != "":
 		_signal.text = texte
 		_signal.modulate = couleur
 		_signal.no_depth_test = icone_a_travers_murs and texte != "z z"
 	_mettre_a_jour_icone_bord(texte, couleur)
+
+
+# Vrai si un mur se trouve entre la caméra du joueur et la tête de l'ennemi (les ennemis ne comptent pas).
+func _derriere_un_mur() -> bool:
+	if Engine.is_editor_hint():
+		return false
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	var requete := PhysicsRayQueryParameters3D.create(camera.global_position, _signal.global_position)
+	var exclus := _corps_transparents()
+	if _joueur != null and is_instance_valid(_joueur) and _joueur is CollisionObject3D:
+		exclus.append((_joueur as CollisionObject3D).get_rid())
+	requete.exclude = exclus
+	return not get_world_3d().direct_space_state.intersect_ray(requete).is_empty()
 
 
 func _mettre_a_jour_icone_bord(texte: String, couleur: Color) -> void:
