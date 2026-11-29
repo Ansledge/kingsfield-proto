@@ -290,7 +290,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(10.0, 500.0, 1.0) var endurance_max := 100.0
 ## Endurance perdue à chaque coup d'épée, au début du coup. La charge ne coûte rien de plus.
 @export_range(0.0, 200.0, 1.0) var cout_coup := 25.0
-## Endurance perdue par seconde de course.
+## Endurance perdue par seconde de course. À vide, on peut continuer de courir, mais l'endurance ne remonte pas tant qu'on court.
 @export_range(0.0, 100.0, 0.5) var cout_course := 15.0
 ## Endurance perdue à chaque esquive.
 @export_range(0.0, 200.0, 1.0) var cout_esquive := 20.0
@@ -931,11 +931,11 @@ func _physics_process(delta: float) -> void:
         entree = Vector2.ZERO
     var direction := transform.basis * Vector3(entree.x, 0.0, entree.y)
     # Manette : un appui sur le joystick gauche lance la course, qui dure tant qu'on se déplace.
-    # Elle s'arrête quand on s'arrête, quand on frappe ou quand l'endurance est vide.
+    # Elle s'arrête quand on s'arrête ou quand on frappe (l'endurance vide ne l'arrête plus).
     var bouge := entree.length() > 0.01
-    if Input.is_action_just_pressed(&"courir_manette") and bouge and endurance > 0.0:
+    if Input.is_action_just_pressed(&"courir_manette") and bouge:
         _course_manette = true
-    if not bouge or endurance <= 0.0 or _etat != Etat.REPOS or _accroupi or _tension > 0.0:
+    if not bouge or _etat != Etat.REPOS or _accroupi or _tension > 0.0:
         _course_manette = false
     # Esquive : possible au repos ou pendant la récupération d'un coup (elle l'annule),
     # au sol comme en l'air. Sans direction, on recule.
@@ -972,11 +972,13 @@ func _physics_process(delta: float) -> void:
         _delai_glissade = delai_glissade
     # On ne court pas pendant un coup d'épée.
     var vitesse := vitesse_marche
-    # Courir coûte de l'endurance en continu. Sans endurance, on marche.
+    # Courir coûte de l'endurance en continu. À vide, on peut continuer de courir à la même vitesse,
+    # mais l'endurance ne revient pas tant qu'on court (le coût remet le délai de récupération à zéro).
     var veut_courir := Input.is_action_pressed(&"courir") or _course_manette
-    if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and not _accroupi and veut_courir and bouge and endurance > 0.0:
+    if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and not _accroupi and veut_courir and bouge:
         vitesse = vitesse_course
         _depenser_endurance(cout_course * delta)
+        _delai_regeneration = delai_regeneration
         _temps_bruit_course += delta
         if _temps_bruit_course >= intervalle_bruit_course and is_on_floor() \
                 and Vector2(velocity.x, velocity.z).length() > vitesse_marche:
