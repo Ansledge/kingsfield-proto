@@ -410,6 +410,14 @@ var _roue_ouverte := false
 var _roue_choix := -1
 var _roue_souris := Vector2.ZERO
 var _temps_esquive := -1.0
+## Vrai pendant la lecture d'une note (le joueur est figé). Réglé par la note.
+var lecture_active := false
+var _journal: CanvasLayer
+
+
+## Appelé par une note lue pour la première fois : elle entre dans le journal.
+func ajouter_note(titre: String, texte: String) -> void:
+    _journal.call(&"ajouter_note", titre, texte)
 var _direction_esquive := Vector3.ZERO
 
 
@@ -434,11 +442,17 @@ func _ready() -> void:
     # Un rayon part de la caméra : il sert à savoir ce que le joueur regarde de près.
     _rayon_interaction.target_position = Vector3(0.0, 0.0, -portee_interaction)
     _rayon_interaction.add_exception(self)
+    # Le viseur voit aussi la couche 20 : les objets qu'on peut viser sans qu'ils bloquent le passage (notes).
+    _rayon_interaction.collision_mask = 1 | (1 << 19)
     camera.add_child(_rayon_interaction)
     _position_depart = global_position
     _dernier_point_sur = global_position
     _creer_actions()
     _creer_interface()
+    add_child(preload("res://scripts/touches.gd").new())
+    _journal = preload("res://scripts/journal.gd").new()
+    add_child(_journal)
+    _journal.call(&"initialiser", self)
     _creer_arc()
     _creer_grappin_visuel()
     _fov_base = camera.fov
@@ -797,6 +811,7 @@ func _creer_actions() -> void:
     # Saut : barre d'espace ou bouton A de la manette.
     _ajouter_action(&"sauter", [_touche(KEY_SPACE), _bouton_manette(JOY_BUTTON_A)])
     # Changer d'arme (épée / arc) : Tab ou croix directionnelle droite de la manette.
+    _ajouter_action(&"journal", [_touche(KEY_J), _bouton_manette(JOY_BUTTON_BACK)])
     _ajouter_action(&"changer_arme", [_touche(KEY_TAB), _bouton_manette(JOY_BUTTON_DPAD_RIGHT)])
     # Grappin (à maintenir pour viser, relâcher pour tirer) : E ou bouton d'épaule droit (RB).
     _ajouter_action(&"grappin", [_touche(KEY_E), _bouton_manette(JOY_BUTTON_RIGHT_SHOULDER)])
@@ -850,6 +865,9 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+    if lecture_active:
+        # Une note est ouverte : le joueur ne regarde plus autour de lui.
+        return
     if _focus_actif:
         # Focus ouvert : la souris fait tourner l'objet, pas la caméra.
         if event is InputEventMouseMotion:
@@ -870,11 +888,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+    if lecture_active:
+        return
     _poser_epee(delta)
     _poser_couteau(delta)
 
 
 func _physics_process(delta: float) -> void:
+    # Une note est ouverte : le jeu est en pause, le joueur est figé et n'utilise aucune compétence.
+    if lecture_active:
+        velocity = Vector3.ZERO
+        return
     # Sécurité : si on tombe hors du niveau, on repart du début.
     if global_position.y < -20.0:
         _reapparaitre("Chute hors de la carte")

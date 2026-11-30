@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="20_garde"]
 [ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="21_joueur"]
 [ext_resource type="Script" uid="uid://xpbdya7aulex" path="res://scripts/coffre.gd" id="22_coffre"]
+[ext_resource type="Script" uid="uid://s5bbf18dls53" path="res://scripts/note.gd" id="23_note"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -48,7 +49,7 @@ script = ExtResource("18_nav")
 script = ExtResource("15_horloge")
 
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.000002, 9.5, -98.000015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1000018, 4.299999, 4.6999893)
 possede_arbalete = false
 possede_grappin = false
 possede_lunettes = false
@@ -575,7 +576,7 @@ size = Vector3(0.4, 12, 20.4)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="OuvertureSecrete" type="CSGBox3D" parent="ChambreGardes/MurEst" unique_id=730110401]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55000067, 0)
 operation = 2
 size = Vector3(1, 2.9, 2)
 
@@ -703,6 +704,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.55, 7.9, -112.3)
 script = ExtResource("22_coffre")
 duree_ouverture = 1.5
 
+[node name="NoteDépart" type="StaticBody3D" parent="." unique_id=730110450]
+transform = Transform3D(1, 2.2351742e-08, -9.770254e-16, 0, -4.371139e-08, -0.9999998, -2.2351742e-08, 1, -4.371138e-08, -2.2351742e-08, 5.76, 0.10000062)
+script = ExtResource("23_note")
+texte = "La guilde t'a préparé une mission.
+Récupère les notes disséminées sur ton parcours avec {interagir} pour comprendre le sens de ta mission.
+Tu peux relire ces notes à tout moment en consultant ton journal avec {journal}.
+Prouve à tous que tu es digne de rejoindre nos rangs.
+"
+titre = "Interagir / Journal"
+bloque_le_passage = null
+taille_collision = Vector3(2, 0, 3)
+decalage_collision = Vector3(0, 0.1, 0.2)
+
+[node name="NoteCrouch" type="StaticBody3D" parent="." unique_id=359027838]
+transform = Transform3D(0.9659259, 3.8567047e-09, 0.25881904, -3.366508e-08, 1, 1.1672776e-07, -0.258819, -4.371139e-08, 0.9659257, 1.4, 4.1, -2.6)
+collision_layer = 524288
+script = ExtResource("23_note")
+texte = "La discrétion est la clé.
+Accroupis-toi avec {s_accroupir} et récupère ton arme sans un bruit en restant hors du champ de vision du garde."
+titre = "Discrétion"
+bloque_le_passage = false
+taille_collision = Vector3(0.3, 0.2, 0.4)
+decalage_collision = Vector3(0, 0, 0)
+
 [node name="PorteSecreteBottes" type="AnimatableBody3D" parent="." unique_id=730110420]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.2, 5.55, -102.1)
 script = ExtResource("5_porte")
@@ -727,6 +752,13 @@ transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 1, 1.1
 
 [node name="GardeHallPoste1" parent="." unique_id=730110202 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -4.5, 5.1, -107.5)
+butin = 7
+butin_note_titre = "Dernière chance"
+butin_note_texte = "Bernard,
+J'espère que tu es assez sobre pour lire ces ligne. C'est ta dernière chance. 
+Il y a quelque chose de très important derrière l'escalier. Tu n'as pas besoin de savoir quoi mais il doit y avoir au moins un homme dans le hall en permanence. Et ORDONNE leur de ne pas TOUCHER le MUR.
+Foires encore une fois et tu auras pour voisins permament les poissons du fleuves.
+PS : Détruit cette note après l'avoir lu."
 
 [node name="GardeHallPoste2" parent="." unique_id=730110203 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.1, -108.5)

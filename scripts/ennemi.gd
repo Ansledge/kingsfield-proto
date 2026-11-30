@@ -23,7 +23,7 @@ const ANGLE_IMPACT := -55.0
 
 @export_group("Butin")
 ## Objet que porte l'ennemi. À sa mort, on peut fouiller son corps pour le prendre (une seule fois).
-@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux") var butin := 0:
+@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux", "Note") var butin := 0:
 	set(valeur):
 		butin = valeur
 		notify_property_list_changed()
@@ -33,6 +33,10 @@ const ANGLE_IMPACT := -55.0
 @export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues") var butin_equipement := 0
 ## Paquet de carreaux lâché : nombre de places ajoutées au carquois.
 @export_range(1, 10, 1) var butin_places_carquois := 1
+## Note lâchée : son titre (affiché dans le journal).
+@export var butin_note_titre := ""
+## Note lâchée : son texte.
+@export_multiline var butin_note_texte := ""
 
 @export_group("Déplacement")
 ## Vitesse de marche normale (m/s) : routine, patrouille. Sert aussi de vitesse de fin de ralentissement quand il arrive sur le joueur.
@@ -2201,6 +2205,8 @@ func _validate_property(propriete: Dictionary) -> void:
 			visible_ = butin == 5
 		&"butin_places_carquois":
 			visible_ = butin == 6
+		&"butin_note_titre", &"butin_note_texte":
+			visible_ = butin == 7
 	if not visible_:
 		propriete.usage = PROPERTY_USAGE_NO_EDITOR
 
@@ -2210,6 +2216,12 @@ func _lacher_butin() -> void:
 	if butin == 0 or _butin_lache:
 		return
 	_butin_lache = true
+	if butin == 7:
+		# Une note : le corps se fouille et la note s'ouvre en lecture, puis elle entre dans le journal.
+		_depouille = load("res://scripts/depouille.gd").new()
+		_depouille.preparer_note(butin_note_titre, butin_note_texte)
+		add_child.call_deferred(_depouille)
+		return
 	var objet: Node3D
 	match butin:
 		1, 2, 3:

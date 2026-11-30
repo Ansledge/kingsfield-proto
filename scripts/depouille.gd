@@ -6,6 +6,7 @@ extends Area3D
 # Créé par ennemi.gd à la mort de l'ennemi.
 
 var _objet: Node3D
+var _note: Node3D
 
 
 # L'objet doit être configuré (decor = true, etc.) AVANT cet appel.
@@ -21,11 +22,29 @@ func preparer(objet: Node3D) -> void:
 	add_to_group(&"interactif")
 
 
+# Variante : le corps porte une note. La note est un vrai objet « note » (en décor : invisible, sans collision).
+func preparer_note(titre: String, texte: String) -> void:
+	_note = load("res://scripts/note.gd").new()
+	_note.set("decor", true)
+	_note.set("titre", titre)
+	_note.set("texte", texte)
+	add_child(_note)
+	var forme := CollisionShape3D.new()
+	var boite := BoxShape3D.new()
+	boite.size = Vector3(1.1, 1.9, 1.1)
+	forme.shape = boite
+	add_child(forme)
+	add_to_group(&"interactif")
+
+
 func texte_interaction() -> String:
 	return "Fouiller"
 
 
 func interagir(joueur: Node) -> void:
+	if _note != null:
+		_note.call(&"interagir", joueur)
+		return
 	if joueur.has_method(&"ouvrir_focus"):
 		joueur.call(&"ouvrir_focus", self)
 	else:
