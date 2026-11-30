@@ -51,7 +51,7 @@ script = ExtResource("18_nav")
 script = ExtResource("15_horloge")
 
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -50.2, 11.700001, -130.60002)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -38.299995, 10.700001, -111.60001)
 possede_arbalete = false
 possede_grappin = false
 possede_lunettes = false
@@ -792,7 +792,7 @@ material = SubResource("StandardMaterial3D_salle_mur")
 [node name="Toits" type="Node3D" parent="." unique_id=730110493]
 
 [node name="Toit1" type="CSGBox3D" parent="Toits" unique_id=730110494]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, 8.25, -111)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, 10.95, -106.8)
 use_collision = true
 size = Vector3(8, 0.5, 8)
 material = SubResource("StandardMaterial3D_salle_sol")
@@ -804,7 +804,7 @@ size = Vector3(6, 0.5, 6)
 material = SubResource("StandardMaterial3D_salle_sol")
 
 [node name="Toit3" type="CSGBox3D" parent="Toits" unique_id=730110501]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.1, 7.75, -122.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.199997, 7.75, -122.5)
 use_collision = true
 size = Vector3(6, 0.5, 6)
 material = SubResource("StandardMaterial3D_salle_sol")
@@ -821,6 +821,60 @@ use_collision = true
 size = Vector3(24, 1.2, 0.2)
 material = SubResource("StandardMaterial3D_salle_mur")
 
+[node name="Toit1Corps" type="CSGBox3D" parent="Toits" unique_id=730110620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, 5.35, -106.8)
+use_collision = true
+size = Vector3(7.2, 10.7, 7.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Toit1PenteA" type="CSGBox3D" parent="Toits" unique_id=730110621]
+transform = Transform3D(0.9438584, -0.33035043, 0, 0.33035043, 0.9438584, 0, 0, 0, 1, -48.550446, 11.758421, -106.8)
+use_collision = true
+size = Vector3(4.287924, 0.3, 8.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Toit1PenteB" type="CSGBox3D" parent="Toits" unique_id=730110622]
+transform = Transform3D(0.9438584, 0.33035043, 0, -0.33035043, 0.9438584, 0, 0, 0, 1, -44.64955, 11.758421, -106.8)
+use_collision = true
+size = Vector3(4.287924, 0.3, 8.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Toit2Corps" type="CSGBox3D" parent="Toits" unique_id=730110623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.1, 4.5, -113)
+use_collision = true
+size = Vector3(5.2, 9, 5.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Toit2PenteA" type="CSGBox3D" parent="Toits" unique_id=730110624]
+transform = Transform3D(1, 0, 0, 0, 0.9284767, 0.37139067, 0, -0.37139067, 0.9284767, -57.1, 9.960729, -114.44429)
+use_collision = true
+size = Vector3(6.4, 0.3, 3.2810988)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Toit2PenteB" type="CSGBox3D" parent="Toits" unique_id=730110625]
+transform = Transform3D(1, 0, 0, 0, 0.9284767, -0.37139067, 0, 0.37139067, 0.9284767, -57.1, 9.960729, -111.55571)
+use_collision = true
+size = Vector3(6.4, 0.3, 3.2810988)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Toit3Corps" type="CSGBox3D" parent="Toits" unique_id=730110626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.2, 3.75, -122.5)
+use_collision = true
+size = Vector3(5.2, 7.5, 5.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="Toit3PenteA" type="CSGBox3D" parent="Toits" unique_id=730110627]
+transform = Transform3D(0.9284767, -0.37139067, 0, 0.37139067, 0.9284767, 0, 0, 0, 1, -51.64429, 8.460729, -122.5)
+use_collision = true
+size = Vector3(3.2810988, 0.3, 6.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
+[node name="Toit3PenteB" type="CSGBox3D" parent="Toits" unique_id=730110628]
+transform = Transform3D(0.9284767, 0.37139067, 0, -0.37139067, 0.9284767, 0, 0, 0, 1, -48.755707, 8.460729, -122.5)
+use_collision = true
+size = Vector3(3.2810988, 0.3, 6.4)
+material = SubResource("StandardMaterial3D_salle_tour")
+
 [node name="PorteChambre" type="AnimatableBody3D" parent="." unique_id=730110499]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.8, 10.95, -110.3)
 script = ExtResource("5_porte")
@@ -828,7 +882,7 @@ script = ExtResource("5_porte")
 [node name="TourArbalete" type="Node3D" parent="." unique_id=730110510]
 
 [node name="Bloc" type="CSGBox3D" parent="TourArbalete" unique_id=730110511]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 16.75, -130.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 16.75, -130.5)
 use_collision = true
 size = Vector3(12, 21.5, 13)
 material = SubResource("StandardMaterial3D_salle_mur")
@@ -839,322 +893,347 @@ operation = 2
 size = Vector3(10.4, 16, 11.4)
 
 [node name="OuvertureEst" type="CSGBox3D" parent="TourArbalete/Bloc" unique_id=730110513]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, -4.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, -4.75, 0)
 operation = 2
 size = Vector3(1, 3, 2)
 
 [node name="SortieSommet" type="CSGBox3D" parent="TourArbalete/Bloc" unique_id=730110600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.75, 6.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.75, 6.1)
 operation = 2
 size = Vector3(2, 3, 1.2)
 
 [node name="Escalier" type="Node3D" parent="TourArbalete" unique_id=730110520]
 
 [node name="A01" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110521]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.45, 10.625, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.55, 10.625, -135.4)
 use_collision = true
 size = Vector3(0.5, 0.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A02" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110522]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.95, 10.75, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.05, 10.75, -135.4)
 use_collision = true
 size = Vector3(0.5, 0.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A03" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110523]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.45, 10.875, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.55, 10.875, -135.4)
 use_collision = true
 size = Vector3(0.5, 0.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A04" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110524]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.95, 11, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.05, 11, -135.4)
 use_collision = true
 size = Vector3(0.5, 1, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A05" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110525]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.45, 11.125, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.55, 11.125, -135.4)
 use_collision = true
 size = Vector3(0.5, 1.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A06" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110526]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.95, 11.25, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.05, 11.25, -135.4)
 use_collision = true
 size = Vector3(0.5, 1.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A07" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110527]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.45, 11.375, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.55, 11.375, -135.4)
 use_collision = true
 size = Vector3(0.5, 1.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A08" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110528]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.95, 11.5, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.05, 11.5, -135.4)
 use_collision = true
 size = Vector3(0.5, 2, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A09" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110529]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.45, 11.625, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.55, 11.625, -135.4)
 use_collision = true
 size = Vector3(0.5, 2.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A10" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110530]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.95, 11.75, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.05, 11.75, -135.4)
 use_collision = true
 size = Vector3(0.5, 2.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A11" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110531]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.45, 11.875, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.55, 11.875, -135.4)
 use_collision = true
 size = Vector3(0.5, 2.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A12" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110532]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.95, 12, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.05, 12, -135.4)
 use_collision = true
 size = Vector3(0.5, 3, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A13" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.45, 12.125, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.55, 12.125, -135.4)
 use_collision = true
 size = Vector3(0.5, 3.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A14" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110534]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.95, 12.25, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.05, 12.25, -135.4)
 use_collision = true
 size = Vector3(0.5, 3.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A15" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.45, 12.375, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.55, 12.375, -135.4)
 use_collision = true
 size = Vector3(0.5, 3.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="A16" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.95, 12.5, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.05, 12.5, -135.4)
 use_collision = true
 size = Vector3(0.5, 4, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="PalierA" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.2, 12.5, -135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 12.5, -135.4)
 use_collision = true
 size = Vector3(2, 4, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B01" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110538]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 12.625, -134.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 12.625, -134.35)
 use_collision = true
 size = Vector3(1.6, 4.25, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B02" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110539]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 12.75, -133.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 12.75, -133.85)
 use_collision = true
 size = Vector3(1.6, 4.5, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B03" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110540]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 12.875, -133.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 12.875, -133.35)
 use_collision = true
 size = Vector3(1.6, 4.75, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B04" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110541]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 13, -132.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 13, -132.85)
 use_collision = true
 size = Vector3(1.6, 5, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B05" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 13.125, -132.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 13.125, -132.35)
 use_collision = true
 size = Vector3(1.6, 5.25, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B06" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110543]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 13.25, -131.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 13.25, -131.85)
 use_collision = true
 size = Vector3(1.6, 5.5, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B15" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110544]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 14.375, -127.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 14.375, -127.35)
 use_collision = true
 size = Vector3(1.6, 7.75, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="B16" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 14.5, -126.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 14.5, -126.85)
 use_collision = true
 size = Vector3(1.6, 8, 0.5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="PalierB" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.2, 14.5, -125.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 14.5, -125.7)
 use_collision = true
 size = Vector3(2, 8, 1.8)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C01" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110547]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.95, 14.625, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.05, 14.625, -125.6)
 use_collision = true
 size = Vector3(0.5, 8.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C02" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110548]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.45, 14.75, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.55, 14.75, -125.6)
 use_collision = true
 size = Vector3(0.5, 8.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C03" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110549]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.95, 14.875, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.05, 14.875, -125.6)
 use_collision = true
 size = Vector3(0.5, 8.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C04" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110550]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.45, 15, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.55, 15, -125.6)
 use_collision = true
 size = Vector3(0.5, 9, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C05" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.95, 15.125, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.05, 15.125, -125.6)
 use_collision = true
 size = Vector3(0.5, 9.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C06" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110552]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.45, 15.25, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.55, 15.25, -125.6)
 use_collision = true
 size = Vector3(0.5, 9.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C07" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110553]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.95, 15.375, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.05, 15.375, -125.6)
 use_collision = true
 size = Vector3(0.5, 9.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C08" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.45, 15.5, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.55, 15.5, -125.6)
 use_collision = true
 size = Vector3(0.5, 10, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C09" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110555]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.95, 15.625, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.05, 15.625, -125.6)
 use_collision = true
 size = Vector3(0.5, 10.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C10" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.45, 15.75, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.55, 15.75, -125.6)
 use_collision = true
 size = Vector3(0.5, 10.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C11" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110557]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.95, 15.875, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.05, 15.875, -125.6)
 use_collision = true
 size = Vector3(0.5, 10.75, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C12" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110558]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.45, 16, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.55, 16, -125.6)
 use_collision = true
 size = Vector3(0.5, 11, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C13" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.95, 16.125, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.05, 16.125, -125.6)
 use_collision = true
 size = Vector3(0.5, 11.25, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="C14" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110560]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.45, 16.25, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.55, 16.25, -125.6)
 use_collision = true
 size = Vector3(0.5, 11.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="PalierC" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110561]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.5, 16.25, -125.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 16.25, -125.6)
 use_collision = true
 size = Vector3(1.4, 11.5, 1.6)
 material = SubResource("StandardMaterial3D_salle_mur")
 
+[node name="RampeA" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110700]
+transform = Transform3D(0.8944272, -0.4472136, 0, 0.4472136, 0.8944272, 0, 0, 0, 1, -40.01327, 12.425659, -135.4)
+use_collision = true
+size = Vector3(8.400001, 0.5, 1.6)
+material = SubResource("StandardMaterial3D_pente_invisible")
+
+[node name="RampeB1" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110701]
+transform = Transform3D(1, 0, 0, 0, 0.8944272, 0.4472136, 0, -0.4472136, 0.8944272, -34.6, 15.029326, -133.59415)
+use_collision = true
+size = Vector3(1.6, 0.4, 3.6000001)
+material = SubResource("StandardMaterial3D_pente_invisible")
+
+[node name="RampeB2" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110702]
+transform = Transform3D(1, 0, 0, 0, 0.8944272, 0.4472136, 0, -0.4472136, 0.8944272, -34.6, 18.20015, -127.252495)
+use_collision = true
+size = Vector3(1.6, 0.4, 0.6)
+material = SubResource("StandardMaterial3D_pente_invisible")
+
+[node name="RampeC" type="CSGBox3D" parent="TourArbalete/Escalier" unique_id=730110703]
+transform = Transform3D(-0.8944272, -0.4472136, 0, 0.4472136, -0.8944272, 0, 0, 0, 1, -38.838127, 20.045458, -125.6)
+use_collision = true
+size = Vector3(8, 0.4, 1.6)
+material = SubResource("StandardMaterial3D_pente_invisible")
+
 [node name="Promontoire" type="Node3D" parent="TourArbalete" unique_id=730110601]
 
 [node name="Sol" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110602]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 21.75, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.1, 21.75, -120)
 use_collision = true
 size = Vector3(10, 0.5, 8)
 material = SubResource("StandardMaterial3D_salle_sol")
 
 [node name="GardeCorpsEst" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.1, 22.6, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 22.6, -120)
 use_collision = true
 size = Vector3(0.2, 1.2, 8)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="GardeCorpsOuest" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110604]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.9, 22.6, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2, 22.6, -120)
 use_collision = true
 size = Vector3(0.2, 1.2, 8)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="GardeCorpsSud" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 22.6, -116.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.1, 22.6, -116.1)
 use_collision = true
 size = Vector3(10, 1.2, 0.2)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="PlateformeHaute" type="CSGBox3D" parent="TourArbalete" unique_id=730110612]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 29.75, -113.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.4, 11.8, -131.29999)
 use_collision = true
-size = Vector3(6, 0.5, 5)
+size = Vector3(6, 13.6, 5)
 material = SubResource("StandardMaterial3D_salle_sol")
 
 [node name="PorteTour" type="AnimatableBody3D" parent="." unique_id=730110514]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -69.4, 11.95, -129.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44.6, 11.95, -131.5)
 script = ExtResource("5_porte")
 
 [node name="EquipementArbalete" type="Area3D" parent="." unique_id=730110515]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.5, 23.2, -125.6)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -37.4, 22.1, -117.7)
 script = ExtResource("19_equipement")
 type_equipement = 2
 
 [node name="AscenseurTour" type="AnimatableBody3D" parent="." unique_id=730110610]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -43.8, 10.45, -130.9)
+transform = Transform3D(-4e-08, 0, 1, 0, 1, 0, -1, 0, -4e-08, -70.2, 10.45, -130.9)
 script = ExtResource("24_ascenseur")
 hauteur = 8.0
 commence_en_haut = true
+blocage = 1
 
 [node name="BoutonABord" type="StaticBody3D" parent="AscenseurTour" unique_id=730110611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.15, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.14999962, 0.9000015)
 script = ExtResource("25_bouton")
 role = 2
 
 [node name="BoutonAppelLointain" type="StaticBody3D" parent="." unique_id=730110614]
-transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, -56, 10.5, -130.5)
+transform = Transform3D(0.6, 0, 0.8, 0, 1, 0, -0.8, 0, 0.6, -68.4, 10.5, -131.5)
 script = ExtResource("25_bouton")
 ascenseur = NodePath("../AscenseurTour")
 
 [node name="BoutonAppelHaut" type="StaticBody3D" parent="." unique_id=730110615]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 30, -112.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.4, 18.6, -130.2)
 script = ExtResource("25_bouton")
 role = 1
 ascenseur = NodePath("../AscenseurTour")
