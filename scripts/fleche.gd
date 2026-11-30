@@ -96,6 +96,9 @@ func _physics_process(delta: float) -> void:
         corps.call(&"prendre_coup", direction.normalized(), roundi(degats))
         queue_free()
     else:
+        # Un mécanisme (levier, bouton d'ascenseur) touché par un carreau du joueur s'actionne à distance.
+        if corps != null and not ignore_ennemis and _tireur != null and corps.has_method(&"activer_a_distance"):
+            corps.call(&"activer_a_distance", _tireur)
         _plantee = true
         _temps = 0.0
         if rayon_bruit_impact > 0.0 and _tireur != null and _tireur.has_method(&"bruit_en"):

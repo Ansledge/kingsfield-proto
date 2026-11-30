@@ -93,3 +93,8 @@ func interagir(joueur: Node) -> void:
             ouvertes += 1
     if joueur.has_method(&"annoncer"):
         joueur.call(&"annoncer", "Un mécanisme s'est enclenché" if ouvertes > 0 else "Rien ne se passe")
+
+
+# Un carreau d'arbalète qui touche le mécanisme l'actionne à distance, comme si on appuyait dessus.
+func activer_a_distance(tireur: Node) -> void:
+    interagir(tireur)

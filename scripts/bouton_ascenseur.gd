@@ -82,3 +82,8 @@ func interagir(joueur: Node) -> void:
     var lift := _trouver()
     if lift != null and lift.has_method(&"actionner"):
         lift.call(&"actionner", int(role), joueur)
+
+
+# Un carreau d'arbalète qui touche le mécanisme l'actionne à distance, comme si on appuyait dessus.
+func activer_a_distance(tireur: Node) -> void:
+    interagir(tireur)
