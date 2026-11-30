@@ -204,4 +204,5 @@ func _ouvrir() -> void:
     if type_porte == TypePorte.SECRETE:
         tween.tween_property(self, "position:y", position.y - profondeur_secrete, duree_secrete)
     else:
-        tween.tween_property(self, "rotation_degrees:y", angle_ouverture, duree_ouverture)
+        # L'angle s'ajoute à l'orientation de la porte (une porte tournée dans le niveau s'ouvre bien de tout son angle).
+        tween.tween_property(self, "rotation_degrees:y", rotation_degrees.y + angle_ouverture, duree_ouverture)

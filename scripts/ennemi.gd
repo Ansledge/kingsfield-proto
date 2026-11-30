@@ -75,6 +75,10 @@ const ANGLE_IMPACT := -55.0
 	set(valeur):
 		angle_peripherique = valeur
 		_mettre_a_jour_cone()
+## Angle de vue vers le haut (degrés au-dessus de l'horizontale). Un joueur plus haut que cet angle n'est pas vu, même tout près (sauf si l'ennemi l'a déjà repéré). 40 = un joueur sur une corniche juste au-dessus est vu, un joueur au plafond ne l'est pas. 90 = pas de limite en hauteur.
+@export_range(5.0, 90.0, 1.0) var angle_vision_haut := 40.0
+## Angle de vue vers le bas (degrés sous l'horizontale). Un joueur plus bas que cet angle n'est pas vu (sauf si l'ennemi l'a déjà repéré). 90 = pas de limite.
+@export_range(5.0, 90.0, 1.0) var angle_vision_bas := 60.0
 ## Multiplicateur de la portée de vue en pleine nuit (1 = la nuit ne change rien, 0.5 = moitié moins loin). La transition suit le coucher et le lever du soleil.
 @export_range(0.1, 1.0, 0.05) var portee_nuit := 0.5
 ## Multiplicateur de l'angle de vue en pleine nuit (1 = pas de changement, 0.8 = champ réduit de 20 %).
@@ -1341,6 +1345,13 @@ func _voit_le_joueur(vers: Vector3) -> bool:
 		return false
 	var origine := global_position + Vector3(0.0, 0.6, 0.0)
 	var cible := _point_vise_joueur()
+	# Angle en hauteur : trop haut ou trop bas par rapport à son regard, il ne voit pas (sauf s'il a déjà repéré le joueur).
+	if not _repere:
+		var ecart := cible - origine
+		var plat := Vector2(ecart.x, ecart.z).length()
+		var elevation := rad_to_deg(atan2(ecart.y, maxf(plat, 0.001)))
+		if elevation > angle_vision_haut or -elevation > angle_vision_bas:
+			return false
 	var requete := PhysicsRayQueryParameters3D.create(origine, cible)
 	requete.exclude = _corps_transparents()
 	var impact := get_world_3d().direct_space_state.intersect_ray(requete)

@@ -108,6 +108,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 1.5, 0.05) var force_saut_mur := 1.0
 ## Temps (secondes) pendant lequel on ne peut pas se raccrocher juste après avoir lâché le mur. Plus petit = réaccroche plus rapide.
 @export_range(0.0, 2.0, 0.05) var delai_reaccroche := 0.1
+## Hissage libre : en maintenant la touche d'escalade face à un rebord à portée (de la taille du joueur environ), on se hisse même sans le couteau, et même depuis le sol. Décoché : le hissage demande le couteau, en l'air.
+@export var hissage_libre := true
 ## Hauteur gagnée (mètres) quand on se hisse en haut d'un mur.
 @export_range(0.5, 4.0, 0.1) var hauteur_hissage := 1.6
 ## Durée totale du hissage (secondes). Plus long = plus lent. Le hissage ne coûte pas d'endurance.
@@ -369,6 +371,10 @@ var _arc: Node3D
 var _corde: CSGBox3D
 var _fleche_arc: CSGBox3D
 var _accroupi := false
+# Vrai si le hissage a démarré accroupi : on reste accroupi pendant et après.
+var _hissage_accroupi := false
+# Vrai si le dernier rebord trouvé n'est passable qu'accroupi : le hissage passe alors en accroupi tout seul.
+var _hissage_bas := false
 var _temps_glissade := -1.0
 var _temps_bruit_course := 0.0
 var _temps_bruit_marche := 0.0
@@ -610,6 +616,44 @@ func _chercher_mur_autour() -> Dictionary:
 # Vrai rebord : rien devant la tête ET un vrai dessus de mur juste sous le niveau de la tête.
 # Sur le côté d'un mur (coin extérieur), il n'y a pas de dessus de mur : pas de hissage.
 func _est_un_rebord(impact: Dictionary) -> bool:
+    _hissage_bas = false
+    if _est_un_rebord_debout(impact):
+        return true
+    # Trop bas pour passer debout : on regarde si on passe accroupi.
+    if _est_un_rebord_accroupi(impact):
+        _hissage_bas = true
+        return true
+    return false
+
+
+# Rebord où l'espace au-dessus est trop bas pour passer debout, mais assez haut pour passer accroupi.
+func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
+    var normale: Vector3 = impact["normal"]
+    var dessus := {}
+    for hauteur: float in [0.8, 0.6, 0.4, 0.2]:
+        var depart: Vector3 = impact["position"] - normale * 0.1
+        depart.y = global_position.y + hauteur
+        var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
+        requete.exclude = [get_rid()]
+        var touche := get_world_3d().direct_space_state.intersect_ray(requete)
+        if not touche.is_empty() and touche["normal"].y > 0.7:
+            dessus = touche
+            break
+    if dessus.is_empty():
+        return false
+    var haut: float = dessus["position"].y
+    # Assez de place au-dessus du rebord pour un joueur accroupi, au bord et un peu plus loin.
+    for decalage: float in [0.15, 0.6]:
+        var point: Vector3 = impact["position"] - normale * decalage
+        point.y = haut + 0.05
+        var requete := PhysicsRayQueryParameters3D.create(point, point + Vector3.UP * hauteur_accroupie)
+        requete.exclude = [get_rid()]
+        if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
+            return false
+    return true
+
+
+func _est_un_rebord_debout(impact: Dictionary) -> bool:
     var normale: Vector3 = impact["normal"]
     if not _lancer_rayon_mur(HAUTEUR_RAYON_HAUT, -normale).is_empty():
         return false
@@ -621,7 +665,39 @@ func _est_un_rebord(impact: Dictionary) -> bool:
     return not dessus.is_empty() and dessus["normal"].y > 0.7
 
 
+# Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans couteau.
+# Avec le couteau en l'air, c'est l'escalade normale qui s'en charge.
+func _essayer_hissage_libre() -> bool:
+    if not hissage_libre or not Input.is_action_pressed(&"accrocher"):
+        return false
+    if possede_couteau and not is_on_floor():
+        return false
+    if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
+            or _grappin_actif or _tension > 0.0:
+        return false
+    # Il faut pousser le stick vers le mur, pour ne pas grimper par accident.
+    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+    if entree.length() < 0.5:
+        return false
+    var avant := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+    avant.y = 0.0
+    avant = avant.normalized()
+    var cible := _lancer_rayon_mur(0.0, avant)
+    if cible.is_empty():
+        cible = _lancer_rayon_mur(-0.5, avant)
+    if cible.is_empty() or absf(cible["normal"].y) > 0.3 or cible["normal"].dot(avant) > -0.5:
+        return false
+    if not _est_un_rebord(cible):
+        return false
+    _temps_esquive = -1.0
+    _lancer_hissage(-cible["normal"])
+    return true
+
+
 func _lancer_hissage(direction: Vector3) -> void:
+    _hissage_accroupi = _accroupi or _hissage_bas
+    if _accroupi and not Input.is_action_pressed(&"s_accroupir"):
+        _accroupi_manette = true
     velocity = Vector3.ZERO
     _direction_hissage = direction
     _temps_hissage = 0.0
@@ -636,7 +712,10 @@ func _lacher_mur() -> void:
 func _mettre_a_jour_escalade(delta: float) -> bool:
     if _delai_accroche > 0.0:
         _delai_accroche -= delta
-    if not possede_couteau and Input.is_action_just_pressed(&"accrocher"):
+    # Hissage libre : touche maintenue face à un rebord à portée, avec ou sans couteau, au sol ou en l'air.
+    if _essayer_hissage_libre():
+        return false
+    if not possede_couteau and not is_on_floor() and Input.is_action_just_pressed(&"accrocher"):
         annoncer("Il te faut le couteau")
     var veut := _veut_couteau()
     # Après un saut depuis le mur, il faut relâcher puis rappuyer pour se replanter.
@@ -658,7 +737,12 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
         # sans attendre de redescendre.
         var bas := _lancer_rayon_mur(-0.5, avant.normalized())
         var cible: Dictionary = impact if not impact.is_empty() else bas
-        if not cible.is_empty() and absf(cible["normal"].y) <= 0.3 \
+        # Il faut pousser le stick vers le mur, comme pour le hissage libre.
+        var entree_mur := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+        var vers_cible := 0.0
+        if not cible.is_empty():
+            vers_cible = (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-cible["normal"])
+        if not cible.is_empty() and absf(cible["normal"].y) <= 0.3 and vers_cible > 0.1 \
                 and _est_un_rebord(cible):
             _temps_esquive = -1.0
             _lancer_hissage(-cible["normal"])
@@ -669,6 +753,9 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
         var normale: Vector3 = impact["normal"]
         # On ne s'accroche qu'à une surface à peu près verticale.
         if absf(normale.y) > 0.3:
+            return false
+        # Il faut pousser le stick vers le mur pour planter le couteau.
+        if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= 0.1:
             return false
         _accroche = true
         # On peut planter le couteau pendant une esquive : elle s'arrête là.
@@ -711,10 +798,10 @@ func _mettre_a_jour_accroupi(delta: float) -> void:
     if Input.is_action_just_pressed(&"accroupi_manette"):
         _accroupi_manette = not _accroupi_manette
     # Accroché au mur ou en train de se hisser : on ne peut pas être accroupi.
-    if _accroche or _temps_hissage >= 0.0:
+    if _accroche or (_temps_hissage >= 0.0 and not _hissage_accroupi):
         _accroupi_manette = false
     var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette) \
-            and not _accroche and _temps_hissage < 0.0
+            and not _accroche and (_temps_hissage < 0.0 or _hissage_accroupi)
     if veut:
         _accroupi = true
     elif _accroupi:
