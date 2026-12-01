@@ -94,6 +94,8 @@ const ANGLE_IMPACT := -55.0
 @export_range(0.0, 120.0, 5.0) var limite_tete := 70.0
 ## Vitesse de rotation de la tête (degrés par seconde).
 @export_range(30.0, 720.0, 10.0) var vitesse_tete := 240.0
+## Avec les lunettes de vision du joueur, la zone de vue s'affiche raccourcie à cette longueur (mètres) et s'estompe en bout, pour ne pas remplir l'écran. L'angle et la direction restent fidèles. La touche L et l'éditeur montrent toujours la vraie portée.
+@export_range(2.0, 30.0, 0.5) var portee_cone_lunettes := 6.0
 ## Multiplicateur de la portée de vue en pleine nuit (1 = la nuit ne change rien, 0.5 = moitié moins loin). La transition suit le coucher et le lever du soleil.
 @export_range(0.1, 1.0, 0.05) var portee_nuit := 0.5
 ## Multiplicateur de l'angle de vue en pleine nuit (1 = pas de changement, 0.8 = champ réduit de 20 %).
@@ -533,6 +535,7 @@ func _creer_cone() -> void:
 	_cone = MeshInstance3D.new()
 	var materiau := StandardMaterial3D.new()
 	materiau.albedo_color = Color(1.0, 0.85, 0.2, 0.22)
+	materiau.vertex_color_use_as_albedo = true
 	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -542,6 +545,7 @@ func _creer_cone() -> void:
 	_cone2 = MeshInstance3D.new()
 	var materiau2 := StandardMaterial3D.new()
 	materiau2.albedo_color = Color(1.0, 0.5, 0.15, 0.25)
+	materiau2.vertex_color_use_as_albedo = true
 	materiau2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	materiau2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau2.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -589,7 +593,7 @@ func _angle_peripherique_actuel() -> float:
 
 
 # Un éventail posé au sol devant lui (demi-angle en degrés, portée en mètres).
-func _eventail(angle_degres: float, portee: float) -> ArrayMesh:
+func _eventail(angle_degres: float, portee: float, estompe := false) -> ArrayMesh:
 	var outil := SurfaceTool.new()
 	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hauteur := -0.85
@@ -598,8 +602,13 @@ func _eventail(angle_degres: float, portee: float) -> ArrayMesh:
 	for i in segments:
 		var a1 := lerpf(-demi_angle, demi_angle, float(i) / segments)
 		var a2 := lerpf(-demi_angle, demi_angle, float(i + 1) / segments)
+		# Estompé : la zone est pleine près de lui et disparaît à son extrémité.
+		var bout := Color(1.0, 1.0, 1.0, 0.0 if estompe else 1.0)
+		outil.set_color(Color.WHITE)
 		outil.add_vertex(Vector3(0.0, hauteur, 0.0))
+		outil.set_color(bout)
 		outil.add_vertex(Vector3(sin(a1), 0.0, -cos(a1)) * portee + Vector3(0.0, hauteur, 0.0))
+		outil.set_color(bout)
 		outil.add_vertex(Vector3(sin(a2), 0.0, -cos(a2)) * portee + Vector3(0.0, hauteur, 0.0))
 	return outil.commit()
 
@@ -624,9 +633,11 @@ func _limites_hauteur(angle_degres: float, portee: float) -> ArrayMesh:
 func _mettre_a_jour_cone() -> void:
 	if _cone == null:
 		return
-	_cone.mesh = _eventail(_angle_actuel(), _portee_actuelle())
+	# Avec les lunettes (hors touche L), la zone dessinée est raccourcie et estompée.
+	var factice := _vision_active and not _cone_debug
+	_cone.mesh = _eventail(_angle_actuel(), minf(_portee_actuelle(), portee_cone_lunettes) if factice else _portee_actuelle(), factice)
 	if _cone2 != null:
-		_cone2.mesh = _eventail(_angle_peripherique_actuel(), _portee_peripherique_actuelle())
+		_cone2.mesh = _eventail(_angle_peripherique_actuel(), minf(_portee_peripherique_actuelle(), portee_cone_lunettes) if factice else _portee_peripherique_actuelle(), factice)
 	_cone.visible = afficher_cone_vision and (Engine.is_editor_hint() or (not _repere and _etat != Etat.MORT and not _dort))
 	if _cone_debug:
 		# Débug : la zone de vue reste affichée tant qu'il peut voir (même alerté), quel que soit le réglage.
@@ -638,7 +649,7 @@ func _mettre_a_jour_cone() -> void:
 		_cone2.visible = _cone.visible and portee_peripherique > 0.0
 	if _cone3 != null:
 		_cone3.mesh = _limites_hauteur(_angle_actuel(), _portee_actuelle())
-		_cone3.visible = _cone.visible and afficher_cone_hauteur
+		_cone3.visible = _cone.visible and afficher_cone_hauteur and not factice
 	if _silhouette != null:
 		_silhouette.visible = _vision_active and _etat != Etat.MORT
 
@@ -666,6 +677,10 @@ func afficher_vision(actif: bool) -> void:
 		_silhouette.material_override = materiau
 		_silhouette.visible = false
 		add_child(_silhouette)
+	# Avec les lunettes, l'ennemi et sa zone de vue sont dessinés dans le calque des lunettes (en couleur, par-dessus le monde en noir et blanc).
+	for forme in [_cone, _cone2, _cone3, _silhouette]:
+		if forme != null:
+			forme.layers = (1 << 19) if actif else 1
 	(_cone.material_override as StandardMaterial3D).no_depth_test = actif
 	(_cone2.material_override as StandardMaterial3D).no_depth_test = actif
 	(_cone3.material_override as StandardMaterial3D).no_depth_test = actif

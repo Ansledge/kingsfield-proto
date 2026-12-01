@@ -234,6 +234,10 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1.0, 60.0, 1.0) var cout_vision := 5.0
 ## Magie minimale pour lancer le mode vision. Évite de l'allumer pour une fraction de seconde.
 @export_range(0.0, 100.0, 1.0) var magie_min_vision := 5.0
+## Si coché, le monde passe en noir et blanc quand les lunettes de vision sont allumées (les ennemis et leur zone de vue gardent leurs couleurs).
+@export var vision_noir_et_blanc := true
+## Portée des lunettes (mètres) : seuls les ennemis à moins de cette distance apparaissent en mode vision (silhouette et zone de vue).
+@export_range(3.0, 60.0, 1.0) var portee_lunettes := 15.0
 
 @export_group("Neutralisation")
 ## Dégâts de la neutralisation : couteau sorti, foncer sur un ennemi qui n'a pas repéré le joueur (ou lui tomber dessus).
@@ -415,6 +419,13 @@ var _accroupi_manette := false
 var _penche := Vector2.ZERO  # x : -1 gauche, 1 droite ; y : 0 à 1 vers le haut
 var _penche_actif := false
 var _vision_active := false
+var _vision_calque: CanvasLayer
+var _vision_sous_vue: SubViewport
+var _vision_camera: Camera3D
+var _env_monde: Environment
+var _nb_vision := 0.0  # 0 = couleurs, 1 = noir et blanc
+var _env_adj_origine := false
+var _env_sat_origine := 1.0
 var _roue_ouverte := false
 var _roue_choix := -1
 var _roue_souris := Vector2.ZERO
@@ -1001,6 +1012,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+    _synchroniser_camera_vision()
     if lecture_active:
         return
     _poser_epee(delta)
@@ -1489,19 +1501,103 @@ func _gerer_vision(delta: float) -> void:
         else:
             _hud.afficher_message("Plus de magie")
     if _vision_active:
+        _afficher_ennemis_a_portee()
         magie = maxf(magie - cout_vision * delta, 0.0)
         _actualiser_barre_magie()
         if magie <= 0.0:
             _regler_vision(false)
             _hud.afficher_message("Plus de magie")
+    _mettre_a_jour_noir_et_blanc(delta)
+
+
+# Le monde se désature doucement quand les lunettes s'allument, et retrouve ses couleurs quand elles s'éteignent.
+func _mettre_a_jour_noir_et_blanc(delta: float) -> void:
+    var voulu := 1.0 if (_vision_active and vision_noir_et_blanc) else 0.0
+    if _nb_vision == voulu:
+        return
+    if _env_monde == null:
+        for noeud in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+            var monde := noeud as WorldEnvironment
+            if monde != null and monde.environment != null:
+                _env_monde = monde.environment
+                _env_adj_origine = _env_monde.adjustment_enabled
+                _env_sat_origine = _env_monde.adjustment_saturation
+                break
+        if _env_monde == null:
+            _nb_vision = voulu
+            return
+    _nb_vision = move_toward(_nb_vision, voulu, delta / 0.25)
+    if _nb_vision <= 0.0:
+        _env_monde.adjustment_enabled = _env_adj_origine
+        _env_monde.adjustment_saturation = _env_sat_origine
+    else:
+        _env_monde.adjustment_enabled = true
+        _env_monde.adjustment_saturation = lerpf(_env_sat_origine, 0.0, _nb_vision)
+
+
+# Calque des lunettes : les ennemis et leurs zones de vue y sont dessinés en couleur, par-dessus le monde en noir et blanc.
+# Une seconde caméra (qui voit seulement le calque 20) suit celle du joueur ; son image s'affiche sous l'interface.
+func _creer_calque_vision() -> void:
+    if _vision_calque != null:
+        return
+    _vision_calque = CanvasLayer.new()
+    _vision_calque.layer = 0
+    add_child(_vision_calque)
+    var conteneur := SubViewportContainer.new()
+    conteneur.stretch = true
+    conteneur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _vision_calque.add_child(conteneur)
+    conteneur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _vision_sous_vue = SubViewport.new()
+    _vision_sous_vue.transparent_bg = true
+    _vision_sous_vue.gui_disable_input = true
+    conteneur.add_child(_vision_sous_vue)
+    _vision_camera = Camera3D.new()
+    _vision_camera.cull_mask = 1 << 19
+    var env := Environment.new()
+    env.background_mode = Environment.BG_CLEAR_COLOR
+    _vision_camera.environment = env
+    _vision_sous_vue.add_child(_vision_camera)
+    # La caméra principale ne dessine pas ce calque (sinon les ennemis seraient dessinés deux fois).
+    camera.cull_mask &= ~(1 << 19)
+
+
+func _synchroniser_camera_vision() -> void:
+    if _vision_camera == null or not _vision_active:
+        return
+    _vision_camera.global_transform = camera.global_transform
+    _vision_camera.fov = camera.fov
+    _vision_camera.near = camera.near
+    _vision_camera.far = camera.far
+    _vision_camera.keep_aspect = camera.keep_aspect
 
 
 func _regler_vision(actif: bool) -> void:
     _vision_active = actif
+    if actif:
+        _creer_calque_vision()
+    if _vision_calque != null:
+        _vision_calque.visible = actif
+        _vision_sous_vue.render_target_update_mode = SubViewport.UPDATE_ALWAYS if actif else SubViewport.UPDATE_DISABLED
+        _synchroniser_camera_vision()
     _afficher_objet()
     for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
         if ennemi.has_method(&"afficher_vision"):
-            ennemi.call(&"afficher_vision", actif)
+            ennemi.call(&"afficher_vision", actif and _a_portee_de_lunettes(ennemi))
+
+
+# Les ennemis qui entrent dans la portée des lunettes apparaissent, ceux qui en sortent disparaissent.
+func _afficher_ennemis_a_portee() -> void:
+    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+        if not ennemi.has_method(&"afficher_vision"):
+            continue
+        var voulu := _a_portee_de_lunettes(ennemi)
+        if ennemi.get(&"_vision_active") != voulu:
+            ennemi.call(&"afficher_vision", voulu)
+
+
+func _a_portee_de_lunettes(ennemi: Node) -> bool:
+    return (ennemi as Node3D).global_position.distance_to(global_position) <= portee_lunettes
 
 
 func _utiliser_objet(type_objet: int) -> void:
