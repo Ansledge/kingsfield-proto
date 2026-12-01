@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://s5bbf18dls53" path="res://scripts/note.gd" id="23_note"]
 [ext_resource type="Script" uid="uid://c685kdsosv6cs" path="res://scripts/ascenseur.gd" id="24_ascenseur"]
 [ext_resource type="Script" uid="uid://cyipde0sre42a" path="res://scripts/bouton_ascenseur.gd" id="25_bouton"]
+[ext_resource type="Script" uid="uid://c5uvjij3gudrg" path="res://scripts/etape_patrouille.gd" id="30_etape"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -52,7 +53,6 @@ script = ExtResource("15_horloge")
 
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -70.899994, 23, -129.50002)
-possede_grappin = false
 possede_lunettes = false
 
 [node name="Depart" type="Node3D" parent="." unique_id=1428165313]
@@ -1253,21 +1253,12 @@ type_equipement = 5
 [node name="GardeCle" parent="." unique_id=210269232 instance=ExtResource("20_garde")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 1.1, -14)
 butin = 4
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Garde1" parent="." unique_id=340428220 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -3, 1.1, -49)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Garde2" parent="." unique_id=986936610 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 1, 1.1, -47)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="GardeHallPoste1" parent="." unique_id=730110202 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -4.5, 5.1, -107.5)
@@ -1278,19 +1269,12 @@ J'espère que tu es assez sobre pour lire ces ligne. C'est ta dernière chance.
 Il y a quelque chose de très important derrière l'escalier. Tu n'as pas besoin de savoir quoi mais il doit y avoir au moins un homme dans le hall en permanence. Et ORDONNE leur de ne pas TOUCHER le MUR.
 Foires encore une fois et tu auras pour voisins permament les poissons du fleuves.
 PS : Détruit cette note après l'avoir lu."
-ecart_conduit = null
 
 [node name="GardeHallPoste2" parent="." unique_id=730110203 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.1, -108.5)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="GardeCouloir" parent="." unique_id=730110475 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 10.5, -97.5)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCouloir" index="1" unique_id=884904259]
 heure = 0.0
@@ -1299,12 +1283,10 @@ pause_patrouille = 3.0
 
 [node name="Etape" type="Marker3D" parent="GardeCouloir/Poste" index="0" unique_id=730110476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+script = ExtResource("30_etape")
 
 [node name="GardeHallRonde" parent="." unique_id=730110204 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.1, -97.7)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeHallRonde" index="1" unique_id=884904259]
 heure = 0.0
@@ -1313,6 +1295,7 @@ pause_patrouille = 3.0
 
 [node name="Etape" type="Marker3D" parent="GardeHallRonde/Poste" index="0" unique_id=730110205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.400002)
+script = ExtResource("30_etape")
 
 [node name="ArcheCour" type="Node3D" parent="." unique_id=730120001]
 
@@ -1699,17 +1682,18 @@ hauteur = 2.4
 
 [node name="GardeBalcon" parent="." unique_id=730120128 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.6, 25.2, -137)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeBalcon" index="1" unique_id=884904259]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -1, 0)
 heure = 0.0
 comportement = 1
 pause_patrouille = 3.0
+regarder_fleche_patrouille = true
 
 [node name="Etape" type="Marker3D" parent="GardeBalcon/Poste" index="0" unique_id=730120129]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 0)
+script = ExtResource("30_etape")
+regarder_dans_le_sens_de_la_fleche = true
 
 [node name="LevierPorteArche" type="StaticBody3D" parent="." unique_id=730120400]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -96.5, 25.5, -122.8)
@@ -1806,37 +1790,24 @@ hauteur = 2.4
 
 [node name="GardeCourDonjon" parent="." unique_id=730120700 instance=ExtResource("20_garde")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -117.1, 19.6, -134.90001)
-butin_note_titre = ""
-butin_note_texte = ""
-afficher_cone_vision = true
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCourDonjon" index="1" unique_id=884904259]
 heure = 0.0
 
 [node name="GardeCourDonjon2" parent="." unique_id=1441397668 instance=ExtResource("20_garde")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -128.1, 19.6, -121.4)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCourDonjon2" index="1" unique_id=884904259]
 heure = 0.0
 
 [node name="GardeCourArmurerie" parent="." unique_id=730120701 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.5, 19.6, -120.5)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCourArmurerie" index="1" unique_id=884904259]
 heure = 0.0
 
 [node name="GardeCourSud" parent="." unique_id=730120702 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 19.6, -135.5)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCourSud" index="1" unique_id=884904259]
 heure = 0.0
@@ -1844,12 +1815,10 @@ comportement = 1
 
 [node name="Etape" type="Marker3D" parent="GardeCourSud/Poste" index="0" unique_id=730120703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+script = ExtResource("30_etape")
 
 [node name="GardeCourCentre" parent="." unique_id=730120704 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111, 19.6, -131)
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="GardeCourCentre" index="1" unique_id=884904259]
 heure = 0.0
@@ -1858,6 +1827,7 @@ pause_patrouille = 3.0
 
 [node name="Etape" type="Marker3D" parent="GardeCourCentre/Poste" index="0" unique_id=730120705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+script = ExtResource("30_etape")
 
 [node name="CouvertureCour" type="Node3D" parent="." unique_id=730120706]
 
@@ -1907,9 +1877,6 @@ material = SubResource("StandardMaterial3D_salle_mur")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 19.6, -132.5)
 butin = 4
 butin_identifiant_cle = "armurerie"
-butin_note_titre = ""
-butin_note_texte = ""
-ecart_conduit = null
 
 [node name="Poste" parent="CapitaineCour" index="1" unique_id=884904259]
 heure = 0.0

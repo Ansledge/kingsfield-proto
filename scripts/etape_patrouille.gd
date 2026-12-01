@@ -11,22 +11,29 @@ extends Marker3D
 @export var regarder_dans_le_sens_de_la_fleche := false:
 	set(valeur):
 		regarder_dans_le_sens_de_la_fleche = valeur
-		if _fleche != null:
-			_fleche.visible = valeur
+		_assurer_fleche()
 
 var _fleche: MeshInstance3D
+var _materiau: StandardMaterial3D
 
 
-func _ready() -> void:
-	if Engine.is_editor_hint():
-		var materiau := StandardMaterial3D.new()
-		materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		materiau.albedo_color = Color(1.0, 0.7, 0.3)
+# La flèche se crée toute seule dans l'éditeur, même si le script vient d'être ajouté au nœud.
+func _enter_tree() -> void:
+	_assurer_fleche()
+
+
+# Dans l'éditeur, la flèche montre toujours le sens de l'étape : orange si le garde s'y tourne, grise sinon.
+func _assurer_fleche() -> void:
+	if not Engine.is_editor_hint() or not is_inside_tree():
+		return
+	if _fleche == null:
+		_materiau = StandardMaterial3D.new()
+		_materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var boite := BoxMesh.new()
 		boite.size = Vector3(0.08, 0.08, 0.8)
 		_fleche = MeshInstance3D.new()
 		_fleche.mesh = boite
 		_fleche.position = Vector3(0.0, 0.0, -0.4)
-		_fleche.material_override = materiau
-		_fleche.visible = regarder_dans_le_sens_de_la_fleche
+		_fleche.material_override = _materiau
 		add_child(_fleche)
+	_materiau.albedo_color = Color(1.0, 0.7, 0.3) if regarder_dans_le_sens_de_la_fleche else Color(0.6, 0.6, 0.6)

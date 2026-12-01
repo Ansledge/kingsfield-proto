@@ -375,6 +375,9 @@ var _accroupi := false
 var _hissage_accroupi := false
 # Vrai si le dernier rebord trouvé n'est passable qu'accroupi : le hissage passe alors en accroupi tout seul.
 var _hissage_bas := false
+var _plafond_bas_au_rebord := false
+var _haut_rebord := INF  # hauteur du dessus du rebord visé (INF = inconnue)
+var _montee_hissage := 1.6  # de combien on monte pendant ce hissage
 var _temps_glissade := -1.0
 var _temps_bruit_course := 0.0
 var _temps_bruit_marche := 0.0
@@ -621,7 +624,8 @@ func _est_un_rebord(impact: Dictionary) -> bool:
         return true
     # Trop bas pour passer debout : on regarde si on passe accroupi.
     if _est_un_rebord_accroupi(impact):
-        _hissage_bas = true
+        # On ne se baisse que s'il n'y a vraiment pas la place pour passer debout au-dessus du rebord.
+        _hissage_bas = _plafond_bas_au_rebord
         return true
     return false
 
@@ -643,6 +647,7 @@ func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
     if dessus.is_empty():
         return false
     var haut: float = dessus["position"].y
+    _haut_rebord = haut
     # Assez de place au-dessus du rebord pour un joueur accroupi, au bord et un peu plus loin.
     for decalage: float in [0.15, 0.6]:
         var point: Vector3 = impact["position"] - normale * decalage
@@ -651,6 +656,15 @@ func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
         requete.exclude = [get_rid()]
         if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
             return false
+    # Debout, y a-t-il la place au-dessus du rebord ?
+    _plafond_bas_au_rebord = false
+    for decalage: float in [0.15, 0.6]:
+        var point_haut: Vector3 = impact["position"] - normale * decalage
+        point_haut.y = haut + 0.05
+        var requete_haut := PhysicsRayQueryParameters3D.create(point_haut, point_haut + Vector3.UP * hauteur_debout)
+        requete_haut.exclude = [get_rid()]
+        if not get_world_3d().direct_space_state.intersect_ray(requete_haut).is_empty():
+            _plafond_bas_au_rebord = true
     return true
 
 
@@ -663,7 +677,10 @@ func _est_un_rebord_debout(impact: Dictionary) -> bool:
     var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
     requete.exclude = [get_rid()]
     var dessus := get_world_3d().direct_space_state.intersect_ray(requete)
-    return not dessus.is_empty() and dessus["normal"].y > 0.7
+    if not dessus.is_empty() and dessus["normal"].y > 0.7:
+        _haut_rebord = dessus["position"].y
+        return true
+    return false
 
 
 # Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans couteau.
@@ -696,6 +713,12 @@ func _essayer_hissage_libre() -> bool:
 
 
 func _lancer_hissage(direction: Vector3) -> void:
+    # On ne monte que de ce qu'il faut pour être au-dessus du rebord (et au plus "Hauteur Hissage"), pour ne pas retomber ensuite.
+    _montee_hissage = hauteur_hissage
+    if _haut_rebord != INF:
+        var pieds := global_position.y - hauteur_debout * 0.5
+        _montee_hissage = clampf(_haut_rebord - pieds + 0.15, 0.3, hauteur_hissage)
+    _haut_rebord = INF
     _hissage_accroupi = _accroupi or _hissage_bas
     if _accroupi and not Input.is_action_pressed(&"s_accroupir"):
         _accroupi_manette = true
@@ -801,7 +824,9 @@ func _mettre_a_jour_accroupi(delta: float) -> void:
     # Accroché au mur ou en train de se hisser : on ne peut pas être accroupi.
     if _accroche or (_temps_hissage >= 0.0 and not _hissage_accroupi):
         _accroupi_manette = false
-    var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette) \
+    # Hissage dans un passage trop bas pour être debout : on se baisse tout seul, sans tenir la touche.
+    var hissage_bas := _temps_hissage >= 0.0 and _hissage_bas
+    var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette or hissage_bas) \
             and not _accroche and (_temps_hissage < 0.0 or _hissage_accroupi)
     if veut:
         _accroupi = true
@@ -1155,7 +1180,7 @@ func _physics_process(delta: float) -> void:
             _temps_hissage = -1.0
         else:
             var avancement := _temps_hissage / duree_hissage
-            velocity.y = hauteur_hissage / (duree_hissage * 0.6) if avancement < 0.6 else 0.0
+            velocity.y = _montee_hissage / (duree_hissage * 0.6) if avancement < 0.6 else 0.0
             var avance := VITESSE_HISSAGE if avancement >= 0.45 else 0.0
             velocity.x = _direction_hissage.x * avance
             velocity.z = _direction_hissage.z * avance

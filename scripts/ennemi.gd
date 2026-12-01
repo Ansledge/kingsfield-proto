@@ -76,9 +76,24 @@ const ANGLE_IMPACT := -55.0
 		angle_peripherique = valeur
 		_mettre_a_jour_cone()
 ## Angle de vue vers le haut (degrés au-dessus de l'horizontale). Un joueur plus haut que cet angle n'est pas vu, même tout près (sauf si l'ennemi l'a déjà repéré). 40 = un joueur sur une corniche juste au-dessus est vu, un joueur au plafond ne l'est pas. 90 = pas de limite en hauteur.
-@export_range(5.0, 90.0, 1.0) var angle_vision_haut := 40.0
+@export_range(5.0, 90.0, 1.0) var angle_vision_haut := 40.0:
+	set(valeur):
+		angle_vision_haut = valeur
+		_mettre_a_jour_cone()
 ## Angle de vue vers le bas (degrés sous l'horizontale). Un joueur plus bas que cet angle n'est pas vu (sauf si l'ennemi l'a déjà repéré). 90 = pas de limite.
-@export_range(5.0, 90.0, 1.0) var angle_vision_bas := 60.0
+@export_range(5.0, 90.0, 1.0) var angle_vision_bas := 60.0:
+	set(valeur):
+		angle_vision_bas = valeur
+		_mettre_a_jour_cone()
+## Dessine aussi les limites de sa vue en hauteur (angle haut et angle bas), en bleu. Pratique pour régler "Angle Vision Haut" et "Angle Vision Bas".
+@export var afficher_cone_hauteur := true:
+	set(valeur):
+		afficher_cone_hauteur = valeur
+		_mettre_a_jour_cone()
+## Méfiant ou alerté, sa tête suit le joueur indépendamment de son corps, jusqu'à cet angle (degrés) de chaque côté. Au-delà, son corps pivote. 0 = la tête ne bouge pas (il regarde toujours là où va son corps).
+@export_range(0.0, 120.0, 5.0) var limite_tete := 70.0
+## Vitesse de rotation de la tête (degrés par seconde).
+@export_range(30.0, 720.0, 10.0) var vitesse_tete := 240.0
 ## Multiplicateur de la portée de vue en pleine nuit (1 = la nuit ne change rien, 0.5 = moitié moins loin). La transition suit le coucher et le lever du soleil.
 @export_range(0.1, 1.0, 0.05) var portee_nuit := 0.5
 ## Multiplicateur de l'angle de vue en pleine nuit (1 = pas de changement, 0.8 = champ réduit de 20 %).
@@ -268,6 +283,9 @@ var _suit_alerte := false
 var _cone: MeshInstance3D
 var _cone_debug := false
 var _cone2: MeshInstance3D
+var _cone3: MeshInstance3D
+var _tete: Node3D  # la tête (bloc clair + visière), qui peut se tourner seule
+var _tete_yaw := 0.0  # rotation de la tête par rapport au corps (radians)
 var _silhouette: MeshInstance3D
 var _vision_active := false  # mode vision du joueur : on le voit à travers les murs, avec sa zone de vue
 var _repere := false
@@ -372,7 +390,9 @@ func _ready() -> void:
 
 func _construire_corps() -> void:
 	var corps := CSGBox3D.new()
-	corps.size = Vector3(0.8, 1.8, 0.8)
+	# Le corps s'arrête sous la tête (la tête occupe le haut : de 0.55 à 0.9), la taille totale reste 1,8 m.
+	corps.size = Vector3(0.8, 1.45, 0.8)
+	corps.position = Vector3(0.0, -0.175, 0.0)
 	corps.material = _materiau
 	add_child(corps)
 
@@ -487,20 +507,22 @@ func _construire_corps() -> void:
 	# La tête (point faible des tirs) : un bloc clair en haut du corps.
 	var materiau_tete := StandardMaterial3D.new()
 	materiau_tete.albedo_color = Color(0.85, 0.7, 0.55)
+	_tete = Node3D.new()
+	_tete.position = Vector3(0.0, 0.725, 0.0)
+	add_child(_tete)
 	var tete := CSGBox3D.new()
 	tete.size = Vector3(0.84, 0.35, 0.84)
-	tete.position = Vector3(0.0, 0.725, 0.0)
 	tete.material = materiau_tete
-	add_child(tete)
+	_tete.add_child(tete)
 
 	# Visière sombre sur la face avant : c'est le sens dans lequel il regarde.
 	var materiau_visiere := StandardMaterial3D.new()
 	materiau_visiere.albedo_color = Color(0.05, 0.05, 0.08)
 	var visiere := CSGBox3D.new()
 	visiere.size = Vector3(0.6, 0.18, 0.06)
-	visiere.position = Vector3(0.0, 0.72, -0.4)
+	visiere.position = Vector3(0.0, -0.005, -0.4)
 	visiere.material = materiau_visiere
-	add_child(visiere)
+	_tete.add_child(visiere)
 
 	_materiau.albedo_color = couleur_repos
 
@@ -523,6 +545,15 @@ func _creer_cone() -> void:
 	materiau2.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_cone2.material_override = materiau2
 	add_child(_cone2)
+	# Troisième zone : les limites de vue en hauteur (angle haut et angle bas), en bleu.
+	_cone3 = MeshInstance3D.new()
+	var materiau3 := StandardMaterial3D.new()
+	materiau3.albedo_color = Color(0.3, 0.6, 1.0, 0.14)
+	materiau3.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau3.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau3.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_cone3.material_override = materiau3
+	add_child(_cone3)
 	_mettre_a_jour_cone()
 
 
@@ -571,6 +602,23 @@ func _eventail(angle_degres: float, portee: float) -> ArrayMesh:
 	return outil.commit()
 
 
+# Les deux limites de vue en hauteur : une nappe vers le haut et une vers le bas, depuis ses yeux, dans l'angle de vue.
+func _limites_hauteur(angle_degres: float, portee: float) -> ArrayMesh:
+	var outil := SurfaceTool.new()
+	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var demi_angle := deg_to_rad(angle_degres)
+	var yeux := Vector3(0.0, 0.6, 0.0)
+	var segments := 16
+	for elevation in [deg_to_rad(angle_vision_haut), -deg_to_rad(angle_vision_bas)]:
+		for i in segments:
+			var a1 := lerpf(-demi_angle, demi_angle, float(i) / segments)
+			var a2 := lerpf(-demi_angle, demi_angle, float(i + 1) / segments)
+			outil.add_vertex(yeux)
+			outil.add_vertex(yeux + Vector3(sin(a1) * cos(elevation), sin(elevation), -cos(a1) * cos(elevation)) * portee)
+			outil.add_vertex(yeux + Vector3(sin(a2) * cos(elevation), sin(elevation), -cos(a2) * cos(elevation)) * portee)
+	return outil.commit()
+
+
 func _mettre_a_jour_cone() -> void:
 	if _cone == null:
 		return
@@ -586,6 +634,9 @@ func _mettre_a_jour_cone() -> void:
 		_cone.visible = _etat != Etat.MORT and not _dort
 	if _cone2 != null:
 		_cone2.visible = _cone.visible and portee_peripherique > 0.0
+	if _cone3 != null:
+		_cone3.mesh = _limites_hauteur(_angle_actuel(), _portee_actuelle())
+		_cone3.visible = _cone.visible and afficher_cone_hauteur
 	if _silhouette != null:
 		_silhouette.visible = _vision_active and _etat != Etat.MORT
 
@@ -615,6 +666,7 @@ func afficher_vision(actif: bool) -> void:
 		add_child(_silhouette)
 	(_cone.material_override as StandardMaterial3D).no_depth_test = actif
 	(_cone2.material_override as StandardMaterial3D).no_depth_test = actif
+	(_cone3.material_override as StandardMaterial3D).no_depth_test = actif
 	_mettre_a_jour_cone()
 
 
@@ -733,6 +785,7 @@ func _physics_process(delta: float) -> void:
 		vers = _joueur.global_position - global_position
 		vers.y = 0.0
 
+	_mettre_a_jour_tete(delta)
 	# Tant qu'il n'a pas repéré le joueur, il suit sa routine (il s'arrête s'il commence à se méfier).
 	if not _repere:
 		_suivre_alertes_vues(delta)
@@ -1339,7 +1392,7 @@ func _voit_le_joueur(vers: Vector3) -> bool:
 	var distance := vers.length()
 	if distance < 0.001:
 		return true
-	var avant := -global_transform.basis.z
+	var avant := (-global_transform.basis.z).rotated(Vector3.UP, _tete_yaw)
 	avant.y = 0.0
 	var cosinus := avant.normalized().dot(vers / distance)
 	# Vue de loin (zone étroite) OU vue de côté (zone large mais courte).
@@ -1920,6 +1973,29 @@ func _cible_prudente(point: Vector3) -> Vector3:
 	if depuis.length() <= 4.0:
 		return global_position
 	return point + depuis.normalized() * 4.0
+
+
+# La tête garde le contact visuel avec le joueur quand le garde est méfiant ou alerté (dans ses limites physiques).
+# Elle tourne plus vite que le corps ; au-delà de la limite, c'est le corps qui pivote (voir plus haut).
+func _mettre_a_jour_tete(delta: float) -> void:
+	var cible := 0.0
+	if _joueur != null and _etat != Etat.MORT and not _dort and _pose < 0.3 and limite_tete > 0.0 \
+			and (_repere or _suspicion > 0.0):
+		var point := _dernier_point_vu if _repere else _point_regard
+		var vers_point := point - global_position
+		vers_point.y = 0.0
+		if vers_point.length() > 0.3:
+			var angle := wrapf(atan2(-vers_point.x, -vers_point.z) - rotation.y, -PI, PI)
+			var limite := deg_to_rad(limite_tete)
+			cible = clampf(angle, -limite, limite)
+	var avant := _tete_yaw
+	_tete_yaw = move_toward(_tete_yaw, cible, deg_to_rad(vitesse_tete) * delta)
+	if _tete_yaw != avant:
+		if _tete != null:
+			_tete.rotation.y = _tete_yaw
+		for zone in [_cone, _cone2, _cone3]:
+			if zone != null:
+				zone.rotation.y = _tete_yaw
 
 
 func _annuler_visee() -> void:
