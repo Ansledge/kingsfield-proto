@@ -14,7 +14,7 @@ portee_vision = 20.0
 angle_vision = 40.0
 portee_peripherique = 7.0
 angle_peripherique = 80.0
-angle_vision_bas = 40.0
+angle_vision_bas = 75.0
 afficher_cone_hauteur = false
 afficher_cone_vision = false
 courbe_reperage = 4.0
@@ -32,6 +32,7 @@ duree_recherche = 20.0
 jauge_depart_recherche = 0.95
 pause_balade = 1.0
 facteur_reperage_recherche = 1.0
+distance_securite = 4.0
 afficher_timers = false
 duree_elan = 0.4
 

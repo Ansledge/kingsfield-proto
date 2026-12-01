@@ -193,6 +193,8 @@ const ANGLE_IMPACT := -55.0
 @export_range(0.5, 4.0, 0.1) var distance_attaque := 1.6
 ## Coché = quand plusieurs ennemis te poursuivent, chacun vise une place différente autour de toi (écartée de celle des autres) au lieu de te suivre tous par le même chemin. Décoché = ils foncent tous droit sur toi.
 @export var encerclement := true
+## Quand plusieurs ennemis te poursuivent, chacun garde au moins cette distance (mètres) avec les autres pendant qu'il court vers toi, pour ne pas former un paquet. Dans un couloir étroit, il passe quand même. 0 = pas de distance de sécurité.
+@export_range(0.0, 4.0, 0.1) var distance_securite := 1.8
 ## Affiche au-dessus de l'ennemi le détail de son attaque : phase, temps écoulé sur temps total, attente, et ce qui l'empêche de frapper (distance, angle, hauteur). Pour régler le rythme.
 @export var afficher_timers := true
 ## Distance maximale (mètres) à laquelle son coup touche, au moment de l'impact. Si le joueur recule au-delà pendant l'élan, le coup rate.
@@ -1839,6 +1841,12 @@ func _marcher(vers: Vector3, delta: float) -> void:
 		var vers_but := but - global_position
 		vers_but.y = 0.0
 		var direction := vers_but.normalized() if vers_but.length() > 0.05 else vers / distance
+		# Il s'écarte des autres ennemis en chasse pour ne pas former un paquet.
+		var ecart_securite := _ecart_de_securite()
+		if ecart_securite != Vector3.ZERO:
+			var melange := direction + ecart_securite
+			if melange.length() > 0.1:
+				direction = melange.normalized()
 		# Loin il court, puis il ralentit en douceur en approchant du joueur.
 		var approche := clampf((distance - distance_attaque) / maxf(distance_ralentissement - distance_attaque, 0.1), 0.0, 1.0)
 		var vitesse_course_ennemi := lerpf(vitesse_marche, vitesse_poursuite, smoothstep(0.0, 1.0, approche))
@@ -1863,6 +1871,31 @@ func _marcher(vers: Vector3, delta: float) -> void:
 		avant.y = 0.0
 		if avant.normalized().dot(vers / maxf(distance, 0.001)) >= cos(deg_to_rad(angle_attaque)):
 			_changer_etat(Etat.ELAN)
+
+
+# Pousse l'ennemi loin des autres ennemis en chasse trop proches (plus ils sont près, plus la poussée est forte).
+func _ecart_de_securite() -> Vector3:
+	if distance_securite <= 0.0:
+		return Vector3.ZERO
+	var poussee := Vector3.ZERO
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre == self or not is_instance_valid(autre) or not autre.has_method(&"est_en_chasse"):
+			continue
+		if not autre.call(&"est_en_chasse"):
+			continue
+		var depuis: Vector3 = global_position - autre.global_position
+		if absf(depuis.y) > 2.0:
+			continue
+		depuis.y = 0.0
+		var d := depuis.length()
+		if d >= distance_securite:
+			continue
+		if d < 0.05:
+			# Pile au même endroit : chacun part d'un côté différent.
+			depuis = global_transform.basis.x * (1.0 if get_instance_id() % 2 == 0 else -1.0)
+			d = 0.05
+		poussee += depuis.normalized() * (1.0 - d / distance_securite) * 1.5
+	return poussee
 
 
 # Un ennemi en pleine chasse (joueur repéré, vivant) : sert aux autres ennemis pour se répartir autour du joueur.

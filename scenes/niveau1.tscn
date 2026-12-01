@@ -52,7 +52,7 @@ script = ExtResource("18_nav")
 script = ExtResource("15_horloge")
 
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -70.899994, 23, -129.50002)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -111.299995, 23, -135.30002)
 possede_lunettes = false
 
 [node name="Depart" type="Node3D" parent="." unique_id=1428165313]
