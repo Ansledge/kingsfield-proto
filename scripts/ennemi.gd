@@ -206,6 +206,8 @@ const ANGLE_IMPACT := -55.0
 @export_range(0.0, 5.0, 0.1) var delai_inaccessible := 2.0
 ## Hauteur (mètres) au dessus du sol atteignable à partir de laquelle le joueur est jugé hors d'atteinte. Un saut normal fait environ 1,2 m. Plus petit = il tire plus facilement, plus grand = il tente d'abord la mêlée.
 @export_range(1.0, 6.0, 0.1) var hauteur_inaccessible := 2.0
+# Conduit : si le joueur est à plus de cette distance (à plat) du point de marche le plus proche, il est dans un passage trop étroit pour le garde.
+@export_range(0.5, 3.0, 0.1) var ecart_conduit := 1.0
 ## Distance idéale (mètres) à laquelle il se place du joueur pour tirer. Plus grand = il tire de plus loin.
 @export_range(3.0, 20.0, 0.5) var distance_tir := 9.0
 ## Distance minimale (mètres, à plat) entre lui et le joueur pour tirer. En dessous, il recule : trop près d'une tour ou d'un mur, le carreau finirait dans la paroi. Plus grand = il tire de plus loin.
@@ -307,6 +309,9 @@ var _calme_jusqua_ms := 0
 var _tween: Tween
 var _inaccessible := false  # le joueur est hors d'atteinte à pied : il tire au lieu de frapper
 var _inacc_brut := false
+var _inacc_conduit := false
+var _test_conduit_ms := -100000
+var _point_en_conduit := false
 var _inacc_depuis := 0.0
 var _test_inacc_ms := -100000
 var _vise := false
@@ -747,7 +752,7 @@ func _physics_process(delta: float) -> void:
 				_verifie = true
 				_ralentissement = 1.0
 				_enquete = 1
-				_enquete_cible = _point_regard
+				_enquete_cible = _cible_prudente(_point_regard)
 				_temps_enquete = 0.0
 				_enqueter(delta)
 			elif _verifie and _enquete != 0:
@@ -814,7 +819,7 @@ func _physics_process(delta: float) -> void:
 				_cible_tir_ok = false
 				# Il ne sait plus où est le joueur : il va au dernier endroit où il l'a vu.
 				# D'abord il suit le chemin que le joueur a pris (sa trace), puis il va au dernier point vu.
-				if _inaccessible and _dernier_point_vu.y - global_position.y > 1.2:
+				if _inaccessible and (_dernier_point_vu.y - global_position.y > 1.2 or _inacc_conduit):
 					# Le joueur était hors d'atteinte (en hauteur) : il ne court pas vers un point qu'il ne peut pas atteindre.
 					# Il s'approche lentement et prudemment du dernier endroit où il l'a vu, sans se coller aux murs (il s'arrête à 4 m),
 					# puis, après le délai de perte, passe en recherche autour de là où il est arrivé.
@@ -1867,13 +1872,16 @@ func _mettre_a_jour_inaccessible(delta: float) -> void:
 		var arrivee := NavigationServer3D.map_get_closest_point_to_segment(carte, cible + Vector3.UP * 0.3, cible + Vector3.DOWN * 1.4)
 		var chemin := NavigationServer3D.map_get_path(carte, depart, arrivee, true)
 		_inacc_brut = false
+		_inacc_conduit = false
 		if not chemin.is_empty():
 			var fin := chemin[chemin.size() - 1]
 			var ecart_h := Vector2(fin.x - cible.x, fin.z - cible.z).length()
 			var ecart_v := (cible.y - 0.9) - fin.y
-			_inacc_brut = ecart_h > 2.0 or ecart_v > hauteur_inaccessible
+			_inacc_conduit = ecart_h > ecart_conduit and ecart_v <= hauteur_inaccessible
+			_inacc_brut = ecart_h > 2.0 or ecart_v > hauteur_inaccessible or _inacc_conduit
 	elif not tir_a_distance:
 		_inacc_brut = false
+		_inacc_conduit = false
 	if _inacc_brut:
 		_inacc_depuis += delta
 	else:
@@ -1882,10 +1890,36 @@ func _mettre_a_jour_inaccessible(delta: float) -> void:
 	if nouveau != _inaccessible:
 		_inaccessible = nouveau
 		if nouveau:
-			print("[%s] tir : le joueur est hors d'atteinte (%.1f m plus haut), il passe au tir à distance" % [name, _joueur.global_position.y - global_position.y])
+			print("[%s] tir : le joueur est hors d'atteinte (%s), il passe au tir à distance" % [name, "dans un conduit trop étroit" if _inacc_conduit else "%.1f m plus haut" % (_joueur.global_position.y - global_position.y)])
 		else:
 			print("[%s] tir : le joueur est de nouveau accessible, il reprend la chasse au corps à corps" % name)
 			_annuler_visee()
+
+
+# Méfiant, il va vérifier le dernier endroit où il a vu le joueur. Si c'est un passage trop étroit pour lui (conduit),
+# il ne va pas s'y coller : il s'arrête à 4 m, comme quand il est alerté, et regarde.
+func _cible_prudente(point: Vector3) -> Vector3:
+	var maintenant := Time.get_ticks_msec()
+	if maintenant - _test_conduit_ms >= 400 and get_tree().has_meta(&"navmesh_pret") \
+			and NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) != 0:
+		_test_conduit_ms = maintenant
+		var carte := get_world_3d().navigation_map
+		var depart := NavigationServer3D.map_get_closest_point_to_segment(carte, global_position, global_position + Vector3.DOWN * 1.4)
+		var arrivee := NavigationServer3D.map_get_closest_point_to_segment(carte, point + Vector3.UP * 0.3, point + Vector3.DOWN * 1.4)
+		var chemin := NavigationServer3D.map_get_path(carte, depart, arrivee, true)
+		_point_en_conduit = false
+		if not chemin.is_empty():
+			var fin := chemin[chemin.size() - 1]
+			var ecart_h := Vector2(fin.x - point.x, fin.z - point.z).length()
+			var ecart_v := (point.y - 0.9) - fin.y
+			_point_en_conduit = ecart_h > ecart_conduit and ecart_v <= hauteur_inaccessible
+	if not _point_en_conduit:
+		return point
+	var depuis := global_position - point
+	depuis.y = 0.0
+	if depuis.length() <= 4.0:
+		return global_position
+	return point + depuis.normalized() * 4.0
 
 
 func _annuler_visee() -> void:

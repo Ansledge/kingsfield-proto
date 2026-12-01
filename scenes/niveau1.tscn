@@ -1255,16 +1255,19 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 
 butin = 4
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Garde1" parent="." unique_id=340428220 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -3, 1.1, -49)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Garde2" parent="." unique_id=986936610 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 1, 1.1, -47)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="GardeHallPoste1" parent="." unique_id=730110202 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -4.5, 5.1, -107.5)
@@ -1275,16 +1278,19 @@ J'espère que tu es assez sobre pour lire ces ligne. C'est ta dernière chance.
 Il y a quelque chose de très important derrière l'escalier. Tu n'as pas besoin de savoir quoi mais il doit y avoir au moins un homme dans le hall en permanence. Et ORDONNE leur de ne pas TOUCHER le MUR.
 Foires encore une fois et tu auras pour voisins permament les poissons du fleuves.
 PS : Détruit cette note après l'avoir lu."
+ecart_conduit = null
 
 [node name="GardeHallPoste2" parent="." unique_id=730110203 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.1, -108.5)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="GardeCouloir" parent="." unique_id=730110475 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 10.5, -97.5)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCouloir" index="1" unique_id=884904259]
 heure = 0.0
@@ -1298,6 +1304,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.1, -97.7)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeHallRonde" index="1" unique_id=884904259]
 heure = 0.0
@@ -1694,6 +1701,7 @@ hauteur = 2.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.6, 25.2, -137)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeBalcon" index="1" unique_id=884904259]
 heure = 0.0
@@ -1797,10 +1805,11 @@ largeur = 1.6
 hauteur = 2.4
 
 [node name="GardeCourDonjon" parent="." unique_id=730120700 instance=ExtResource("20_garde")]
-transform = Transform3D(-0.5, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, -0.5, -117.1, 19.6, -134.90001)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -117.1, 19.6, -134.90001)
 butin_note_titre = ""
 butin_note_texte = ""
 afficher_cone_vision = true
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCourDonjon" index="1" unique_id=884904259]
 heure = 0.0
@@ -1809,6 +1818,7 @@ heure = 0.0
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -128.1, 19.6, -121.4)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCourDonjon2" index="1" unique_id=884904259]
 heure = 0.0
@@ -1817,6 +1827,7 @@ heure = 0.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.5, 19.6, -120.5)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCourArmurerie" index="1" unique_id=884904259]
 heure = 0.0
@@ -1825,6 +1836,7 @@ heure = 0.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 19.6, -135.5)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCourSud" index="1" unique_id=884904259]
 heure = 0.0
@@ -1837,6 +1849,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111, 19.6, -131)
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="GardeCourCentre" index="1" unique_id=884904259]
 heure = 0.0
@@ -1896,6 +1909,7 @@ butin = 4
 butin_identifiant_cle = "armurerie"
 butin_note_titre = ""
 butin_note_texte = ""
+ecart_conduit = null
 
 [node name="Poste" parent="CapitaineCour" index="1" unique_id=884904259]
 heure = 0.0
