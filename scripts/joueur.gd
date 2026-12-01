@@ -636,7 +636,8 @@ func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
         var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
         requete.exclude = [get_rid()]
         var touche := get_world_3d().direct_space_state.intersect_ray(requete)
-        if not touche.is_empty() and touche["normal"].y > 0.7:
+        # Le dessus doit appartenir au rebord lui-même : sinon on touche le sol sous un mur trop haut.
+        if not touche.is_empty() and touche["normal"].y > 0.7 and touche["collider"] == impact["collider"]:
             dessus = touche
             break
     if dessus.is_empty():
