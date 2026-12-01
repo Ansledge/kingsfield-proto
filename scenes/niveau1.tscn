@@ -51,7 +51,7 @@ script = ExtResource("18_nav")
 script = ExtResource("15_horloge")
 
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -38.299995, 10.700001, -111.60001)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -45.199997, 23, -121.10001)
 possede_arbalete = false
 possede_grappin = false
 possede_lunettes = false
@@ -1177,27 +1177,39 @@ material = SubResource("StandardMaterial3D_pente_invisible")
 [node name="Promontoire" type="Node3D" parent="TourArbalete" unique_id=730110601]
 
 [node name="Sol" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110602]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.1, 21.75, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.449997, 21.75, -121.5)
 use_collision = true
-size = Vector3(10, 0.5, 8)
+size = Vector3(8.5, 0.5, 5)
+material = SubResource("StandardMaterial3D_salle_sol")
+
+[node name="Sol2" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=848557041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.35, 21.75, -128.15)
+use_collision = true
+size = Vector3(2.7, 0.5, 8.3)
 material = SubResource("StandardMaterial3D_salle_sol")
 
 [node name="GardeCorpsEst" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 22.6, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.6, 22.35, -125.65)
 use_collision = true
-size = Vector3(0.2, 1.2, 8)
+size = Vector3(0.2, 0.7, 13.3)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="GardeCorpsOuest" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110604]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2, 22.6, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.300003, 22.35, -121.5)
 use_collision = true
-size = Vector3(0.2, 1.2, 8)
+size = Vector3(0.2, 0.7, 5)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="GardeCorpsSud" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=730110605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.1, 22.6, -116.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.449997, 22.35, -119.1)
 use_collision = true
-size = Vector3(10, 1.2, 0.2)
+size = Vector3(8.5, 0.7, 0.2)
+material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="GardeCorpsSud2" type="CSGBox3D" parent="TourArbalete/Promontoire" unique_id=327844321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.35, 22.35, -132.2)
+use_collision = true
+size = Vector3(2.7, 0.7, 0.2)
 material = SubResource("StandardMaterial3D_salle_mur")
 
 [node name="PlateformeHaute" type="CSGBox3D" parent="TourArbalete" unique_id=730110612]
@@ -1211,7 +1223,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44.6, 11.95, -131.5)
 script = ExtResource("5_porte")
 
 [node name="EquipementArbalete" type="Area3D" parent="." unique_id=730110515]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -37.4, 22.1, -117.7)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -46.300003, 22.1, -130.09999)
 script = ExtResource("19_equipement")
 type_equipement = 2
 
@@ -1261,20 +1273,20 @@ transform = Transform3D(-0.49999994, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, -0.49
 script = ExtResource("19_equipement")
 
 [node name="PotionA" type="Area3D" parent="." unique_id=427579211]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.3, -65.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.99999994, -65.5)
 script = ExtResource("9_objet")
 
 [node name="PotionB" type="Area3D" parent="." unique_id=2105571882]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -65.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -65.5)
 script = ExtResource("9_objet")
 
 [node name="PotionC" type="Area3D" parent="." unique_id=1362324393]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.3, -65.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.99999994, -65.5)
 script = ExtResource("9_objet")
 type_objet = 1
 
 [node name="EquipementCouteau" type="Area3D" parent="." unique_id=730110006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.3, -65.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.99999994, -65.49999)
 script = ExtResource("19_equipement")
 type_equipement = 1
 
