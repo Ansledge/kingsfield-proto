@@ -122,7 +122,6 @@ func _arriver() -> void:
     _vitesse_actuelle = 0.0
     if not _debloque and _est_etage_bloque(_etage):
         _debloque = true
-        _annoncer(null, "Raccourci débloqué")
 
 
 func _est_etage_bloque(etage: int) -> bool:
@@ -182,4 +181,3 @@ func actionner(role: int, joueur: Node) -> void:
         _annoncer(joueur, "Bloqué de ce côté : à débloquer depuis l'autre côté")
         return
     _aller_a(role)
-    _annoncer(joueur, "L'ascenseur arrive")

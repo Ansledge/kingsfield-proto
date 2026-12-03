@@ -154,6 +154,21 @@ func texte_interaction() -> String:
     return ""
 
 
+# Message affiché à l'écran quand on regarde la porte : seulement pour dire pourquoi elle ne s'ouvre pas à la main.
+func message_interaction() -> String:
+    if _ouverte:
+        return ""
+    match type_porte:
+        TypePorte.INTERRUPTEUR:
+            return "Bloqué par un mécanisme"
+        TypePorte.CLE:
+            var joueur := get_tree().get_first_node_in_group(&"joueur")
+            if joueur != null and joueur.has_method(&"possede_cle") and joueur.call(&"possede_cle", identifiant):
+                return ""
+            return "Verrouillée par une clé"
+    return ""
+
+
 # La porte secrète n'affiche rien, mais réagit quand même à la touche d'interaction.
 func interaction_cachee() -> bool:
     return type_porte == TypePorte.SECRETE and not _ouverte

@@ -19,6 +19,11 @@ const DECALAGE_YEUX := 0.3
 const HAUTEUR_RAYON_HAUT := 0.9
 const NOMS_OBJETS := ["Petite potion", "Grande potion", "Potion de magie"]
 const VITESSE_HISSAGE := 2.0
+# Après le hissage, on continue d'avancer au plus ce temps (secondes) tant qu'on n'est pas posé sur le rebord.
+const DUREE_POUSSEE_HISSAGE := 0.3
+# Le joueur vise un point à cette distance (mètres) au delà du bord du rebord, vers l'intérieur : assez pour être bien posé dessus.
+const DISTANCE_AU_DELA_REBORD := 0.125
+const VITESSE_MAX_HISSAGE := 3.0
 const VITESSE_GLISSADE_ENNEMI := 4.0
 
 @export_group("Équipements")
@@ -88,6 +93,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.1, 1.0, 0.05) var facteur_vitesse_accroupi := 0.5
 ## Vitesse à laquelle on s'abaisse et on se relève (mètres par seconde).
 @export_range(1.0, 30.0, 0.5) var vitesse_accroupissement := 6.0
+## Au fond d'un conduit, le joueur est invisible pour les ennemis : il faut être à plus de cette distance (mètres) de tout endroit où un ennemi peut marcher, et sous un plafond. Aux entrées, il reste visible. 0 = pas de protection.
+@export_range(0.0, 10.0, 0.5) var profondeur_conduit_invisible := 3.0
 ## Durée de la glissade (secondes). On la lance en appuyant sur accroupi pendant la course. 0 = pas de glissade.
 @export_range(0.0, 3.0, 0.1) var duree_glissade := 0.8
 ## Vitesse au début de la glissade (m/s).
@@ -102,6 +109,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_group("Escalade")
 ## Distance (mètres) à partir du centre du joueur à laquelle un mur peut être agrippé avec le couteau. Plus grand = on s'accroche de plus loin.
 @export_range(0.5, 2.0, 0.05) var distance_accroche := 0.9
+## Direction du stick nécessaire pour planter le couteau en l'air ou se hisser depuis le sol : 0 = presque n'importe quelle direction, 1 = droit vers le mur. Plus grand = il faut pousser plus franchement vers le mur, donc on s'accroche moins quand on longe un mur.
+@export_range(0.0, 1.0, 0.05) var seuil_direction_accroche := 0.6
 ## Écart donné avec le mur quand on saute depuis le mur (m/s). Plus grand = on s'éloigne plus du mur.
 @export_range(0.0, 15.0, 0.5) var repulsion_saut_mur := 1.5
 ## Force du saut depuis le mur, en part du saut normal (1 = pareil).
@@ -340,6 +349,10 @@ var _exige_relache := false
 var _normale_mur := Vector3.ZERO
 var _delai_accroche := 0.0
 var _temps_hissage := -1.0
+## Temps restant de la poussée en avant qui suit la fin du hissage (voir DUREE_POUSSEE_HISSAGE).
+var _poussee_hissage := 0.0
+var _cible_hissage := Vector3.ZERO
+var _vitesse_avance_hissage := 2.0
 var _direction_hissage := Vector3.ZERO
 var _capsule: CapsuleShape3D
 var _arc_equipe := false
@@ -419,6 +432,8 @@ var _accroupi_manette := false
 var _penche := Vector2.ZERO  # x : -1 gauche, 1 droite ; y : 0 à 1 vers le haut
 var _penche_actif := false
 var _vision_active := false
+var cache_dans_conduit := false  # invisible au fond d'un conduit (lu par les ennemis)
+var _test_conduit_ms := -100000
 var _vision_calque: CanvasLayer
 var _vision_sous_vue: SubViewport
 var _vision_camera: Camera3D
@@ -437,101 +452,105 @@ var _journal: CanvasLayer
 
 ## Appelé par une note lue pour la première fois : elle entre dans le journal.
 func ajouter_note(titre: String, texte: String) -> void:
-    _journal.call(&"ajouter_note", titre, texte)
+	_journal.call(&"ajouter_note", titre, texte)
 var _direction_esquive := Vector3.ZERO
 
 
 func _ready() -> void:
-    # Le joueur continue de tourner pendant la pause de la roue (tout le reste est figé).
-    process_mode = Node.PROCESS_MODE_ALWAYS
-    get_tree().paused = false
-    add_to_group(&"joueur")
-    _ticks_normaux = Engine.physics_ticks_per_second
-    # La flèche d'orientation sert seulement à placer le joueur dans l'éditeur.
-    if has_node("IndicateurSens"):
-        get_node("IndicateurSens").visible = false
-    epee.material = _materiau_epee
-    _habiller_epee()
-    _position_epee_base = pivot_epee.position
+	# Le joueur continue de tourner pendant la pause de la roue (tout le reste est figé).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = false
+	add_to_group(&"joueur")
+	_ticks_normaux = Engine.physics_ticks_per_second
+	# La flèche d'orientation sert seulement à placer le joueur dans l'éditeur.
+	if has_node("IndicateurSens"):
+		get_node("IndicateurSens").visible = false
+	epee.material = _materiau_epee
+	_habiller_epee()
+	_position_epee_base = pivot_epee.position
 
-    # On travaille sur une copie de la capsule pour pouvoir la raccourcir quand on s'accroupit.
-    _capsule = (forme_joueur.shape as CapsuleShape3D).duplicate()
-    _capsule.height = hauteur_debout
-    forme_joueur.shape = _capsule
+	# On travaille sur une copie de la capsule pour pouvoir la raccourcir quand on s'accroupit.
+	_capsule = (forme_joueur.shape as CapsuleShape3D).duplicate()
+	_capsule.height = hauteur_debout
+	forme_joueur.shape = _capsule
 
-    # Un rayon part de la caméra : il sert à savoir ce que le joueur regarde de près.
-    _rayon_interaction.target_position = Vector3(0.0, 0.0, -portee_interaction)
-    _rayon_interaction.add_exception(self)
-    # Le viseur voit aussi la couche 20 : les objets qu'on peut viser sans qu'ils bloquent le passage (notes).
-    _rayon_interaction.collision_mask = 1 | (1 << 19)
-    camera.add_child(_rayon_interaction)
-    _position_depart = global_position
-    _dernier_point_sur = global_position
-    _creer_actions()
-    _creer_interface()
-    add_child(preload("res://scripts/touches.gd").new())
-    _journal = preload("res://scripts/journal.gd").new()
-    add_child(_journal)
-    _journal.call(&"initialiser", self)
-    _creer_arc()
-    _creer_grappin_visuel()
-    _fov_base = camera.fov
-    _masque_normal = collision_mask
-    _creer_couteau()
-    _fleches = fleches_max
-    _charges_grappin = charges_grappin_max
-    # Le rayon ignore la zone de l'épée (qui est devant nous) et voit les petits objets.
-    _rayon_interaction.collide_with_areas = true
-    _rayon_interaction.add_exception(zone_coup)
-    _afficher_objet()
-    _hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
-    points_de_vie = points_de_vie_max
-    endurance = endurance_max
-    magie = magie_max
-    _mettre_a_jour_vie()
-    _hud.mettre_a_jour_endurance(endurance, endurance_max)
-    _actualiser_barre_magie()
-    _afficher_objet()
-    _actualiser_arme_en_main()
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Un rayon part de la caméra : il sert à savoir ce que le joueur regarde de près.
+	_rayon_interaction.target_position = Vector3(0.0, 0.0, -portee_interaction)
+	_rayon_interaction.add_exception(self)
+	# Le viseur voit aussi la couche 20 : les objets qu'on peut viser sans qu'ils bloquent le passage (notes).
+	_rayon_interaction.collision_mask = 1 | (1 << 19)
+	camera.add_child(_rayon_interaction)
+	_position_depart = global_position
+	_dernier_point_sur = global_position
+	_creer_actions()
+	_creer_interface()
+	add_child(preload("res://scripts/touches.gd").new())
+	_journal = preload("res://scripts/journal.gd").new()
+	add_child(_journal)
+	_journal.call(&"initialiser", self)
+	_creer_arc()
+	_creer_grappin_visuel()
+	_fov_base = camera.fov
+	_masque_normal = collision_mask
+	_creer_couteau()
+	_fleches = fleches_max
+	_charges_grappin = charges_grappin_max
+	# Le rayon ignore la zone de l'épée (qui est devant nous) et voit les petits objets.
+	_rayon_interaction.collide_with_areas = true
+	_rayon_interaction.add_exception(zone_coup)
+	_afficher_objet()
+	_hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
+	points_de_vie = points_de_vie_max
+	endurance = endurance_max
+	magie = magie_max
+	_mettre_a_jour_vie()
+	_hud.mettre_a_jour_endurance(endurance, endurance_max)
+	_actualiser_barre_magie()
+	_afficher_objet()
+	_actualiser_arme_en_main()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Menu pause (Échap / Start) et réglage de l'affichage.
+	var menu = load("res://scripts/menu_pause.gd").new()
+	menu.joueur = self
+	add_child(menu)
 
 
 func _creer_interface() -> void:
-    # L'interface (barre de vie, flash rouge) vit dans scripts/hud.gd.
-    var script_hud: GDScript = load("res://scripts/hud.gd")
-    _hud = script_hud.new()
-    add_child(_hud)
+	# L'interface (barre de vie, flash rouge) vit dans scripts/hud.gd.
+	var script_hud: GDScript = load("res://scripts/hud.gd")
+	_hud = script_hud.new()
+	add_child(_hud)
 
 
 func _mettre_a_jour_vie() -> void:
-    _hud.mettre_a_jour_vie(points_de_vie, points_de_vie_max)
+	_hud.mettre_a_jour_vie(points_de_vie, points_de_vie_max)
 
 
 # Appelé par les ennemis. Si les PV tombent à zéro, on repart du début.
 func prendre_coup(_direction: Vector3, degats: int = 1) -> void:
-    # Pendant le début de l'esquive, on est intouchable.
-    if _temps_esquive >= 0.0 and _temps_esquive < duree_invincibilite:
-        return
-    _perdre_vie(degats)
+	# Pendant le début de l'esquive, on est intouchable.
+	if _temps_esquive >= 0.0 and _temps_esquive < duree_invincibilite:
+		return
+	_perdre_vie(degats)
 
 
 func _perdre_vie(degats: int) -> void:
-    points_de_vie = maxi(points_de_vie - degats, 0)
-    _mettre_a_jour_vie()
+	points_de_vie = maxi(points_de_vie - degats, 0)
+	_mettre_a_jour_vie()
 
-    _hud.flash_degats()
+	_hud.flash_degats()
 
-    if points_de_vie == 0:
-        global_position = _position_depart
-        velocity = Vector3.ZERO
-        _changer_etat(Etat.REPOS)
-        points_de_vie = points_de_vie_max
-        _mettre_a_jour_vie()
-        endurance = endurance_max
-        _hud.mettre_a_jour_endurance(endurance, endurance_max)
-        magie = magie_max
-        _actualiser_barre_magie()
-        _afficher_objet()
+	if points_de_vie == 0:
+		global_position = _position_depart
+		velocity = Vector3.ZERO
+		_changer_etat(Etat.REPOS)
+		points_de_vie = points_de_vie_max
+		_mettre_a_jour_vie()
+		endurance = endurance_max
+		_hud.mettre_a_jour_endurance(endurance, endurance_max)
+		magie = magie_max
+		_actualiser_barre_magie()
+		_afficher_objet()
 
 
 # --- Point sûr : on réapparaît là (avec une perte de vie) si on est écrasé ou si on tombe. ---
@@ -539,756 +558,798 @@ func _perdre_vie(degats: int) -> void:
 # On retient la dernière position stable : pieds sur un vrai sol, pas sur une plateforme mobile,
 # et pas dans la zone d'un ascenseur (sinon on réapparaîtrait sous lui).
 func _mettre_a_jour_point_sur(delta: float) -> void:
-    var stable := is_on_floor() and not _accroche and not _grappin_actif \
-            and _temps_hissage < 0.0 and get_platform_velocity().length() < 0.05
-    if not stable:
-        _temps_stable = 0.0
-        return
-    _temps_stable += delta
-    if _temps_stable < 0.4:
-        return
-    for ascenseur in get_tree().get_nodes_in_group(&"ascenseurs"):
-        if ascenseur.call(&"est_dans_emprise", global_position, 0.6):
-            return
-    _dernier_point_sur = global_position
+	var stable := is_on_floor() and not _accroche and not _grappin_actif \
+			and _temps_hissage < 0.0 and get_platform_velocity().length() < 0.05
+	if not stable:
+		_temps_stable = 0.0
+		return
+	_temps_stable += delta
+	if _temps_stable < 0.4:
+		return
+	for ascenseur in get_tree().get_nodes_in_group(&"ascenseurs"):
+		if ascenseur.call(&"est_dans_emprise", global_position, 0.6):
+			return
+	_dernier_point_sur = global_position
 
 
 # Appelé par un ascenseur qui écraserait le joueur.
 func ecraser() -> void:
-    _reapparaitre("Écrasé !")
+	_reapparaitre("Écrasé !")
 
 
 func _reapparaitre(raison: String) -> void:
-    if _reapparition_en_cours:
-        return
-    _reapparition_en_cours = true
-    if _grappin_actif or _grappin_vol:
-        _grappin_actif = false
-        _grappin_vol = false
-        collision_mask = _masque_normal
-        _cacher_corde()
-    _vise_grappin = false
-    if _accroche:
-        _lacher_mur()
-    _temps_hissage = -1.0
-    _temps_esquive = -1.0
-    _temps_stable = 0.0
-    velocity = Vector3.ZERO
-    _hud.fondu_noir(duree_entree_noir_reapparition, duree_noir_reapparition, duree_fondu_reapparition)
-    # On attend que l'écran soit noir, puis on déplace le joueur.
-    await get_tree().create_timer(duree_entree_noir_reapparition, true, false, true).timeout
-    global_position = _dernier_point_sur
-    velocity = Vector3.ZERO
-    annoncer("%s -%d PV" % [raison, degats_reapparition])
-    _perdre_vie(degats_reapparition)
-    _reapparition_en_cours = false
+	if _reapparition_en_cours:
+		return
+	_reapparition_en_cours = true
+	if _grappin_actif or _grappin_vol:
+		_grappin_actif = false
+		_grappin_vol = false
+		collision_mask = _masque_normal
+		_cacher_corde()
+	_vise_grappin = false
+	if _accroche:
+		_lacher_mur()
+	_temps_hissage = -1.0
+	_temps_esquive = -1.0
+	_temps_stable = 0.0
+	velocity = Vector3.ZERO
+	_hud.fondu_noir(duree_entree_noir_reapparition, duree_noir_reapparition, duree_fondu_reapparition)
+	# On attend que l'écran soit noir, puis on déplace le joueur.
+	await get_tree().create_timer(duree_entree_noir_reapparition, true, false, true).timeout
+	global_position = _dernier_point_sur
+	velocity = Vector3.ZERO
+	annoncer("%s -%d PV" % [raison, degats_reapparition])
+	_perdre_vie(degats_reapparition)
+	_reapparition_en_cours = false
 
 
 # L'endurance revient seulement quand on est au repos, au sol, après un court délai.
 # Pendant un saut, elle ne revient pas (mais le saut ne coûte rien).
 func _regenerer_endurance(delta: float) -> void:
-    if _etat != Etat.REPOS or endurance >= endurance_max or not is_on_floor() or _temps_esquive >= 0.0 or _accroche or _tension > 0.0:
-        return
-    if _delai_regeneration > 0.0:
-        _delai_regeneration -= delta
-        return
-    endurance = minf(endurance + vitesse_regeneration * delta, endurance_max)
-    _hud.mettre_a_jour_endurance(endurance, endurance_max)
+	if _etat != Etat.REPOS or endurance >= endurance_max or not is_on_floor() or _temps_esquive >= 0.0 or _accroche or _tension > 0.0:
+		return
+	if _delai_regeneration > 0.0:
+		_delai_regeneration -= delta
+		return
+	endurance = minf(endurance + vitesse_regeneration * delta, endurance_max)
+	_hud.mettre_a_jour_endurance(endurance, endurance_max)
 
 
 # --- Escalade : en l'air, face à un mur, on maintient la touche pour planter le couteau. ---
 
 # Lance un rayon horizontal depuis le joueur (à une hauteur donnée) et renvoie ce qu'il touche.
 func _lancer_rayon_mur(hauteur: float, direction: Vector3) -> Dictionary:
-    var origine := global_position + Vector3(0.0, hauteur, 0.0)
-    var requete := PhysicsRayQueryParameters3D.create(origine, origine + direction * distance_accroche)
-    requete.exclude = [get_rid()]
-    return get_world_3d().direct_space_state.intersect_ray(requete)
+	var origine := global_position + Vector3(0.0, hauteur, 0.0)
+	var requete := PhysicsRayQueryParameters3D.create(origine, origine + direction * distance_accroche)
+	requete.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(requete)
 
 
 # Cherche un mur tout autour du joueur (devant, sur les côtés et dans le dos).
 # Le mur le plus proche gagne, avec une petite préférence pour celui qui est devant.
 func _chercher_mur_autour() -> Dictionary:
-    var avant := -global_transform.basis.z
-    avant.y = 0.0
-    avant = avant.normalized()
-    var meilleur := {}
-    var meilleur_score := INF
-    for angle: float in [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]:
-        var direction := avant.rotated(Vector3.UP, deg_to_rad(angle))
-        var impact := _lancer_rayon_mur(0.0, direction)
-        # On ne garde que les surfaces à peu près verticales, vues de face.
-        if impact.is_empty() or absf(impact["normal"].y) > 0.3 or impact["normal"].dot(direction) > -0.5:
-            continue
-        var score := global_position.distance_to(impact["position"]) + absf(angle) / 180.0 * 0.15
-        if score < meilleur_score:
-            meilleur_score = score
-            meilleur = impact
-    return meilleur
+	var avant := -global_transform.basis.z
+	avant.y = 0.0
+	avant = avant.normalized()
+	var meilleur := {}
+	var meilleur_score := INF
+	for angle: float in [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]:
+		var direction := avant.rotated(Vector3.UP, deg_to_rad(angle))
+		var impact := _lancer_rayon_mur(0.0, direction)
+		# On ne garde que les surfaces à peu près verticales, vues de face.
+		if impact.is_empty() or absf(impact["normal"].y) > 0.3 or impact["normal"].dot(direction) > -0.5:
+			continue
+		var score := global_position.distance_to(impact["position"]) + absf(angle) / 180.0 * 0.15
+		if score < meilleur_score:
+			meilleur_score = score
+			meilleur = impact
+	return meilleur
 
 
 # Vrai rebord : rien devant la tête ET un vrai dessus de mur juste sous le niveau de la tête.
 # Sur le côté d'un mur (coin extérieur), il n'y a pas de dessus de mur : pas de hissage.
 func _est_un_rebord(impact: Dictionary) -> bool:
-    _hissage_bas = false
-    if _est_un_rebord_debout(impact):
-        return true
-    # Trop bas pour passer debout : on regarde si on passe accroupi.
-    if _est_un_rebord_accroupi(impact):
-        # On ne se baisse que s'il n'y a vraiment pas la place pour passer debout au-dessus du rebord.
-        _hissage_bas = _plafond_bas_au_rebord
-        return true
-    return false
+	_hissage_bas = false
+	if _est_un_rebord_debout(impact):
+		return true
+	# Trop bas pour passer debout : on regarde si on passe accroupi.
+	if _est_un_rebord_accroupi(impact):
+		# On ne se baisse que s'il n'y a vraiment pas la place pour passer debout au-dessus du rebord.
+		_hissage_bas = _plafond_bas_au_rebord
+		return true
+	return false
 
 
 # Rebord où l'espace au-dessus est trop bas pour passer debout, mais assez haut pour passer accroupi.
 func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
-    var normale: Vector3 = impact["normal"]
-    var dessus := {}
-    for hauteur: float in [0.8, 0.6, 0.4, 0.2]:
-        var depart: Vector3 = impact["position"] - normale * 0.1
-        depart.y = global_position.y + hauteur
-        var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
-        requete.exclude = [get_rid()]
-        var touche := get_world_3d().direct_space_state.intersect_ray(requete)
-        # Le dessus doit appartenir au rebord lui-même : sinon on touche le sol sous un mur trop haut.
-        if not touche.is_empty() and touche["normal"].y > 0.7 and touche["collider"] == impact["collider"]:
-            dessus = touche
-            break
-    if dessus.is_empty():
-        return false
-    var haut: float = dessus["position"].y
-    _haut_rebord = haut
-    # Assez de place au-dessus du rebord pour un joueur accroupi, au bord et un peu plus loin.
-    for decalage: float in [0.15, 0.6]:
-        var point: Vector3 = impact["position"] - normale * decalage
-        point.y = haut + 0.05
-        var requete := PhysicsRayQueryParameters3D.create(point, point + Vector3.UP * hauteur_accroupie)
-        requete.exclude = [get_rid()]
-        if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
-            return false
-    # Debout, y a-t-il la place au-dessus du rebord ?
-    _plafond_bas_au_rebord = false
-    for decalage: float in [0.15, 0.6]:
-        var point_haut: Vector3 = impact["position"] - normale * decalage
-        point_haut.y = haut + 0.05
-        var requete_haut := PhysicsRayQueryParameters3D.create(point_haut, point_haut + Vector3.UP * hauteur_debout)
-        requete_haut.exclude = [get_rid()]
-        if not get_world_3d().direct_space_state.intersect_ray(requete_haut).is_empty():
-            _plafond_bas_au_rebord = true
-    return true
+	var normale: Vector3 = impact["normal"]
+	var dessus := {}
+	for hauteur: float in [0.8, 0.6, 0.4, 0.2]:
+		var depart: Vector3 = impact["position"] - normale * 0.1
+		depart.y = global_position.y + hauteur
+		var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
+		requete.exclude = [get_rid()]
+		var touche := get_world_3d().direct_space_state.intersect_ray(requete)
+		# Le dessus doit appartenir au rebord lui-même : sinon on touche le sol sous un mur trop haut.
+		if not touche.is_empty() and touche["normal"].y > 0.7 and touche["collider"] == impact["collider"]:
+			dessus = touche
+			break
+	if dessus.is_empty():
+		return false
+	var haut: float = dessus["position"].y
+	_haut_rebord = haut
+	# Assez de place au-dessus du rebord pour un joueur accroupi, au bord et un peu plus loin.
+	for decalage: float in [0.15, 0.6]:
+		var point: Vector3 = impact["position"] - normale * decalage
+		point.y = haut + 0.05
+		var requete := PhysicsRayQueryParameters3D.create(point, point + Vector3.UP * hauteur_accroupie)
+		requete.exclude = [get_rid()]
+		if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
+			return false
+	# Debout, y a-t-il la place au-dessus du rebord ?
+	_plafond_bas_au_rebord = false
+	for decalage: float in [0.15, 0.6]:
+		var point_haut: Vector3 = impact["position"] - normale * decalage
+		point_haut.y = haut + 0.05
+		var requete_haut := PhysicsRayQueryParameters3D.create(point_haut, point_haut + Vector3.UP * hauteur_debout)
+		requete_haut.exclude = [get_rid()]
+		if not get_world_3d().direct_space_state.intersect_ray(requete_haut).is_empty():
+			_plafond_bas_au_rebord = true
+	return true
 
 
 func _est_un_rebord_debout(impact: Dictionary) -> bool:
-    var normale: Vector3 = impact["normal"]
-    if not _lancer_rayon_mur(HAUTEUR_RAYON_HAUT, -normale).is_empty():
-        return false
-    var depart: Vector3 = impact["position"] - normale * 0.1
-    depart.y = global_position.y + HAUTEUR_RAYON_HAUT + 0.2
-    var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
-    requete.exclude = [get_rid()]
-    var dessus := get_world_3d().direct_space_state.intersect_ray(requete)
-    if not dessus.is_empty() and dessus["normal"].y > 0.7:
-        _haut_rebord = dessus["position"].y
-        return true
-    return false
+	var normale: Vector3 = impact["normal"]
+	if not _lancer_rayon_mur(HAUTEUR_RAYON_HAUT, -normale).is_empty():
+		return false
+	var depart: Vector3 = impact["position"] - normale * 0.1
+	depart.y = global_position.y + HAUTEUR_RAYON_HAUT + 0.2
+	var requete := PhysicsRayQueryParameters3D.create(depart, depart + Vector3.DOWN * 1.5)
+	requete.exclude = [get_rid()]
+	var dessus := get_world_3d().direct_space_state.intersect_ray(requete)
+	if not dessus.is_empty() and dessus["normal"].y > 0.7:
+		_haut_rebord = dessus["position"].y
+		return true
+	return false
 
 
 # Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans couteau.
 # Avec le couteau en l'air, c'est l'escalade normale qui s'en charge.
 func _essayer_hissage_libre() -> bool:
-    if not hissage_libre or not Input.is_action_pressed(&"accrocher"):
-        return false
-    if possede_couteau and not is_on_floor():
-        return false
-    if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
-            or _grappin_actif or _tension > 0.0:
-        return false
-    # Il faut pousser le stick vers le mur, pour ne pas grimper par accident.
-    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-    if entree.length() < 0.5:
-        return false
-    var avant := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
-    avant.y = 0.0
-    avant = avant.normalized()
-    var cible := _lancer_rayon_mur(0.0, avant)
-    if cible.is_empty():
-        cible = _lancer_rayon_mur(-0.5, avant)
-    if cible.is_empty() or absf(cible["normal"].y) > 0.3 or cible["normal"].dot(avant) > -0.5:
-        return false
-    if not _est_un_rebord(cible):
-        return false
-    _temps_esquive = -1.0
-    _lancer_hissage(-cible["normal"])
-    return true
+	if not hissage_libre or not Input.is_action_pressed(&"accrocher"):
+		return false
+	if possede_couteau and not is_on_floor():
+		return false
+	if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
+			or _grappin_actif or _tension > 0.0:
+		return false
+	# Il faut pousser le stick vers le mur, pour ne pas grimper par accident.
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	if entree.length() < 0.5:
+		return false
+	var avant := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+	avant.y = 0.0
+	avant = avant.normalized()
+	var cible := _lancer_rayon_mur(0.0, avant)
+	if cible.is_empty():
+		cible = _lancer_rayon_mur(-0.5, avant)
+	if cible.is_empty() or absf(cible["normal"].y) > 0.3 or cible["normal"].dot(avant) > -seuil_direction_accroche:
+		return false
+	if not _est_un_rebord(cible):
+		return false
+	_temps_esquive = -1.0
+	_lancer_hissage(-cible["normal"], cible)
+	return true
 
 
-func _lancer_hissage(direction: Vector3) -> void:
-    # On ne monte que de ce qu'il faut pour être au-dessus du rebord (et au plus "Hauteur Hissage"), pour ne pas retomber ensuite.
-    _montee_hissage = hauteur_hissage
-    if _haut_rebord != INF:
-        var pieds := global_position.y - hauteur_debout * 0.5
-        _montee_hissage = clampf(_haut_rebord - pieds + 0.15, 0.3, hauteur_hissage)
-    _haut_rebord = INF
-    _hissage_accroupi = _accroupi or _hissage_bas
-    if _accroupi and not Input.is_action_pressed(&"s_accroupir"):
-        _accroupi_manette = true
-    velocity = Vector3.ZERO
-    _direction_hissage = direction
-    _temps_hissage = 0.0
+func _lancer_hissage(direction: Vector3, impact := {}) -> void:
+	# On ne monte que de ce qu'il faut pour être au-dessus du rebord (et au plus "Hauteur Hissage"), pour ne pas retomber ensuite.
+	_montee_hissage = hauteur_hissage
+	if _haut_rebord != INF:
+		var pieds := global_position.y - hauteur_debout * 0.5
+		_montee_hissage = clampf(_haut_rebord - pieds + 0.15, 0.3, hauteur_hissage)
+	_haut_rebord = INF
+	# Point d'arrivée sur le rebord : un peu au delà du bord, là où le rayon a touché. Le joueur y va tout droit,
+	# même sur un coin ou si le stick est relâché (il ne glisse plus le long des deux faces).
+	if impact.is_empty():
+		_cible_hissage = global_position + direction * 0.9
+	else:
+		_cible_hissage = (impact["position"] as Vector3) - (impact["normal"] as Vector3) * DISTANCE_AU_DELA_REBORD
+	_cible_hissage.y = global_position.y
+	var vers_cible := _cible_hissage - global_position
+	vers_cible.y = 0.0
+	# Vitesse d'avance : celle qu'il faut pour arriver pile à la fin du hissage (jamais moins que la vitesse de base).
+	_vitesse_avance_hissage = clampf(vers_cible.length() / maxf(duree_hissage * 0.55, 0.05), VITESSE_HISSAGE, VITESSE_MAX_HISSAGE)
+	_hissage_accroupi = _accroupi or _hissage_bas
+	if _accroupi and not Input.is_action_pressed(&"s_accroupir"):
+		_accroupi_manette = true
+	velocity = Vector3.ZERO
+	_direction_hissage = direction
+	_temps_hissage = 0.0
+
+
+# Vitesse horizontale pour aller vers le point d'arrivée du hissage, sans le dépasser. Zéro une fois arrivé.
+func _vers_cible_hissage(delta: float, vitesse: float) -> Vector3:
+	var vers := _cible_hissage - global_position
+	vers.y = 0.0
+	if vers.length() < 0.04 or vitesse <= 0.0:
+		return Vector3.ZERO
+	return vers.normalized() * minf(vitesse, vers.length() / maxf(delta, 0.001))
 
 
 func _lacher_mur() -> void:
-    _accroche = false
-    _delai_accroche = delai_reaccroche
+	_accroche = false
+	_delai_accroche = delai_reaccroche
 
 
 # Renvoie true tant qu'on est accroché (dans ce cas, le déplacement normal est ignoré).
 func _mettre_a_jour_escalade(delta: float) -> bool:
-    if _delai_accroche > 0.0:
-        _delai_accroche -= delta
-    # Hissage libre : touche maintenue face à un rebord à portée, avec ou sans couteau, au sol ou en l'air.
-    if _essayer_hissage_libre():
-        return false
-    if not possede_couteau and not is_on_floor() and Input.is_action_just_pressed(&"accrocher"):
-        annoncer("Il te faut le couteau")
-    var veut := _veut_couteau()
-    # Après un saut depuis le mur, il faut relâcher puis rappuyer pour se replanter.
-    if not veut:
-        _exige_relache = false
+	if _delai_accroche > 0.0:
+		_delai_accroche -= delta
+	# Un hissage lancé va toujours jusqu'au bout : pas de nouvel accrochage au mur pendant qu'on se hisse
+	# (sinon le couteau se replante, le hissage reste figé, et lâcher le bouton fait tomber).
+	if _temps_hissage >= 0.0:
+		return false
+	# Hissage libre : touche maintenue face à un rebord à portée, avec ou sans couteau, au sol ou en l'air.
+	if _essayer_hissage_libre():
+		return false
+	var veut := _veut_couteau()
+	# Après un saut depuis le mur, il faut relâcher puis rappuyer pour se replanter.
+	if not veut:
+		_exige_relache = false
 
-    if not _accroche:
-        if not veut or _exige_relache or is_on_floor() or _delai_accroche > 0.0 \
-                or _etat != Etat.REPOS:
-            return false
-        var avant := -global_transform.basis.z
-        avant.y = 0.0
-        var impact := _chercher_mur_autour()
-        # Juste après un saut de mur, on cherche aussi vers le dernier mur : on se réaccroche
-        # sans devoir relâcher puis rappuyer.
-        if impact.is_empty() and _normale_mur != Vector3.ZERO:
-            impact = _lancer_rayon_mur(0.0, -_normale_mur)
-        # Rebord : si on est monté au niveau du haut du mur, on se hisse tout de suite,
-        # sans attendre de redescendre.
-        var bas := _lancer_rayon_mur(-0.5, avant.normalized())
-        var cible: Dictionary = impact if not impact.is_empty() else bas
-        # Il faut pousser le stick vers le mur, comme pour le hissage libre.
-        var entree_mur := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-        var vers_cible := 0.0
-        if not cible.is_empty():
-            vers_cible = (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-cible["normal"])
-        if not cible.is_empty() and absf(cible["normal"].y) <= 0.3 and vers_cible > 0.1 \
-                and _est_un_rebord(cible):
-            _temps_esquive = -1.0
-            _lancer_hissage(-cible["normal"])
-            return false
-        # Sans endurance, on ne peut plus planter le couteau (mais on peut encore se hisser).
-        if endurance <= 0.0 or impact.is_empty():
-            return false
-        var normale: Vector3 = impact["normal"]
-        # On ne s'accroche qu'à une surface à peu près verticale.
-        if absf(normale.y) > 0.3:
-            return false
-        # Il faut pousser le stick vers le mur pour planter le couteau.
-        if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= 0.1:
-            return false
-        _accroche = true
-        # On peut planter le couteau pendant une esquive : elle s'arrête là.
-        _temps_esquive = -1.0
-        _normale_mur = normale
-        velocity = Vector3.ZERO
+	if not _accroche:
+		if not veut or _exige_relache or is_on_floor() or _delai_accroche > 0.0 \
+				or _etat != Etat.REPOS:
+			return false
+		var avant := -global_transform.basis.z
+		avant.y = 0.0
+		var impact := _chercher_mur_autour()
+		# Juste après un saut de mur, on cherche aussi vers le dernier mur : on se réaccroche
+		# sans devoir relâcher puis rappuyer.
+		if impact.is_empty() and _normale_mur != Vector3.ZERO:
+			impact = _lancer_rayon_mur(0.0, -_normale_mur)
+		# Rebord : si on est monté au niveau du haut du mur, on se hisse tout de suite,
+		# sans attendre de redescendre.
+		var bas := _lancer_rayon_mur(-0.5, avant.normalized())
+		var cible: Dictionary = impact if not impact.is_empty() else bas
+		# Il faut pousser le stick vers le mur, comme pour le hissage libre.
+		var entree_mur := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+		var vers_cible := 0.0
+		if not cible.is_empty():
+			vers_cible = (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-cible["normal"])
+		if not cible.is_empty() and absf(cible["normal"].y) <= 0.3 and vers_cible > 0.1 \
+				and _est_un_rebord(cible):
+			_temps_esquive = -1.0
+			_lancer_hissage(-cible["normal"], cible)
+			return false
+		# Sans endurance, on ne peut plus planter le couteau (mais on peut encore se hisser).
+		if endurance <= 0.0 or impact.is_empty():
+			return false
+		var normale: Vector3 = impact["normal"]
+		# On ne s'accroche qu'à une surface à peu près verticale.
+		if absf(normale.y) > 0.3:
+			return false
+		# Il faut pousser le stick vers le mur pour planter le couteau.
+		if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= seuil_direction_accroche:
+			return false
+		_accroche = true
+		# On peut planter le couteau pendant une esquive : elle s'arrête là.
+		_temps_esquive = -1.0
+		_normale_mur = normale
+		velocity = Vector3.ZERO
 
-    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-    var contre_mur := _lancer_rayon_mur(0.0, -_normale_mur)
-    if not veut or contre_mur.is_empty() or is_on_floor():
-        _lacher_mur()
-        return false
-    _normale_mur = contre_mur["normal"]
-    # Distance du mur vue de la caméra : c'est là que le couteau vient se planter.
-    _profondeur_mur = maxf((contre_mur["position"] - camera.global_position).dot(-camera.global_transform.basis.z), 0.3)
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	var contre_mur := _lancer_rayon_mur(0.0, -_normale_mur)
+	if not veut or contre_mur.is_empty() or is_on_floor():
+		_lacher_mur()
+		return false
+	_normale_mur = contre_mur["normal"]
+	# Distance du mur vue de la caméra : c'est là que le couteau vient se planter.
+	_profondeur_mur = maxf((contre_mur["position"] - camera.global_position).dot(-camera.global_transform.basis.z), 0.3)
 
-    # Saut depuis le mur : on se détache et on est projeté loin du mur et vers le haut.
-    if Input.is_action_just_pressed(&"sauter") and endurance > 0.0:
-        _depenser_endurance(cout_saut_mur)
-        velocity = _normale_mur * repulsion_saut_mur + Vector3.UP * vitesse_saut * force_saut_mur
-        _lacher_mur()
-        return false
+	# Saut depuis le mur : on se détache et on est projeté loin du mur et vers le haut.
+	if Input.is_action_just_pressed(&"sauter") and endurance > 0.0:
+		_depenser_endurance(cout_saut_mur)
+		velocity = _normale_mur * repulsion_saut_mur + Vector3.UP * vitesse_saut * force_saut_mur
+		_lacher_mur()
+		return false
 
-    # Haut du mur : plus rien devant la tête, on se hisse par-dessus le rebord.
-    # On se hisse en poussant vers le mur, où qu'il soit par rapport au regard.
-    var vers_mur := (global_transform.basis * Vector3(entree.x, 0.0, entree.y)).dot(-_normale_mur)
-    if vers_mur > 0.1 and _est_un_rebord(contre_mur):
-        _lancer_hissage(-_normale_mur)
-        _lacher_mur()
-        return false
+	# Haut du mur : plus rien devant la tête, on se hisse par-dessus le rebord.
+	# On se hisse en poussant vers le mur, où qu'il soit par rapport au regard.
+	var vers_mur := (global_transform.basis * Vector3(entree.x, 0.0, entree.y)).dot(-_normale_mur)
+	if vers_mur > 0.1 and _est_un_rebord(contre_mur):
+		_lancer_hissage(-_normale_mur, contre_mur)
+		_lacher_mur()
+		return false
 
-    # Accroché : on reste en place, le couteau tient. On ne grimpe qu'en sautant de mur en mur.
-    velocity = -_normale_mur
-    return true
+	# Accroché : on reste en place, le couteau tient. On ne grimpe qu'en sautant de mur en mur.
+	velocity = -_normale_mur
+	return true
 
 
 # Accroupi : la capsule de collision raccourcit (le bas reste au sol) et la caméra descend.
 # On ne se relève que s'il y a assez de place au-dessus de la tête.
 func _mettre_a_jour_accroupi(delta: float) -> void:
-    if Input.is_action_just_pressed(&"accroupi_manette"):
-        _accroupi_manette = not _accroupi_manette
-    # Accroché au mur ou en train de se hisser : on ne peut pas être accroupi.
-    if _accroche or (_temps_hissage >= 0.0 and not _hissage_accroupi):
-        _accroupi_manette = false
-    # Hissage dans un passage trop bas pour être debout : on se baisse tout seul, sans tenir la touche.
-    var hissage_bas := _temps_hissage >= 0.0 and _hissage_bas
-    var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette or hissage_bas) \
-            and not _accroche and (_temps_hissage < 0.0 or _hissage_accroupi)
-    if veut:
-        _accroupi = true
-    elif _accroupi:
-        if not test_move(global_transform, Vector3.UP * (hauteur_debout - _capsule.height)):
-            _accroupi = false
+	if Input.is_action_just_pressed(&"accroupi_manette"):
+		_accroupi_manette = not _accroupi_manette
+	# Accroché au mur ou en train de se hisser : on ne peut pas être accroupi.
+	if _accroche or (_temps_hissage >= 0.0 and not _hissage_accroupi):
+		_accroupi_manette = false
+	# Hissage dans un passage trop bas pour être debout : on se baisse tout seul, sans tenir la touche.
+	var hissage_bas := _temps_hissage >= 0.0 and _hissage_bas
+	var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette or hissage_bas) \
+			and not _accroche and (_temps_hissage < 0.0 or _hissage_accroupi)
+	if veut:
+		_accroupi = true
+	elif _accroupi:
+		if not test_move(global_transform, Vector3.UP * (hauteur_debout - _capsule.height)):
+			_accroupi = false
 
-    var hauteur_cible := hauteur_accroupie if _accroupi else hauteur_debout
-    var hauteur := move_toward(_capsule.height, hauteur_cible, vitesse_accroupissement * delta)
-    _capsule.height = hauteur
-    forme_joueur.position.y = -(hauteur_debout - hauteur) / 2.0
-    _baisse_glissade = move_toward(_baisse_glissade, 0.15 * effet_glissade if _temps_glissade >= 0.0 else 0.0, 1.5 * delta)
-    tete.position.y = forme_joueur.position.y + hauteur / 2.0 - DECALAGE_YEUX - _baisse_glissade
+	var hauteur_cible := hauteur_accroupie if _accroupi else hauteur_debout
+	var hauteur := move_toward(_capsule.height, hauteur_cible, vitesse_accroupissement * delta)
+	_capsule.height = hauteur
+	forme_joueur.position.y = -(hauteur_debout - hauteur) / 2.0
+	_baisse_glissade = move_toward(_baisse_glissade, 0.15 * effet_glissade if _temps_glissade >= 0.0 else 0.0, 1.5 * delta)
+	tete.position.y = forme_joueur.position.y + hauteur / 2.0 - DECALAGE_YEUX - _baisse_glissade
 
 
 # Se pencher : on maintient Y (Alt au clavier) et on pousse le stick gauche vers la gauche, la droite ou le haut.
 # Seule la caméra bouge (le corps reste caché, les ennemis ne te repèrent pas pour ça). Un mur arrête la tête.
 func _mettre_a_jour_penche(delta: float) -> void:
-    _penche_actif = Input.is_action_pressed(&"pencher") and _etat == Etat.REPOS and is_on_floor() \
-            and not _accroche and _temps_hissage < 0.0 and not _grappin_actif \
-            and _temps_glissade < 0.0 and _temps_esquive < 0.0 and _tension <= 0.0
-    var cible := Vector2.ZERO
-    if _penche_actif:
-        var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-        cible = Vector2(entree.x, maxf(-entree.y, 0.0))
-    _penche = _penche.lerp(cible, 1.0 - exp(-vitesse_penche * delta))
-    var lateral := _penche.x * penche_distance
-    var haut := _penche.y * penche_hauteur
-    var origine := tete.global_position
-    var espace := get_world_3d().direct_space_state
-    # Un mur ou un plafond arrête la tête (on garde un peu de marge pour ne pas traverser avec la caméra).
-    if absf(lateral) > 0.001:
-        var sens := global_transform.basis.x * signf(lateral)
-        var requete := PhysicsRayQueryParameters3D.create(origine, origine + sens * (absf(lateral) + 0.25))
-        requete.exclude = [get_rid()]
-        var impact := espace.intersect_ray(requete)
-        if not impact.is_empty():
-            lateral = signf(lateral) * minf(absf(lateral), maxf(origine.distance_to(impact["position"]) - 0.25, 0.0))
-    if haut > 0.001:
-        var requete_haut := PhysicsRayQueryParameters3D.create(origine, origine + Vector3.UP * (haut + 0.15))
-        requete_haut.exclude = [get_rid()]
-        var impact_haut := espace.intersect_ray(requete_haut)
-        if not impact_haut.is_empty():
-            haut = minf(haut, maxf(origine.distance_to(impact_haut["position"]) - 0.15, 0.0))
-    camera.position = Vector3(lateral, haut, 0.0)
-    camera.rotation.z = -deg_to_rad(penche_angle) * clampf(lateral / maxf(penche_distance, 0.01), -1.0, 1.0)
+	_penche_actif = Input.is_action_pressed(&"pencher") and _etat == Etat.REPOS and is_on_floor() \
+			and not _accroche and _temps_hissage < 0.0 and not _grappin_actif \
+			and _temps_glissade < 0.0 and _temps_esquive < 0.0 and _tension <= 0.0
+	var cible := Vector2.ZERO
+	if _penche_actif:
+		var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+		cible = Vector2(entree.x, maxf(-entree.y, 0.0))
+	_penche = _penche.lerp(cible, 1.0 - exp(-vitesse_penche * delta))
+	var lateral := _penche.x * penche_distance
+	var haut := _penche.y * penche_hauteur
+	var origine := tete.global_position
+	var espace := get_world_3d().direct_space_state
+	# Un mur ou un plafond arrête la tête (on garde un peu de marge pour ne pas traverser avec la caméra).
+	if absf(lateral) > 0.001:
+		var sens := global_transform.basis.x * signf(lateral)
+		var requete := PhysicsRayQueryParameters3D.create(origine, origine + sens * (absf(lateral) + 0.25))
+		requete.exclude = [get_rid()]
+		var impact := espace.intersect_ray(requete)
+		if not impact.is_empty():
+			lateral = signf(lateral) * minf(absf(lateral), maxf(origine.distance_to(impact["position"]) - 0.25, 0.0))
+	if haut > 0.001:
+		var requete_haut := PhysicsRayQueryParameters3D.create(origine, origine + Vector3.UP * (haut + 0.15))
+		requete_haut.exclude = [get_rid()]
+		var impact_haut := espace.intersect_ray(requete_haut)
+		if not impact_haut.is_empty():
+			haut = minf(haut, maxf(origine.distance_to(impact_haut["position"]) - 0.15, 0.0))
+	camera.position = Vector3(lateral, haut, 0.0)
+	camera.rotation.z = -deg_to_rad(penche_angle) * clampf(lateral / maxf(penche_distance, 0.01), -1.0, 1.0)
 
 
 # On interagit seulement avec ce que le viseur (centre de l'écran) pointe, de près.
 func _gerer_interaction() -> void:
-    var cible := _rayon_interaction.get_collider()
-    var texte := ""
-    if cible != null and cible.has_method(&"texte_interaction"):
-        texte = str(cible.call(&"texte_interaction"))
-    # Une porte secrète n'affiche rien mais réagit quand même à la touche.
-    var secret: bool = texte == "" and cible != null and cible.has_method(&"interaction_cachee") \
-            and cible.call(&"interaction_cachee")
-    _hud.afficher_invite(texte)
-    _hud.viser_interactif(texte != "")
-    if (texte != "" or secret) and _etat == Etat.REPOS and Input.is_action_just_pressed(&"interagir"):
-        cible.call(&"interagir", self)
+	var cible := _rayon_interaction.get_collider()
+	var texte := ""
+	if cible != null and cible.has_method(&"texte_interaction"):
+		texte = str(cible.call(&"texte_interaction"))
+	# Une porte secrète n'affiche rien mais réagit quand même à la touche.
+	var secret: bool = texte == "" and cible != null and cible.has_method(&"interaction_cachee") \
+			and cible.call(&"interaction_cachee")
+	# Rien à l'écran quand on survole : seul le viseur change.
+	_hud.afficher_invite("")
+	_hud.viser_interactif(texte != "")
+	if (texte != "" or secret) and _etat == Etat.REPOS and Input.is_action_just_pressed(&"interagir"):
+		# Un message explicatif s'affiche seulement quand on interagit (porte verrouillée...).
+		if cible.has_method(&"message_interaction"):
+			var message := str(cible.call(&"message_interaction"))
+			if message != "":
+				annoncer(message)
+		cible.call(&"interagir", self)
 
 
 func _depenser_endurance(quantite: float) -> void:
-    endurance = maxf(endurance - quantite, 0.0)
-    _delai_regeneration = delai_regeneration
-    _hud.mettre_a_jour_endurance(endurance, endurance_max)
+	endurance = maxf(endurance - quantite, 0.0)
+	_delai_regeneration = delai_regeneration
+	_hud.mettre_a_jour_endurance(endurance, endurance_max)
 
 
 func _creer_actions() -> void:
-    # Les touches sont physiques : W A S D correspondent à Z Q S D sur un clavier AZERTY.
-    _ajouter_action(&"avancer", [_touche(KEY_W), _axe(JOY_AXIS_LEFT_Y, -1.0)])
-    _ajouter_action(&"reculer", [_touche(KEY_S), _axe(JOY_AXIS_LEFT_Y, 1.0)])
-    _ajouter_action(&"gauche", [_touche(KEY_A), _axe(JOY_AXIS_LEFT_X, -1.0)])
-    _ajouter_action(&"droite", [_touche(KEY_D), _axe(JOY_AXIS_LEFT_X, 1.0)])
-    _ajouter_action(&"regard_gauche", [_axe(JOY_AXIS_RIGHT_X, -1.0)])
-    _ajouter_action(&"regard_droite", [_axe(JOY_AXIS_RIGHT_X, 1.0)])
-    _ajouter_action(&"regard_haut", [_axe(JOY_AXIS_RIGHT_Y, -1.0)])
-    _ajouter_action(&"regard_bas", [_axe(JOY_AXIS_RIGHT_Y, 1.0)])
-    # Interaction : touche F ou bouton X de la manette.
-    _ajouter_action(&"interagir", [_touche(KEY_F), _bouton_manette(JOY_BUTTON_X)])
-    # Course : Maj gauche (à maintenir) au clavier.
-    _ajouter_action(&"courir", [_touche(KEY_SHIFT)])
-    # Course à la manette : un appui sur le joystick gauche, la course continue tant qu'on avance.
-    _ajouter_action(&"courir_manette", [_bouton_manette(JOY_BUTTON_LEFT_STICK)])
-    # Accrocher le couteau au mur (à maintenir) : clic droit ou gâchette gauche.
-    _ajouter_action(&"accrocher", [_bouton_souris(MOUSE_BUTTON_RIGHT), _axe(JOY_AXIS_TRIGGER_LEFT, 1.0)])
-    # Se pencher (à maintenir) : Alt gauche ou bouton Y de la manette, puis gauche / droite / avancer.
-    _ajouter_action(&"pencher", [_touche(KEY_ALT), _bouton_manette(JOY_BUTTON_Y)])
-    # Accroupi : touche C (à maintenir) au clavier, un appui sur le joystick droit à la manette.
-    _ajouter_action(&"s_accroupir", [_touche(KEY_C)])
-    _ajouter_action(&"accroupi_manette", [_bouton_manette(JOY_BUTTON_RIGHT_STICK)])
-    # Esquive : Ctrl gauche ou bouton B de la manette.
-    _ajouter_action(&"esquiver", [_touche(KEY_CTRL), _bouton_manette(JOY_BUTTON_B)])
-    # Saut : barre d'espace ou bouton A de la manette.
-    _ajouter_action(&"sauter", [_touche(KEY_SPACE), _bouton_manette(JOY_BUTTON_A)])
-    # Changer d'arme (épée / arc) : Tab ou croix directionnelle droite de la manette.
-    _ajouter_action(&"journal", [_touche(KEY_J), _bouton_manette(JOY_BUTTON_BACK)])
-    _ajouter_action(&"changer_arme", [_touche(KEY_TAB), _bouton_manette(JOY_BUTTON_DPAD_RIGHT)])
-    # Grappin (à maintenir pour viser, relâcher pour tirer) : E ou bouton d'épaule droit (RB).
-    _ajouter_action(&"grappin", [_touche(KEY_E), _bouton_manette(JOY_BUTTON_RIGHT_SHOULDER)])
-    # Roue de sélection des objets (à maintenir) : G ou bouton d'épaule gauche (LB). Le jeu est en pause.
-    _ajouter_action(&"roue", [_touche(KEY_G), _bouton_manette(JOY_BUTTON_LEFT_SHOULDER)])
-    # Mode vision : V ou croix haut. Montre les ennemis à travers les murs, avec leur zone de vue. Coûte de la magie.
-    _ajouter_action(&"vision", [_touche(KEY_V), _bouton_manette(JOY_BUTTON_DPAD_UP)])
-    # Consommables favoris : 1 ou croix gauche (premier emplacement), 2 ou croix bas (deuxième emplacement).
-    _ajouter_action(&"favori_gauche", [_touche(KEY_1), _bouton_manette(JOY_BUTTON_DPAD_LEFT)])
-    _ajouter_action(&"favori_bas", [_touche(KEY_2), _bouton_manette(JOY_BUTTON_DPAD_DOWN)])
-    # Attaque : clic gauche ou gâchette droite (RT) de la manette.
-    _ajouter_action(&"attaquer", [_bouton_souris(MOUSE_BUTTON_LEFT), _axe(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
+	# Les touches sont physiques : W A S D correspondent à Z Q S D sur un clavier AZERTY.
+	_ajouter_action(&"avancer", [_touche(KEY_W), _axe(JOY_AXIS_LEFT_Y, -1.0)])
+	_ajouter_action(&"reculer", [_touche(KEY_S), _axe(JOY_AXIS_LEFT_Y, 1.0)])
+	_ajouter_action(&"gauche", [_touche(KEY_A), _axe(JOY_AXIS_LEFT_X, -1.0)])
+	_ajouter_action(&"droite", [_touche(KEY_D), _axe(JOY_AXIS_LEFT_X, 1.0)])
+	_ajouter_action(&"regard_gauche", [_axe(JOY_AXIS_RIGHT_X, -1.0)])
+	_ajouter_action(&"regard_droite", [_axe(JOY_AXIS_RIGHT_X, 1.0)])
+	_ajouter_action(&"regard_haut", [_axe(JOY_AXIS_RIGHT_Y, -1.0)])
+	_ajouter_action(&"regard_bas", [_axe(JOY_AXIS_RIGHT_Y, 1.0)])
+	# Interaction : touche F ou bouton X de la manette.
+	_ajouter_action(&"interagir", [_touche(KEY_F), _bouton_manette(JOY_BUTTON_X)])
+	# Course : Maj gauche (à maintenir) au clavier.
+	_ajouter_action(&"courir", [_touche(KEY_SHIFT)])
+	# Course à la manette : un appui sur le joystick gauche, la course continue tant qu'on avance.
+	_ajouter_action(&"courir_manette", [_bouton_manette(JOY_BUTTON_LEFT_STICK)])
+	# Accrocher le couteau au mur (à maintenir) : clic droit ou gâchette gauche.
+	_ajouter_action(&"accrocher", [_bouton_souris(MOUSE_BUTTON_RIGHT), _axe(JOY_AXIS_TRIGGER_LEFT, 1.0)])
+	# Se pencher (à maintenir) : Alt gauche ou bouton Y de la manette, puis gauche / droite / avancer.
+	_ajouter_action(&"pencher", [_touche(KEY_ALT), _bouton_manette(JOY_BUTTON_Y)])
+	# Accroupi : touche C (à maintenir) au clavier, un appui sur le joystick droit à la manette.
+	_ajouter_action(&"s_accroupir", [_touche(KEY_C)])
+	_ajouter_action(&"accroupi_manette", [_bouton_manette(JOY_BUTTON_RIGHT_STICK)])
+	# Esquive : Ctrl gauche ou bouton B de la manette.
+	_ajouter_action(&"esquiver", [_touche(KEY_CTRL), _bouton_manette(JOY_BUTTON_B)])
+	# Saut : barre d'espace ou bouton A de la manette.
+	_ajouter_action(&"sauter", [_touche(KEY_SPACE), _bouton_manette(JOY_BUTTON_A)])
+	# Changer d'arme (épée / arc) : Tab ou croix directionnelle droite de la manette.
+	_ajouter_action(&"journal", [_touche(KEY_J), _bouton_manette(JOY_BUTTON_BACK)])
+	_ajouter_action(&"changer_arme", [_touche(KEY_TAB), _bouton_manette(JOY_BUTTON_DPAD_RIGHT)])
+	# Grappin (à maintenir pour viser, relâcher pour tirer) : E ou bouton d'épaule droit (RB).
+	_ajouter_action(&"grappin", [_touche(KEY_E), _bouton_manette(JOY_BUTTON_RIGHT_SHOULDER)])
+	# Roue de sélection des objets (à maintenir) : G ou bouton d'épaule gauche (LB). Le jeu est en pause.
+	_ajouter_action(&"roue", [_touche(KEY_G), _bouton_manette(JOY_BUTTON_LEFT_SHOULDER)])
+	# Mode vision : V ou croix haut. Montre les ennemis à travers les murs, avec leur zone de vue. Coûte de la magie.
+	_ajouter_action(&"vision", [_touche(KEY_V), _bouton_manette(JOY_BUTTON_DPAD_UP)])
+	# Consommables favoris : 1 ou croix gauche (premier emplacement), 2 ou croix bas (deuxième emplacement).
+	_ajouter_action(&"favori_gauche", [_touche(KEY_1), _bouton_manette(JOY_BUTTON_DPAD_LEFT)])
+	_ajouter_action(&"favori_bas", [_touche(KEY_2), _bouton_manette(JOY_BUTTON_DPAD_DOWN)])
+	# Attaque : clic gauche ou gâchette droite (RT) de la manette.
+	_ajouter_action(&"attaquer", [_bouton_souris(MOUSE_BUTTON_LEFT), _axe(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 
 
 func _ajouter_action(nom: StringName, evenements: Array) -> void:
-    if not InputMap.has_action(nom):
-        InputMap.add_action(nom, 0.2)
-    for evenement in evenements:
-        InputMap.action_add_event(nom, evenement)
+	if not InputMap.has_action(nom):
+		InputMap.add_action(nom, 0.2)
+	for evenement in evenements:
+		InputMap.action_add_event(nom, evenement)
 
 
 func _touche(code: Key) -> InputEventKey:
-    var evenement := InputEventKey.new()
-    evenement.physical_keycode = code
-    return evenement
+	var evenement := InputEventKey.new()
+	evenement.physical_keycode = code
+	return evenement
 
 
 func _axe(axe: JoyAxis, valeur: float) -> InputEventJoypadMotion:
-    var evenement := InputEventJoypadMotion.new()
-    evenement.axis = axe
-    evenement.axis_value = valeur
-    return evenement
+	var evenement := InputEventJoypadMotion.new()
+	evenement.axis = axe
+	evenement.axis_value = valeur
+	return evenement
 
 
 func _bouton_souris(bouton: MouseButton) -> InputEventMouseButton:
-    var evenement := InputEventMouseButton.new()
-    evenement.button_index = bouton
-    return evenement
+	var evenement := InputEventMouseButton.new()
+	evenement.button_index = bouton
+	return evenement
 
 
 func _bouton_manette(bouton: JoyButton) -> InputEventJoypadButton:
-    var evenement := InputEventJoypadButton.new()
-    evenement.button_index = bouton
-    return evenement
+	var evenement := InputEventJoypadButton.new()
+	evenement.button_index = bouton
+	return evenement
 
 
 func _exit_tree() -> void:
-    _appliquer_ralenti(false)
-    if get_tree() != null:
-        get_tree().paused = false
+	_appliquer_ralenti(false)
+	if get_tree() != null:
+		get_tree().paused = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-    if lecture_active:
-        # Une note est ouverte : le joueur ne regarde plus autour de lui.
-        return
-    if _focus_actif:
-        # Focus ouvert : la souris fait tourner l'objet, pas la caméra.
-        if event is InputEventMouseMotion:
-            _focus_souris += event.relative
-        return
-    if _roue_ouverte:
-        # Roue ouverte : la souris sert à choisir un objet, pas à tourner la caméra.
-        if event is InputEventMouseMotion:
-            _roue_souris = (_roue_souris + event.relative).limit_length(120.0)
-        return
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotate_y(-event.relative.x * sensi_souris)
-        tete.rotation.x = clampf(tete.rotation.x - event.relative.y * sensi_souris, -limite_haut_bas, limite_haut_bas)
-    elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if lecture_active:
+		# Une note est ouverte : le joueur ne regarde plus autour de lui.
+		return
+	if _focus_actif:
+		# Focus ouvert : la souris fait tourner l'objet, pas la caméra.
+		if event is InputEventMouseMotion:
+			_focus_souris += event.relative
+		return
+	if _roue_ouverte:
+		# Roue ouverte : la souris sert à choisir un objet, pas à tourner la caméra.
+		if event is InputEventMouseMotion:
+			_roue_souris = (_roue_souris + event.relative).limit_length(120.0)
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * sensi_souris)
+		tete.rotation.x = clampf(tete.rotation.x - event.relative.y * sensi_souris, -limite_haut_bas, limite_haut_bas)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _process(delta: float) -> void:
-    _synchroniser_camera_vision()
-    if lecture_active:
-        return
-    _poser_epee(delta)
-    _poser_couteau(delta)
+	_synchroniser_camera_vision()
+	if lecture_active:
+		return
+	_poser_epee(delta)
+	_poser_couteau(delta)
 
 
 func _physics_process(delta: float) -> void:
-    # Une note est ouverte : le jeu est en pause, le joueur est figé et n'utilise aucune compétence.
-    if lecture_active:
-        velocity = Vector3.ZERO
-        return
-    # Sécurité : si on tombe hors du niveau, on repart du début.
-    if global_position.y < -20.0:
-        _reapparaitre("Chute hors de la carte")
-    # Pendant l'assombrissement, le joueur est figé.
-    if _reapparition_en_cours:
-        velocity = Vector3.ZERO
-        return
-    # Roue de sélection ouverte (LB maintenu) : le jeu est en pause, seule la roue répond.
-    if _gerer_roue():
-        return
-    # Focus sur un objet ramassé : le jeu est en pause, on fait tourner l'objet.
-    if _gerer_focus(delta):
-        return
-    _mettre_a_jour_point_sur(delta)
-    _mettre_a_jour_coup(delta)
-    _mettre_a_jour_arc(delta)
-    _mettre_a_jour_grappin(delta)
-    _mettre_a_jour_fov(delta)
-    _mettre_a_jour_ralenti(delta)
-    _gerer_objets()
-    _gerer_vision(delta)
-    _gerer_neutralisation(delta)
-    _regenerer_endurance(delta)
-    _gerer_interaction()
-    _mettre_a_jour_accroupi(delta)
-    _mettre_a_jour_penche(delta)
+	# Une note est ouverte : le jeu est en pause, le joueur est figé et n'utilise aucune compétence.
+	if lecture_active:
+		velocity = Vector3.ZERO
+		return
+	# Sécurité : si on tombe hors du niveau, on repart du début.
+	if global_position.y < -20.0:
+		_reapparaitre("Chute hors de la carte")
+	# Pendant l'assombrissement, le joueur est figé.
+	if _reapparition_en_cours:
+		velocity = Vector3.ZERO
+		return
+	# Roue de sélection ouverte (LB maintenu) : le jeu est en pause, seule la roue répond.
+	if _gerer_roue():
+		return
+	# Focus sur un objet ramassé : le jeu est en pause, on fait tourner l'objet.
+	if _gerer_focus(delta):
+		return
+	_mettre_a_jour_point_sur(delta)
+	_mettre_a_jour_coup(delta)
+	_mettre_a_jour_arc(delta)
+	_mettre_a_jour_grappin(delta)
+	_mettre_a_jour_fov(delta)
+	_mettre_a_jour_ralenti(delta)
+	_gerer_objets()
+	_gerer_vision(delta)
+	_mettre_a_jour_cache_conduit()
+	_gerer_neutralisation(delta)
+	_regenerer_endurance(delta)
+	_gerer_interaction()
+	_mettre_a_jour_accroupi(delta)
+	_mettre_a_jour_penche(delta)
 
-    # Regarder à la manette
-    var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
-    rotate_y(-regard.x * vitesse_regard_manette * delta / Engine.time_scale)
-    tete.rotation.x = clampf(tete.rotation.x - regard.y * vitesse_regard_manette * delta / Engine.time_scale, -limite_haut_bas, limite_haut_bas)
+	# Regarder à la manette
+	var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
+	rotate_y(-regard.x * vitesse_regard_manette * delta / Engine.time_scale)
+	tete.rotation.x = clampf(tete.rotation.x - regard.y * vitesse_regard_manette * delta / Engine.time_scale, -limite_haut_bas, limite_haut_bas)
 
-    # Grappin lancé : on est tiré vers le mur, le reste est ignoré.
-    if _grappin_actif:
-        _deplacer_grappin(delta)
-        return
+	# Grappin lancé : on est tiré vers le mur, le reste est ignoré.
+	if _grappin_actif:
+		_deplacer_grappin(delta)
+		return
 
-    # Accroché à un mur : on grimpe, la marche normale est ignorée.
-    if _mettre_a_jour_escalade(delta):
-        move_and_slide()
-        return
+	# Accroché à un mur : on grimpe, la marche normale est ignorée.
+	if _mettre_a_jour_escalade(delta):
+		move_and_slide()
+		return
 
-    # Marcher : démarrage et arrêt un peu lents pour donner du poids
-    var coefficient := marche_pendant_coup
-    if _etat == Etat.REPOS:
-        coefficient = 1.0
-    elif _etat == Etat.CHARGE:
-        coefficient = marche_pendant_charge
-    if _tension > 0.0:
-        coefficient = marche_pendant_bandage
-    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-    # Penché (Y maintenu) : le stick sert à se pencher, on ne marche pas.
-    if _penche_actif:
-        entree = Vector2.ZERO
-    var direction := transform.basis * Vector3(entree.x, 0.0, entree.y)
-    # Manette : un appui sur le joystick gauche lance la course, qui dure tant qu'on se déplace.
-    # Elle s'arrête quand on s'arrête ou quand on frappe (l'endurance vide ne l'arrête plus).
-    var bouge := entree.length() > 0.01
-    if Input.is_action_just_pressed(&"courir_manette") and bouge:
-        _course_manette = true
-    if not bouge or _etat != Etat.REPOS or _accroupi or _tension > 0.0:
-        _course_manette = false
-    # Esquive : possible au repos ou pendant la récupération d'un coup (elle l'annule),
-    # au sol comme en l'air. Sans direction, on recule.
-    var peut_esquiver := _etat == Etat.REPOS or _etat == Etat.RECUPERATION
-    if not possede_bottes and Input.is_action_just_pressed(&"esquiver"):
-        annoncer("Il te faut les bottes de sept lieues")
-    if possede_bottes and _temps_esquive < 0.0 and peut_esquiver \
-            and Input.is_action_just_pressed(&"esquiver") and endurance > 0.0:
-        if _etat == Etat.RECUPERATION:
-            _changer_etat(Etat.REPOS)
-        # En l'air, l'esquive donne un petit bond vers le haut, comme si on rebondissait sur l'air.
-        if not is_on_floor():
-            velocity.y = vitesse_saut * force_bond_esquive_aerienne
-        _direction_esquive = direction.normalized() if bouge else transform.basis.z
-        _temps_esquive = 0.0
-        _course_manette = false
-        _depenser_endurance(cout_esquive)
-    # Glissade : appui sur accroupi pendant qu'on court, au sol.
-    if _delai_glissade > 0.0:
-        _delai_glissade -= delta
-    var glisse_possible := is_on_floor() and _etat == Etat.REPOS and _temps_esquive < 0.0 \
-            and not _accroche and _temps_hissage < 0.0 and not _grappin_actif and _tension <= 0.0
-    if _temps_glissade < 0.0:
-        var appui_accroupi := Input.is_action_just_pressed(&"s_accroupir") \
-                or Input.is_action_just_pressed(&"accroupi_manette")
-        if appui_accroupi and glisse_possible and duree_glissade > 0.0 and _delai_glissade <= 0.0 \
-                and Vector2(velocity.x, velocity.z).length() >= vitesse_course * 0.9:
-            _temps_glissade = 0.0
-            _faire_du_bruit(rayon_bruit_glissade, "glissade")
-            _direction_glissade = Vector3(velocity.x, 0.0, velocity.z).normalized()
-            _course_manette = false
-    elif not glisse_possible or not _accroupi or _temps_glissade >= duree_glissade:
-        _temps_glissade = -1.0
-        _delai_glissade = delai_glissade
-    # On ne court pas pendant un coup d'épée.
-    var vitesse := vitesse_marche
-    # Courir coûte de l'endurance en continu. À vide, on peut continuer de courir à la même vitesse,
-    # mais l'endurance ne revient pas tant qu'on court (le coût remet le délai de récupération à zéro).
-    var veut_courir := Input.is_action_pressed(&"courir") or _course_manette
-    if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and not _accroupi and veut_courir and bouge:
-        vitesse = vitesse_course
-        _depenser_endurance(cout_course * delta)
-        _delai_regeneration = delai_regeneration
-        _temps_bruit_course += delta
-        if _temps_bruit_course >= intervalle_bruit_course and is_on_floor() \
-                and Vector2(velocity.x, velocity.z).length() > vitesse_marche:
-            _temps_bruit_course = 0.0
-            _faire_du_bruit(rayon_bruit_course, "course")
-    elif bouge and not _accroupi and is_on_floor() and _temps_esquive < 0.0 and _temps_glissade < 0.0 \
-            and Vector2(velocity.x, velocity.z).length() > vitesse_marche * 0.3:
-        _temps_bruit_marche += delta
-        if _temps_bruit_marche >= intervalle_bruit_marche:
-            _temps_bruit_marche = 0.0
-            # Plus on marche lentement, moins le bruit porte (pas de bruit en dessous de 30 % de la vitesse de marche).
-            var allure := clampf(Vector2(velocity.x, velocity.z).length() / vitesse_marche, 0.0, 1.0)
-            _faire_du_bruit(rayon_bruit_marche * allure, "marche")
-    # Accroupi : on avance lentement, et on ne court pas.
-    if _accroupi:
-        vitesse = vitesse_marche * facteur_vitesse_accroupi
-    var cible := direction * vitesse * coefficient
-    var taux := freinage
-    if bouge:
-        taux = acceleration
-        # Plus la nouvelle direction s'éloigne de la direction actuelle, plus on accélère vite.
-        var vitesse_actuelle := Vector2(velocity.x, velocity.z)
-        if vitesse_actuelle.length() > 0.1:
-            var accord := vitesse_actuelle.normalized().dot(Vector2(cible.x, cible.z).normalized())
-            taux = lerpf(acceleration_virage, acceleration, clampf((accord + 1.0) / 2.0, 0.0, 1.0))
-    var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(cible.x, cible.z), taux * delta)
-    velocity.x = horizontal.x
-    velocity.z = horizontal.y
+	# Marcher : démarrage et arrêt un peu lents pour donner du poids
+	var coefficient := marche_pendant_coup
+	if _etat == Etat.REPOS:
+		coefficient = 1.0
+	elif _etat == Etat.CHARGE:
+		coefficient = marche_pendant_charge
+	if _tension > 0.0:
+		coefficient = marche_pendant_bandage
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	# Penché (Y maintenu) : le stick sert à se pencher, on ne marche pas.
+	if _penche_actif:
+		entree = Vector2.ZERO
+	var direction := transform.basis * Vector3(entree.x, 0.0, entree.y)
+	# Manette : un appui sur le joystick gauche lance la course, qui dure tant qu'on se déplace.
+	# Elle s'arrête quand on s'arrête ou quand on frappe (l'endurance vide ne l'arrête plus).
+	var bouge := entree.length() > 0.01
+	if Input.is_action_just_pressed(&"courir_manette") and bouge:
+		_course_manette = true
+	if not bouge or _etat != Etat.REPOS or _accroupi or _tension > 0.0:
+		_course_manette = false
+	# Esquive : possible au repos ou pendant la récupération d'un coup (elle l'annule),
+	# au sol comme en l'air. Sans direction, on recule.
+	var peut_esquiver := _etat == Etat.REPOS or _etat == Etat.RECUPERATION
+	if possede_bottes and _temps_esquive < 0.0 and peut_esquiver \
+			and Input.is_action_just_pressed(&"esquiver") and endurance > 0.0:
+		if _etat == Etat.RECUPERATION:
+			_changer_etat(Etat.REPOS)
+		# En l'air, l'esquive donne un petit bond vers le haut, comme si on rebondissait sur l'air.
+		if not is_on_floor():
+			velocity.y = vitesse_saut * force_bond_esquive_aerienne
+		_direction_esquive = direction.normalized() if bouge else transform.basis.z
+		_temps_esquive = 0.0
+		_course_manette = false
+		_depenser_endurance(cout_esquive)
+	# Glissade : appui sur accroupi pendant qu'on court, au sol.
+	if _delai_glissade > 0.0:
+		_delai_glissade -= delta
+	var glisse_possible := is_on_floor() and _etat == Etat.REPOS and _temps_esquive < 0.0 \
+			and not _accroche and _temps_hissage < 0.0 and not _grappin_actif and _tension <= 0.0
+	if _temps_glissade < 0.0:
+		var appui_accroupi := Input.is_action_just_pressed(&"s_accroupir") \
+				or Input.is_action_just_pressed(&"accroupi_manette")
+		if appui_accroupi and glisse_possible and duree_glissade > 0.0 and _delai_glissade <= 0.0 \
+				and Vector2(velocity.x, velocity.z).length() >= vitesse_course * 0.9:
+			_temps_glissade = 0.0
+			_faire_du_bruit(rayon_bruit_glissade, "glissade")
+			_direction_glissade = Vector3(velocity.x, 0.0, velocity.z).normalized()
+			_course_manette = false
+	elif not glisse_possible or not _accroupi or _temps_glissade >= duree_glissade:
+		_temps_glissade = -1.0
+		_delai_glissade = delai_glissade
+	# On ne court pas pendant un coup d'épée.
+	var vitesse := vitesse_marche
+	# Courir coûte de l'endurance en continu. À vide, on peut continuer de courir à la même vitesse,
+	# mais l'endurance ne revient pas tant qu'on court (le coût remet le délai de récupération à zéro).
+	var veut_courir := Input.is_action_pressed(&"courir") or _course_manette
+	if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and not _accroupi and veut_courir and bouge:
+		vitesse = vitesse_course
+		_depenser_endurance(cout_course * delta)
+		_delai_regeneration = delai_regeneration
+		_temps_bruit_course += delta
+		if _temps_bruit_course >= intervalle_bruit_course and is_on_floor() \
+				and Vector2(velocity.x, velocity.z).length() > vitesse_marche:
+			_temps_bruit_course = 0.0
+			_faire_du_bruit(rayon_bruit_course, "course")
+	elif bouge and not _accroupi and is_on_floor() and _temps_esquive < 0.0 and _temps_glissade < 0.0 \
+			and Vector2(velocity.x, velocity.z).length() > vitesse_marche * 0.3:
+		_temps_bruit_marche += delta
+		if _temps_bruit_marche >= intervalle_bruit_marche:
+			_temps_bruit_marche = 0.0
+			# Plus on marche lentement, moins le bruit porte (pas de bruit en dessous de 30 % de la vitesse de marche).
+			var allure := clampf(Vector2(velocity.x, velocity.z).length() / vitesse_marche, 0.0, 1.0)
+			_faire_du_bruit(rayon_bruit_marche * allure, "marche")
+	# Accroupi : on avance lentement, et on ne court pas.
+	if _accroupi:
+		vitesse = vitesse_marche * facteur_vitesse_accroupi
+	var cible := direction * vitesse * coefficient
+	var taux := freinage
+	if bouge:
+		taux = acceleration
+		# Plus la nouvelle direction s'éloigne de la direction actuelle, plus on accélère vite.
+		var vitesse_actuelle := Vector2(velocity.x, velocity.z)
+		if vitesse_actuelle.length() > 0.1:
+			var accord := vitesse_actuelle.normalized().dot(Vector2(cible.x, cible.z).normalized())
+			taux = lerpf(acceleration_virage, acceleration, clampf((accord + 1.0) / 2.0, 0.0, 1.0))
+	var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(cible.x, cible.z), taux * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
 
-    # Pendant l'esquive, la vitesse est imposée : rapide au début, puis elle retombe.
-    if _temps_esquive >= 0.0:
-        _temps_esquive += delta
-        if _temps_esquive >= duree_esquive:
-            _temps_esquive = -1.0
-        else:
-            var avancement := _temps_esquive / duree_esquive
-            var facteur := lerpf(1.0, vitesse_fin_esquive, avancement * avancement)
-            var vitesse_dash := _direction_esquive * vitesse_esquive * facteur
-            velocity.x = vitesse_dash.x
-            velocity.z = vitesse_dash.z
+	# Pendant l'esquive, la vitesse est imposée : rapide au début, puis elle retombe.
+	if _temps_esquive >= 0.0:
+		_temps_esquive += delta
+		if _temps_esquive >= duree_esquive:
+			_temps_esquive = -1.0
+		else:
+			var avancement := _temps_esquive / duree_esquive
+			var facteur := lerpf(1.0, vitesse_fin_esquive, avancement * avancement)
+			var vitesse_dash := _direction_esquive * vitesse_esquive * facteur
+			velocity.x = vitesse_dash.x
+			velocity.z = vitesse_dash.z
 
-    # Pendant la glissade, la direction est imposée et la vitesse retombe doucement.
-    if _temps_glissade >= 0.0:
-        _temps_glissade += delta
-        var avancement_glissade := clampf(_temps_glissade / maxf(duree_glissade, 0.01), 0.0, 1.0)
-        var vitesse_glisse := lerpf(vitesse_glissade, vitesse_fin_glissade, avancement_glissade)
-        velocity.x = _direction_glissade.x * vitesse_glisse
-        velocity.z = _direction_glissade.z * vitesse_glisse
+	# Pendant la glissade, la direction est imposée et la vitesse retombe doucement.
+	if _temps_glissade >= 0.0:
+		_temps_glissade += delta
+		var avancement_glissade := clampf(_temps_glissade / maxf(duree_glissade, 0.01), 0.0, 1.0)
+		var vitesse_glisse := lerpf(vitesse_glissade, vitesse_fin_glissade, avancement_glissade)
+		velocity.x = _direction_glissade.x * vitesse_glisse
+		velocity.z = _direction_glissade.z * vitesse_glisse
 
-    # Hissage en haut d'un mur : on monte doucement, puis on passe par-dessus le rebord.
-    var saut_hissage := false
-    if _temps_hissage >= 0.0 and Input.is_action_just_pressed(&"sauter"):
-        # Saut boosté : on abandonne le hissage et on est projeté vers le haut et l'avant.
-        saut_hissage = true
-        velocity.y = vitesse_saut * force_saut_hissage
-        velocity.x = _direction_hissage.x * vitesse_avant_saut_hissage
-        velocity.z = _direction_hissage.z * vitesse_avant_saut_hissage
-        _temps_hissage = -1.0
-    if _temps_hissage >= 0.0:
-        _temps_hissage += delta
-        if _temps_hissage >= duree_hissage:
-            _temps_hissage = -1.0
-        else:
-            var avancement := _temps_hissage / duree_hissage
-            velocity.y = _montee_hissage / (duree_hissage * 0.6) if avancement < 0.6 else 0.0
-            var avance := VITESSE_HISSAGE if avancement >= 0.45 else 0.0
-            velocity.x = _direction_hissage.x * avance
-            velocity.z = _direction_hissage.z * avance
+	# Hissage en haut d'un mur : on monte doucement, puis on passe par-dessus le rebord.
+	var saut_hissage := false
+	if _temps_hissage >= 0.0 and Input.is_action_just_pressed(&"sauter"):
+		# Saut boosté : on abandonne le hissage et on est projeté vers le haut et l'avant.
+		saut_hissage = true
+		velocity.y = vitesse_saut * force_saut_hissage
+		velocity.x = _direction_hissage.x * vitesse_avant_saut_hissage
+		velocity.z = _direction_hissage.z * vitesse_avant_saut_hissage
+		_temps_hissage = -1.0
+	if _temps_hissage >= 0.0:
+		_temps_hissage += delta
+		if _temps_hissage >= duree_hissage:
+			_temps_hissage = -1.0
+			_poussee_hissage = DUREE_POUSSEE_HISSAGE
+		else:
+			var avancement := _temps_hissage / duree_hissage
+			velocity.y = _montee_hissage / (duree_hissage * 0.6) if avancement < 0.6 else 0.0
+			var avance := _vitesse_avance_hissage if avancement >= 0.45 else 0.0
+			var direction_avance := _vers_cible_hissage(delta, avance)
+			velocity.x = direction_avance.x
+			velocity.z = direction_avance.z
 
-    # Temps de grâce : juste après avoir quitté un bord, on peut encore sauter.
-    var au_sol := is_on_floor()
-    if au_sol:
-        _temps_coyote = delai_coyote
-    elif _temps_coyote > 0.0:
-        _temps_coyote -= delta
-    # Pas de saut pendant le coup d'épée ni l'esquive, mais on peut sauter en chargeant.
-    var saut_possible := (_etat == Etat.REPOS or _etat == Etat.CHARGE) and _temps_esquive < 0.0 \
-            and Input.is_action_just_pressed(&"sauter")
-    var saut_coyote := not au_sol and _temps_coyote > 0.0 and not saut_hissage \
-            and _temps_hissage < 0.0 and velocity.y <= 0.1 and saut_possible
-    if saut_coyote:
-        velocity.y = vitesse_saut
-        _temps_coyote = 0.0
-    elif au_sol and not saut_hissage:
-        if saut_possible:
-            velocity.y = vitesse_saut
-            _temps_coyote = 0.0
-    elif _temps_hissage < 0.0:
-        velocity.y -= gravite * delta
+	# Fin du hissage : on continue d'avancer tant qu'on n'est pas posé sur le rebord, même si le stick est relâché.
+	if _poussee_hissage > 0.0:
+		_poussee_hissage -= delta
+		var poussee := _vers_cible_hissage(delta, _vitesse_avance_hissage)
+		if is_on_floor() or _accroche or _grappin_actif or poussee == Vector3.ZERO:
+			_poussee_hissage = 0.0
+		else:
+			velocity.x = poussee.x
+			velocity.z = poussee.z
 
-    var vitesse_verticale_avant := velocity.y
-    _monter_petite_marche(delta, au_sol)
-    move_and_slide()
-    _glisser_hors_des_ennemis()
-    # Atterrissage après une chute assez rapide : bruit.
-    if not au_sol and is_on_floor() and vitesse_verticale_avant < -vitesse_chute_bruyante:
-        var force := inverse_lerp(vitesse_chute_bruyante, maxf(vitesse_chute_maximale, vitesse_chute_bruyante + 0.1), -vitesse_verticale_avant)
-        var rayon_chute := rayon_bruit_chute * lerpf(part_bruit_chute_min, 1.0, clampf(force, 0.0, 1.0))
-        if _accroupi:
-            rayon_chute *= facteur_bruit_chute_accroupi
-        _faire_du_bruit(rayon_chute, "atterrissage (vitesse %.1f)" % -vitesse_verticale_avant)
+	# Temps de grâce : juste après avoir quitté un bord, on peut encore sauter.
+	var au_sol := is_on_floor()
+	if au_sol:
+		_temps_coyote = delai_coyote
+	elif _temps_coyote > 0.0:
+		_temps_coyote -= delta
+	# Pas de saut pendant le coup d'épée ni l'esquive, mais on peut sauter en chargeant.
+	var saut_possible := (_etat == Etat.REPOS or _etat == Etat.CHARGE) and _temps_esquive < 0.0 \
+			and Input.is_action_just_pressed(&"sauter")
+	var saut_coyote := not au_sol and _temps_coyote > 0.0 and not saut_hissage \
+			and _temps_hissage < 0.0 and velocity.y <= 0.1 and saut_possible
+	if saut_coyote:
+		velocity.y = vitesse_saut
+		_temps_coyote = 0.0
+	elif au_sol and not saut_hissage:
+		if saut_possible:
+			velocity.y = vitesse_saut
+			_temps_coyote = 0.0
+	elif _temps_hissage < 0.0:
+		velocity.y -= gravite * delta
+
+	var vitesse_verticale_avant := velocity.y
+	_monter_petite_marche(delta, au_sol)
+	move_and_slide()
+	_glisser_hors_des_ennemis()
+	# Atterrissage après une chute assez rapide : bruit.
+	if not au_sol and is_on_floor() and vitesse_verticale_avant < -vitesse_chute_bruyante:
+		var force := inverse_lerp(vitesse_chute_bruyante, maxf(vitesse_chute_maximale, vitesse_chute_bruyante + 0.1), -vitesse_verticale_avant)
+		var rayon_chute := rayon_bruit_chute * lerpf(part_bruit_chute_min, 1.0, clampf(force, 0.0, 1.0))
+		if _accroupi:
+			rayon_chute *= facteur_bruit_chute_accroupi
+		_faire_du_bruit(rayon_chute, "atterrissage (vitesse %.1f)" % -vitesse_verticale_avant)
 
 
 # On ne peut pas se poser sur la tête d'un ennemi ou du mannequin : on glisse sur le côté.
 func _glisser_hors_des_ennemis() -> void:
-    for i in get_slide_collision_count():
-        var contact := get_slide_collision(i)
-        var corps := contact.get_collider() as Node3D
-        if corps == null or not corps.has_method(&"prendre_coup") or contact.get_normal().y < 0.3:
-            continue
-        var ecart := global_position - corps.global_position
-        ecart.y = 0.0
-        if ecart.length() < 0.05:
-            ecart = global_transform.basis.z
-        ecart = ecart.normalized()
-        velocity.x = ecart.x * VITESSE_GLISSADE_ENNEMI
-        velocity.z = ecart.z * VITESSE_GLISSADE_ENNEMI
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		var corps := contact.get_collider() as Node3D
+		if corps == null or not corps.has_method(&"prendre_coup") or contact.get_normal().y < 0.3:
+			continue
+		var ecart := global_position - corps.global_position
+		ecart.y = 0.0
+		if ecart.length() < 0.05:
+			ecart = global_transform.basis.z
+		ecart = ecart.normalized()
+		velocity.x = ecart.x * VITESSE_GLISSADE_ENNEMI
+		velocity.z = ecart.z * VITESSE_GLISSADE_ENNEMI
 
 
 # --- Objets de soin : on les ramasse (touche d'interaction), on choisit, on utilise. ---
 
 # Appelé par un objet ramassé. Renvoie false si on en porte déjà le maximum.
 func ramasser_cle(identifiant: String) -> bool:
-    if identifiant in _cles:
-        return false
-    _cles.append(identifiant)
-    _hud.afficher_cles(", ".join(_cles))
-    notifier("Obtenu : Clé %s" % identifiant)
-    return true
+	if identifiant in _cles:
+		return false
+	_cles.append(identifiant)
+	_hud.afficher_cles(", ".join(_cles))
+	notifier("Obtenu : Clé %s" % identifiant)
+	return true
 
 
 func possede_cle(identifiant: String) -> bool:
-    return identifiant in _cles
+	return identifiant in _cles
 
 
 # La clé est consommée quand on ouvre la porte.
 func utiliser_cle(identifiant: String) -> bool:
-    if not identifiant in _cles:
-        return false
-    _cles.erase(identifiant)
-    _hud.afficher_cles(", ".join(_cles))
-    return true
+	if not identifiant in _cles:
+		return false
+	_cles.erase(identifiant)
+	_hud.afficher_cles(", ".join(_cles))
+	return true
 
 
 # La barre de magie n'apparaît qu'au premier objet magique : lunettes ou potion de magie.
 var _magie_connue := false
+# Vrai dès qu'on a ramassé une première potion : les boutons de potion apparaissent sur la croix.
+var _potions_connues := false
 
 
 func _actualiser_barre_magie() -> void:
-    _hud.mettre_a_jour_magie(magie, magie_max, possede_lunettes or _magie_connue)
+	_hud.mettre_a_jour_magie(magie, magie_max, possede_lunettes or _magie_connue)
 
 
 func ramasser_objet(type_objet: int) -> bool:
-    if _sac[type_objet] >= stock_max_objets:
-        return false
-    _sac[type_objet] += 1
-    if type_objet == 2 and not _magie_connue:
-        _magie_connue = true
-        _actualiser_barre_magie()
-    _afficher_objet()
-    return true
+	if _sac[type_objet] >= stock_max_objets:
+		return false
+	_sac[type_objet] += 1
+	_potions_connues = true
+	if type_objet == 2 and not _magie_connue:
+		_magie_connue = true
+		_actualiser_barre_magie()
+	_afficher_objet()
+	return true
 
 
 # --- Focus sur un objet ramassé (façon Queen's Domain) : l'objet vient au centre de l'écran avec son
@@ -1298,53 +1359,79 @@ const VITESSE_ROTATION_FOCUS := 3.0
 var _focus_actif := false
 var _focus_source: Node
 var _focus_souris := Vector2.ZERO
+var _focus_attente := 0.0
+var _focus_pause := 0.15
+var _focus_pop := false
 
 
 # Appelé par un objet qu'on veut ramasser (potion, équipement, clé, carreaux, contenu de coffre).
 func ouvrir_focus(source: Node) -> void:
-    if _focus_actif:
-        return
-    var visuel: Node3D = source.call(&"creer_visuel_focus")
-    if visuel == null:
-        source.call(&"confirmer_focus", self)
-        return
-    _focus_actif = true
-    _focus_source = source
-    _focus_souris = Vector2.ZERO
-    get_tree().paused = true
-    # L'objet part de l'endroit de l'écran où il se trouvait (en bas de l'écran s'il est derrière nous).
-    var position_monde: Vector3 = source.global_position
-    if source.has_method(&"position_focus"):
-        position_monde = source.call(&"position_focus")
-    var depart := get_viewport().get_visible_rect().size * Vector2(0.5, 0.85)
-    if not camera.is_position_behind(position_monde):
-        depart = camera.unproject_position(position_monde)
-    if source.has_method(&"focus_cacher"):
-        source.call(&"focus_cacher", true)
-    _hud.ouvrir_focus(visuel, str(source.call(&"nom_focus")), float(source.call(&"taille_focus")), depart, focus_taille_objet)
+	if _focus_actif:
+		return
+	var visuel: Node3D = source.call(&"creer_visuel_focus")
+	if visuel == null:
+		source.call(&"confirmer_focus", self)
+		return
+	_focus_actif = true
+	_focus_source = source
+	_focus_souris = Vector2.ZERO
+	_focus_attente = 0.0
+	_focus_pop = false
+	get_tree().paused = true
+	# L'objet part de l'endroit de l'écran où il se trouvait (en bas de l'écran s'il est derrière nous).
+	var position_monde: Vector3 = source.global_position
+	if source.has_method(&"position_focus"):
+		position_monde = source.call(&"position_focus")
+	var depart := get_viewport().get_visible_rect().size * Vector2(0.5, 0.85)
+	if not camera.is_position_behind(position_monde):
+		depart = camera.unproject_position(position_monde)
+	if source.has_method(&"focus_cacher"):
+		source.call(&"focus_cacher", true)
+	var duree_voyage := 0.45
+	if source.has_method(&"duree_focus"):
+		duree_voyage = float(source.call(&"duree_focus"))
+	_focus_pause = 0.15
+	if source.has_method(&"pause_focus"):
+		_focus_pause = float(source.call(&"pause_focus"))
+	_hud.ouvrir_focus(visuel, str(source.call(&"nom_focus")), float(source.call(&"taille_focus")), depart, focus_taille_objet, duree_voyage)
 
 
 func _gerer_focus(delta: float) -> bool:
-    if not _focus_actif:
-        return false
-    # Les deux sticks (et les touches de déplacement) font tourner l'objet.
-    var entree := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas") \
-            + Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-    entree = entree.limit_length(1.0)
-    _hud.tourner_focus(entree * VITESSE_ROTATION_FOCUS * delta + _focus_souris * 0.01)
-    _focus_souris = Vector2.ZERO
-    if (Input.is_action_just_pressed(&"interagir") or Input.is_action_just_pressed(&"sauter")) and _hud.focus_pret():
-        var source := _focus_source
-        _focus_actif = false
-        _focus_source = null
-        _hud.fermer_focus()
-        get_tree().paused = false
-        if is_instance_valid(source):
-            source.call(&"confirmer_focus", self)
-            # Rien n'a été pris (sac plein...) : l'objet reste dans le monde, on le remontre.
-            if is_instance_valid(source) and not source.is_queued_for_deletion() and source.has_method(&"focus_cacher"):
-                source.call(&"focus_cacher", false)
-    return true
+	if not _focus_actif:
+		return false
+	# Les deux sticks (et les touches de déplacement) font tourner l'objet.
+	var entree := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas") \
+			+ Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	entree = entree.limit_length(1.0)
+	_hud.tourner_focus(entree * VITESSE_ROTATION_FOCUS * delta + _focus_souris * 0.01)
+	_focus_souris = Vector2.ZERO
+	# Une note se ferme toute seule : la feuille arrive, reste un instant, disparaît en pop, puis le texte s'ouvre.
+	var automatique: bool = is_instance_valid(_focus_source) and _focus_source.has_method(&"focus_auto")
+	var terminer := false
+	if automatique:
+		if _focus_pop:
+			_focus_attente += delta
+			terminer = _focus_attente >= 0.22
+		elif _hud.focus_pret():
+			_focus_attente += delta
+			if _focus_attente >= _focus_pause:
+				_focus_pop = true
+				_focus_attente = 0.0
+				_hud.fermer_focus()
+	elif (Input.is_action_just_pressed(&"interagir") or Input.is_action_just_pressed(&"sauter")) and _hud.focus_pret():
+		terminer = true
+	if terminer:
+		var source := _focus_source
+		_focus_actif = false
+		_focus_source = null
+		_hud.fermer_focus()
+		get_tree().paused = false
+		if is_instance_valid(source):
+			source.call(&"confirmer_focus", self)
+			# Rien n'a été pris (sac plein...) : l'objet reste dans le monde, on le remontre.
+			if is_instance_valid(source) and not source.is_queued_for_deletion() and source.has_method(&"focus_cacher"):
+				source.call(&"focus_cacher", false)
+	return true
 
 
 # --- Équipements : chaque compétence se débloque en ramassant l'objet correspondant. ---
@@ -1354,310 +1441,336 @@ const NOMS_EQUIPEMENTS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunette
 
 # Le bouton du couteau est maintenu ET le joueur a le couteau.
 func _veut_couteau() -> bool:
-    return possede_couteau and Input.is_action_pressed(&"accrocher")
+	return possede_couteau and Input.is_action_pressed(&"accrocher")
 
 
 # Appelé par un équipement ramassé (0 épée, 1 couteau, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes).
 func recuperer_equipement(type_equipement: int) -> bool:
-    var deja := false
-    match type_equipement:
-        0:
-            deja = possede_epee
-            possede_epee = true
-        1:
-            deja = possede_couteau
-            possede_couteau = true
-        2:
-            deja = possede_arbalete
-            possede_arbalete = true
-        3:
-            deja = possede_grappin
-            possede_grappin = true
-        4:
-            deja = possede_lunettes
-            possede_lunettes = true
-        5:
-            deja = possede_bottes
-            possede_bottes = true
-    var nom: String = NOMS_EQUIPEMENTS[type_equipement]
-    if deja:
-        annoncer("%s : tu l'as déjà" % nom)
-    else:
-        notifier("Obtenu : %s" % nom)
-    _actualiser_arme_en_main()
-    _actualiser_barre_magie()
-    return true
+	var deja := false
+	match type_equipement:
+		0:
+			deja = possede_epee
+			possede_epee = true
+		1:
+			deja = possede_couteau
+			possede_couteau = true
+		2:
+			deja = possede_arbalete
+			possede_arbalete = true
+		3:
+			deja = possede_grappin
+			possede_grappin = true
+		4:
+			deja = possede_lunettes
+			possede_lunettes = true
+		5:
+			deja = possede_bottes
+			possede_bottes = true
+	var nom: String = NOMS_EQUIPEMENTS[type_equipement]
+	if deja:
+		annoncer("%s : tu l'as déjà" % nom)
+	else:
+		notifier("Obtenu : %s" % nom)
+	_actualiser_arme_en_main()
+	_actualiser_barre_magie()
+	return true
 
 
 # Appelé par un paquet de carreaux : le carquois gagne des places et se remplit d'autant.
 func agrandir_carquois(places: int) -> bool:
-    fleches_max += places
-    _fleches += places
-    _hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
-    notifier("Carquois : %d carreaux max" % fleches_max)
-    return true
+	fleches_max += places
+	_fleches += places
+	_hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
+	notifier("Carquois : %d carreaux max" % fleches_max)
+	return true
 
 
 # Met l'arme en main en accord avec ce que le joueur possède (rien, épée ou arbalète).
 func _actualiser_arme_en_main() -> void:
-    if _arc_equipe and not possede_arbalete:
-        _arc_equipe = false
-    if not _arc_equipe and not possede_epee and possede_arbalete:
-        _arc_equipe = true
-        _arc.position = POS_ARC_REPOS
-    pivot_epee.visible = possede_epee and not _arc_equipe
-    _arc.visible = possede_arbalete and _arc_equipe
-    _hud.afficher_fleches(_arc_equipe)
-    _afficher_objet()
+	if _arc_equipe and not possede_arbalete:
+		_arc_equipe = false
+	if not _arc_equipe and not possede_epee and possede_arbalete:
+		_arc_equipe = true
+		_arc.position = POS_ARC_REPOS
+	pivot_epee.visible = possede_epee and not _arc_equipe
+	_arc.visible = possede_arbalete and _arc_equipe
+	_hud.afficher_fleches(_arc_equipe)
+	_afficher_objet()
 
 
 # Message court au centre de l'écran (utilisé par les coffres).
 # Notification d'objet obtenu, en bas à gauche de l'écran, au dessus de la croix directionnelle.
 func notifier(texte: String) -> void:
-    _hud.afficher_notification(texte)
+	_hud.afficher_notification(texte)
 
 
 func annoncer(texte: String) -> void:
-    _hud.afficher_message(texte)
+	_hud.afficher_message(texte)
 
 
 # Un bruit : les ennemis calmes à portée viennent voir d'où il vient.
 func _faire_du_bruit(rayon: float, nom: String) -> void:
-    bruit_en(global_position, rayon, nom)
+	bruit_en(global_position, rayon, nom)
 
 
 # Bruit à un endroit précis (utilisé aussi par les flèches qui se plantent).
 func bruit_en(endroit: Vector3, rayon: float, nom: String) -> void:
-    if rayon <= 0.0:
-        return
-    print("[Joueur] bruit : %s (rayon %.1f m)" % [nom, rayon])
-    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
-        if ennemi.has_method(&"entendre"):
-            ennemi.call(&"entendre", endroit, rayon)
+	if rayon <= 0.0:
+		return
+	print("[Joueur] bruit : %s (rayon %.1f m)" % [nom, rayon])
+	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+		if ennemi.has_method(&"entendre"):
+			ennemi.call(&"entendre", endroit, rayon)
 
 
 # Heure du niveau (envoyée par l'horloge).
 func afficher_heure(texte: String) -> void:
-    _hud.afficher_heure(texte)
+	_hud.afficher_heure(texte)
 
 
 func _gerer_objets() -> void:
-    if Input.is_action_just_pressed(&"favori_gauche"):
-        _utiliser_objet(_favori_gauche)
-    elif Input.is_action_just_pressed(&"favori_bas"):
-        _utiliser_objet(_favori_bas)
+	if Input.is_action_just_pressed(&"favori_gauche"):
+		_utiliser_objet(_favori_gauche)
+	elif Input.is_action_just_pressed(&"favori_bas"):
+		_utiliser_objet(_favori_bas)
 
 
 # Roue de sélection : on maintient LB (G au clavier), le jeu se met en pause. On désigne un objet avec le stick droit
 # (la souris au clavier), puis la croix gauche ou bas (1 ou 2 au clavier) l'associe à cet emplacement. Relâcher ferme la roue.
 func _gerer_roue() -> bool:
-    var veut := Input.is_action_pressed(&"roue") and not _reapparition_en_cours and points_de_vie > 0
-    if veut and not _roue_ouverte:
-        _roue_ouverte = true
-        _roue_souris = Vector2.ZERO
-        _roue_choix = -1
-        get_tree().paused = true
-        _hud.croix_mode_roue(true)
-    elif not veut and _roue_ouverte:
-        _roue_ouverte = false
-        get_tree().paused = false
-        _hud.croix_mode_roue(false)
-        _hud.afficher_roue(false, [], [], -1, 0, 0)
-        return false
-    if not _roue_ouverte:
-        return false
-    var direction := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
-    if direction.length() < 0.4:
-        direction = _roue_souris / 100.0
-    if direction.length() >= 0.4:
-        var nombre := NOMS_OBJETS.size()
-        var angle := fposmod(atan2(direction.x, -direction.y), TAU)
-        _roue_choix = int(round(angle / (TAU / nombre))) % nombre
-    if _roue_choix >= 0:
-        if Input.is_action_just_pressed(&"favori_gauche"):
-            if _favori_bas == _roue_choix:
-                _favori_bas = _favori_gauche
-            _favori_gauche = _roue_choix
-            _afficher_objet()
-        elif Input.is_action_just_pressed(&"favori_bas"):
-            if _favori_gauche == _roue_choix:
-                _favori_gauche = _favori_bas
-            _favori_bas = _roue_choix
-            _afficher_objet()
-    _hud.afficher_roue(true, NOMS_OBJETS, _sac, _roue_choix, _favori_gauche, _favori_bas)
-    return true
+	var veut := Input.is_action_pressed(&"roue") and not _reapparition_en_cours and points_de_vie > 0
+	if veut and not _roue_ouverte:
+		_roue_ouverte = true
+		_roue_souris = Vector2.ZERO
+		_roue_choix = -1
+		get_tree().paused = true
+		_hud.croix_mode_roue(true)
+	elif not veut and _roue_ouverte:
+		_roue_ouverte = false
+		get_tree().paused = false
+		_hud.croix_mode_roue(false)
+		_hud.afficher_roue(false, [], [], -1, 0, 0)
+		return false
+	if not _roue_ouverte:
+		return false
+	var direction := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
+	if direction.length() < 0.4:
+		direction = _roue_souris / 100.0
+	if direction.length() >= 0.4:
+		var nombre := NOMS_OBJETS.size()
+		var angle := fposmod(atan2(direction.x, -direction.y), TAU)
+		_roue_choix = int(round(angle / (TAU / nombre))) % nombre
+	if _roue_choix >= 0:
+		if Input.is_action_just_pressed(&"favori_gauche"):
+			if _favori_bas == _roue_choix:
+				_favori_bas = _favori_gauche
+			_favori_gauche = _roue_choix
+			_afficher_objet()
+		elif Input.is_action_just_pressed(&"favori_bas"):
+			if _favori_gauche == _roue_choix:
+				_favori_gauche = _favori_bas
+			_favori_bas = _roue_choix
+			_afficher_objet()
+	_hud.afficher_roue(true, NOMS_OBJETS, _sac, _roue_choix, _favori_gauche, _favori_bas)
+	return true
 
 
 # Mode vision : un appui l'allume, un autre l'éteint. Il consomme de la magie (qui ne se recharge pas)
 # et s'éteint tout seul quand la magie est vide.
 func _gerer_vision(delta: float) -> void:
-    if Input.is_action_just_pressed(&"vision"):
-        if not possede_lunettes:
-            annoncer("Il te faut les lunettes de vision")
-        elif _vision_active:
-            _regler_vision(false)
-        elif magie >= magie_min_vision and magie > 0.0:
-            _regler_vision(true)
-        else:
-            _hud.afficher_message("Plus de magie")
-    if _vision_active:
-        _afficher_ennemis_a_portee()
-        magie = maxf(magie - cout_vision * delta, 0.0)
-        _actualiser_barre_magie()
-        if magie <= 0.0:
-            _regler_vision(false)
-            _hud.afficher_message("Plus de magie")
-    _mettre_a_jour_noir_et_blanc(delta)
+	if Input.is_action_just_pressed(&"vision"):
+		if not possede_lunettes:
+			pass  # pas de lunettes : rien ne se passe, pas de message
+		elif _vision_active:
+			_regler_vision(false)
+		elif magie >= magie_min_vision and magie > 0.0:
+			_regler_vision(true)
+		else:
+			_hud.afficher_message("Plus de magie")
+	if _vision_active:
+		_afficher_ennemis_a_portee()
+		magie = maxf(magie - cout_vision * delta, 0.0)
+		_actualiser_barre_magie()
+		if magie <= 0.0:
+			_regler_vision(false)
+			_hud.afficher_message("Plus de magie")
+	_mettre_a_jour_noir_et_blanc(delta)
 
 
 # Le monde se désature doucement quand les lunettes s'allument, et retrouve ses couleurs quand elles s'éteignent.
 func _mettre_a_jour_noir_et_blanc(delta: float) -> void:
-    var voulu := 1.0 if (_vision_active and vision_noir_et_blanc) else 0.0
-    if _nb_vision == voulu:
-        return
-    if _env_monde == null:
-        for noeud in get_tree().root.find_children("*", "WorldEnvironment", true, false):
-            var monde := noeud as WorldEnvironment
-            if monde != null and monde.environment != null:
-                _env_monde = monde.environment
-                _env_adj_origine = _env_monde.adjustment_enabled
-                _env_sat_origine = _env_monde.adjustment_saturation
-                break
-        if _env_monde == null:
-            _nb_vision = voulu
-            return
-    _nb_vision = move_toward(_nb_vision, voulu, delta / 0.25)
-    if _nb_vision <= 0.0:
-        _env_monde.adjustment_enabled = _env_adj_origine
-        _env_monde.adjustment_saturation = _env_sat_origine
-    else:
-        _env_monde.adjustment_enabled = true
-        _env_monde.adjustment_saturation = lerpf(_env_sat_origine, 0.0, _nb_vision)
+	var voulu := 1.0 if (_vision_active and vision_noir_et_blanc) else 0.0
+	if _nb_vision == voulu:
+		return
+	if _env_monde == null:
+		for noeud in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+			var monde := noeud as WorldEnvironment
+			if monde != null and monde.environment != null:
+				_env_monde = monde.environment
+				_env_adj_origine = _env_monde.adjustment_enabled
+				_env_sat_origine = _env_monde.adjustment_saturation
+				break
+		if _env_monde == null:
+			_nb_vision = voulu
+			return
+	_nb_vision = move_toward(_nb_vision, voulu, delta / 0.25)
+	if _nb_vision <= 0.0:
+		_env_monde.adjustment_enabled = _env_adj_origine
+		_env_monde.adjustment_saturation = _env_sat_origine
+	else:
+		_env_monde.adjustment_enabled = true
+		_env_monde.adjustment_saturation = lerpf(_env_sat_origine, 0.0, _nb_vision)
+
+
+# Au fond d'un conduit : loin de tout sol où un ennemi peut marcher (carte de marche), et sous un plafond.
+# Testé toutes les 0,25 s. Aux entrées du conduit, on reste visible.
+func _mettre_a_jour_cache_conduit() -> void:
+	var maintenant := Time.get_ticks_msec()
+	if maintenant - _test_conduit_ms < 250:
+		return
+	_test_conduit_ms = maintenant
+	var cache := false
+	if profondeur_conduit_invisible > 0.0 and get_tree().has_meta(&"navmesh_pret"):
+		var carte := get_world_3d().navigation_map
+		if NavigationServer3D.map_get_iteration_id(carte) != 0:
+			var pieds := global_position - Vector3.UP * (hauteur_debout * 0.5)
+			var proche := NavigationServer3D.map_get_closest_point(carte, pieds)
+			var ecart := Vector2(proche.x - pieds.x, proche.z - pieds.z).length()
+			if ecart > profondeur_conduit_invisible:
+				# Sous un plafond : un toit ou une plateforme à l'air libre n'est pas un conduit.
+				var requete := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.UP * 3.0)
+				requete.exclude = [get_rid()]
+				cache = not get_world_3d().direct_space_state.intersect_ray(requete).is_empty()
+	if cache != cache_dans_conduit:
+		cache_dans_conduit = cache
+		print("[joueur] %s" % ("invisible : au fond d'un conduit" if cache else "visible : sorti du fond du conduit"))
 
 
 # Calque des lunettes : les ennemis et leurs zones de vue y sont dessinés en couleur, par-dessus le monde en noir et blanc.
 # Une seconde caméra (qui voit seulement le calque 20) suit celle du joueur ; son image s'affiche sous l'interface.
 func _creer_calque_vision() -> void:
-    if _vision_calque != null:
-        return
-    _vision_calque = CanvasLayer.new()
-    _vision_calque.layer = 0
-    add_child(_vision_calque)
-    var conteneur := SubViewportContainer.new()
-    conteneur.stretch = true
-    conteneur.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    _vision_calque.add_child(conteneur)
-    conteneur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    _vision_sous_vue = SubViewport.new()
-    _vision_sous_vue.transparent_bg = true
-    _vision_sous_vue.gui_disable_input = true
-    conteneur.add_child(_vision_sous_vue)
-    _vision_camera = Camera3D.new()
-    _vision_camera.cull_mask = 1 << 19
-    var env := Environment.new()
-    env.background_mode = Environment.BG_CLEAR_COLOR
-    _vision_camera.environment = env
-    _vision_sous_vue.add_child(_vision_camera)
-    # La caméra principale ne dessine pas ce calque (sinon les ennemis seraient dessinés deux fois).
-    camera.cull_mask &= ~(1 << 19)
+	if _vision_calque != null:
+		return
+	_vision_calque = CanvasLayer.new()
+	_vision_calque.layer = 0
+	add_child(_vision_calque)
+	var conteneur := SubViewportContainer.new()
+	conteneur.stretch = true
+	conteneur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vision_calque.add_child(conteneur)
+	conteneur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vision_sous_vue = SubViewport.new()
+	_vision_sous_vue.transparent_bg = true
+	_vision_sous_vue.gui_disable_input = true
+	conteneur.add_child(_vision_sous_vue)
+	_vision_camera = Camera3D.new()
+	_vision_camera.cull_mask = 1 << 19
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	_vision_camera.environment = env
+	_vision_sous_vue.add_child(_vision_camera)
+	# La caméra principale ne dessine pas ce calque (sinon les ennemis seraient dessinés deux fois).
+	camera.cull_mask &= ~(1 << 19)
 
 
 func _synchroniser_camera_vision() -> void:
-    if _vision_camera == null or not _vision_active:
-        return
-    _vision_camera.global_transform = camera.global_transform
-    _vision_camera.fov = camera.fov
-    _vision_camera.near = camera.near
-    _vision_camera.far = camera.far
-    _vision_camera.keep_aspect = camera.keep_aspect
+	if _vision_camera == null or not _vision_active:
+		return
+	_vision_camera.global_transform = camera.global_transform
+	_vision_camera.fov = camera.fov
+	_vision_camera.near = camera.near
+	_vision_camera.far = camera.far
+	_vision_camera.keep_aspect = camera.keep_aspect
 
 
 func _regler_vision(actif: bool) -> void:
-    _vision_active = actif
-    if actif:
-        _creer_calque_vision()
-    if _vision_calque != null:
-        _vision_calque.visible = actif
-        _vision_sous_vue.render_target_update_mode = SubViewport.UPDATE_ALWAYS if actif else SubViewport.UPDATE_DISABLED
-        _synchroniser_camera_vision()
-    _afficher_objet()
-    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
-        if ennemi.has_method(&"afficher_vision"):
-            ennemi.call(&"afficher_vision", actif and _a_portee_de_lunettes(ennemi))
+	_vision_active = actif
+	if actif:
+		_creer_calque_vision()
+	if _vision_calque != null:
+		_vision_calque.visible = actif
+		_vision_sous_vue.render_target_update_mode = SubViewport.UPDATE_ALWAYS if actif else SubViewport.UPDATE_DISABLED
+		_synchroniser_camera_vision()
+	_afficher_objet()
+	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+		if ennemi.has_method(&"afficher_vision"):
+			ennemi.call(&"afficher_vision", actif and _a_portee_de_lunettes(ennemi))
 
 
 # Les ennemis qui entrent dans la portée des lunettes apparaissent, ceux qui en sortent disparaissent.
 func _afficher_ennemis_a_portee() -> void:
-    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
-        if not ennemi.has_method(&"afficher_vision"):
-            continue
-        var voulu := _a_portee_de_lunettes(ennemi)
-        if ennemi.get(&"_vision_active") != voulu:
-            ennemi.call(&"afficher_vision", voulu)
+	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+		if not ennemi.has_method(&"afficher_vision"):
+			continue
+		var voulu := _a_portee_de_lunettes(ennemi)
+		if ennemi.get(&"_vision_active") != voulu:
+			ennemi.call(&"afficher_vision", voulu)
 
 
 func _a_portee_de_lunettes(ennemi: Node) -> bool:
-    return (ennemi as Node3D).global_position.distance_to(global_position) <= portee_lunettes
+	return (ennemi as Node3D).global_position.distance_to(global_position) <= portee_lunettes
 
 
 func _utiliser_objet(type_objet: int) -> void:
-    # Potion de magie : rend de la magie (rien si la jauge est déjà pleine).
-    if type_objet == 2:
-        if _sac[2] <= 0 or magie >= magie_max:
-            return
-        _sac[2] -= 1
-        magie = minf(magie + magie_potion, magie_max)
-        _actualiser_barre_magie()
-        _hud.afficher_message("Magie rechargée")
-        _afficher_objet()
-        return
-    # Rien à faire si le sac est vide ou si la vie est déjà pleine.
-    if _sac[type_objet] <= 0 or points_de_vie >= points_de_vie_max:
-        return
-    _sac[type_objet] -= 1
-    var soin := soin_petite_potion if type_objet == 0 else soin_grande_potion
-    points_de_vie = mini(points_de_vie + soin, points_de_vie_max)
-    _mettre_a_jour_vie()
-    _hud.flash_soin()
-    _afficher_objet()
+	# Potion de magie : rend de la magie (rien si la jauge est déjà pleine).
+	if type_objet == 2:
+		if _sac[2] <= 0 or magie >= magie_max:
+			return
+		_sac[2] -= 1
+		magie = minf(magie + magie_potion, magie_max)
+		_actualiser_barre_magie()
+		_hud.afficher_message("Magie rechargée")
+		_afficher_objet()
+		return
+	# Rien à faire si le sac est vide ou si la vie est déjà pleine.
+	if _sac[type_objet] <= 0 or points_de_vie >= points_de_vie_max:
+		return
+	_sac[type_objet] -= 1
+	var soin := soin_petite_potion if type_objet == 0 else soin_grande_potion
+	points_de_vie = mini(points_de_vie + soin, points_de_vie_max)
+	_mettre_a_jour_vie()
+	_hud.flash_soin()
+	_afficher_objet()
 
 
 func _afficher_objet() -> void:
-    var gauche: int = _sac[_favori_gauche]
-    var bas: int = _sac[_favori_bas]
-    _hud.mettre_a_jour_croix(_favori_gauche, gauche, _favori_bas, bas, _vision_active, _arc_equipe, magie >= magie_min_vision and magie > 0.0)
+	var gauche: int = _sac[_favori_gauche]
+	var bas: int = _sac[_favori_bas]
+	# Chaque bouton n'apparaît qu'une fois sa compétence obtenue : potions (première potion ramassée), vision (lunettes), arme (épée ou arbalète).
+	var visibles := {"gauche": _potions_connues, "bas": _potions_connues, "haut": possede_lunettes, "droite": possede_epee or possede_arbalete}
+	_hud.mettre_a_jour_croix(_favori_gauche, gauche, _favori_bas, bas, _vision_active, _arc_equipe, magie >= magie_min_vision and magie > 0.0, visibles)
 
 
 # --- Neutralisation furtive : couteau sorti, on fonce sur un ennemi qui ne nous a pas repérés. ---
 
 func _gerer_neutralisation(delta: float) -> void:
-    if _delai_neutralisation > 0.0:
-        _delai_neutralisation -= delta
-    if _temps_coup_couteau > 0.0:
-        _temps_coup_couteau -= delta
-    if _delai_neutralisation > 0.0 or _accroche or _temps_hissage >= 0.0:
-        return
-    if not _veut_couteau():
-        return
-    var vitesse_horizontale := Vector3(velocity.x, 0.0, velocity.z)
-    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
-        if not ennemi.has_method(&"peut_etre_neutralise") or not ennemi.call(&"peut_etre_neutralise"):
-            continue
-        var vers: Vector3 = ennemi.global_position - global_position
-        var horizontal := Vector3(vers.x, 0.0, vers.z)
-        var distance := horizontal.length()
-        if distance > portee_neutralisation or distance < 0.001:
-            continue
-        # Cas 1 : on fonce vers lui, à peu près à la même hauteur.
-        var fonce := absf(vers.y) <= 1.6 and vitesse_horizontale.length() >= vitesse_min_neutralisation \
-                and vitesse_horizontale.normalized().dot(horizontal / distance) > 0.5
-        # Cas 2 : on lui tombe dessus depuis plus haut.
-        var tombe := velocity.y < -3.0 and vers.y < -0.5 and vers.y > -3.5
-        if fonce or tombe:
-            ennemi.call(&"neutraliser", horizontal / distance, degats_neutralisation)
-            _delai_neutralisation = delai_neutralisation
-            _temps_coup_couteau = 0.25
-            return
+	if _delai_neutralisation > 0.0:
+		_delai_neutralisation -= delta
+	if _temps_coup_couteau > 0.0:
+		_temps_coup_couteau -= delta
+	if _delai_neutralisation > 0.0 or _accroche or _temps_hissage >= 0.0:
+		return
+	if not _veut_couteau():
+		return
+	var vitesse_horizontale := Vector3(velocity.x, 0.0, velocity.z)
+	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+		if not ennemi.has_method(&"peut_etre_neutralise") or not ennemi.call(&"peut_etre_neutralise"):
+			continue
+		var vers: Vector3 = ennemi.global_position - global_position
+		var horizontal := Vector3(vers.x, 0.0, vers.z)
+		var distance := horizontal.length()
+		if distance > portee_neutralisation or distance < 0.001:
+			continue
+		# Cas 1 : on fonce vers lui, à peu près à la même hauteur.
+		var fonce := absf(vers.y) <= 1.6 and vitesse_horizontale.length() >= vitesse_min_neutralisation \
+				and vitesse_horizontale.normalized().dot(horizontal / distance) > 0.5
+		# Cas 2 : on lui tombe dessus depuis plus haut.
+		var tombe := velocity.y < -3.0 and vers.y < -0.5 and vers.y > -3.5
+		if fonce or tombe:
+			ennemi.call(&"neutraliser", horizontal / distance, degats_neutralisation)
+			_delai_neutralisation = delai_neutralisation
+			_temps_coup_couteau = 0.25
+			return
 
 
 # --- Couteau d'escalade : sorti quand on maintient le bouton, planté dans le mur quand on est accroché. ---
@@ -1673,481 +1786,481 @@ const DUREE_COUP_COUTEAU := 0.05
 
 
 func _creer_couteau() -> void:
-    _couteau = Node3D.new()
-    _couteau.position = COUTEAU_CACHE
-    _couteau.visible = false
-    camera.add_child(_couteau)
-    # L'origine du couteau est la pointe de la lame, le reste est derrière.
-    for morceau in [
-        [Vector3(0.025, 0.012, 0.22), Vector3(0.0, 0.0, 0.11), Color(0.82, 0.84, 0.9)],
-        [Vector3(0.03, 0.03, 0.1), Vector3(0.0, 0.0, 0.27), Color(0.3, 0.2, 0.1)],
-        [Vector3(0.07, 0.015, 0.02), Vector3(0.0, 0.0, 0.22), Color(0.5, 0.4, 0.2)],
-    ]:
-        var boite := CSGBox3D.new()
-        boite.size = morceau[0]
-        boite.position = morceau[1]
-        var materiau := StandardMaterial3D.new()
-        materiau.albedo_color = morceau[2]
-        boite.material = materiau
-        _couteau.add_child(boite)
+	_couteau = Node3D.new()
+	_couteau.position = COUTEAU_CACHE
+	_couteau.visible = false
+	camera.add_child(_couteau)
+	# L'origine du couteau est la pointe de la lame, le reste est derrière.
+	for morceau in [
+		[Vector3(0.025, 0.012, 0.22), Vector3(0.0, 0.0, 0.11), Color(0.82, 0.84, 0.9)],
+		[Vector3(0.03, 0.03, 0.1), Vector3(0.0, 0.0, 0.27), Color(0.3, 0.2, 0.1)],
+		[Vector3(0.07, 0.015, 0.02), Vector3(0.0, 0.0, 0.22), Color(0.5, 0.4, 0.2)],
+	]:
+		var boite := CSGBox3D.new()
+		boite.size = morceau[0]
+		boite.position = morceau[1]
+		var materiau := StandardMaterial3D.new()
+		materiau.albedo_color = morceau[2]
+		boite.material = materiau
+		_couteau.add_child(boite)
 
 
 func _poser_couteau(delta: float) -> void:
-    if not _accroche:
-        _couteau_plante = false
+	if not _accroche:
+		_couteau_plante = false
 
-    # Accroché : le couteau est planté dans le mur et reste fixe dans le monde,
-    # même quand on tourne la caméra. Geste en trois temps : recul, coup, vibration.
-    if _accroche:
-        if not _couteau_plante:
-            _preparer_plantage()
-        _temps_plantage += delta
-        var t := _temps_plantage
-        var cible := _point_plante - _normale_plante * 0.03
-        var recul := cible + _normale_plante * 0.3 + Vector3.UP * 0.08
-        var orientation_finale := Basis.looking_at(-_normale_plante, Vector3.UP)
-        var position_monde: Vector3
-        if t < DUREE_RECUL_COUTEAU:
-            var k := smoothstep(0.0, 1.0, t / DUREE_RECUL_COUTEAU)
-            position_monde = _depart_pos.lerp(recul, k)
-        elif t < DUREE_RECUL_COUTEAU + DUREE_COUP_COUTEAU:
-            var k := (t - DUREE_RECUL_COUTEAU) / DUREE_COUP_COUTEAU
-            position_monde = recul.lerp(cible, k * k)
-        else:
-            # Après l'impact, le manche vibre un instant.
-            var dt := t - DUREE_RECUL_COUTEAU - DUREE_COUP_COUTEAU
-            var secousse := sin(dt * 80.0) * exp(-dt * 16.0)
-            position_monde = cible + Vector3.UP * secousse * 0.012 + _normale_plante * secousse * 0.01
-        var rotation_monde := _depart_quat.slerp(Quaternion(orientation_finale), clampf(t / DUREE_RECUL_COUTEAU, 0.0, 1.0))
-        _couteau.global_position = position_monde
-        _couteau.global_basis = Basis(rotation_monde)
-        _couteau.visible = true
-        return
+	# Accroché : le couteau est planté dans le mur et reste fixe dans le monde,
+	# même quand on tourne la caméra. Geste en trois temps : recul, coup, vibration.
+	if _accroche:
+		if not _couteau_plante:
+			_preparer_plantage()
+		_temps_plantage += delta
+		var t := _temps_plantage
+		var cible := _point_plante - _normale_plante * 0.03
+		var recul := cible + _normale_plante * 0.3 + Vector3.UP * 0.08
+		var orientation_finale := Basis.looking_at(-_normale_plante, Vector3.UP)
+		var position_monde: Vector3
+		if t < DUREE_RECUL_COUTEAU:
+			var k := smoothstep(0.0, 1.0, t / DUREE_RECUL_COUTEAU)
+			position_monde = _depart_pos.lerp(recul, k)
+		elif t < DUREE_RECUL_COUTEAU + DUREE_COUP_COUTEAU:
+			var k := (t - DUREE_RECUL_COUTEAU) / DUREE_COUP_COUTEAU
+			position_monde = recul.lerp(cible, k * k)
+		else:
+			# Après l'impact, le manche vibre un instant.
+			var dt := t - DUREE_RECUL_COUTEAU - DUREE_COUP_COUTEAU
+			var secousse := sin(dt * 80.0) * exp(-dt * 16.0)
+			position_monde = cible + Vector3.UP * secousse * 0.012 + _normale_plante * secousse * 0.01
+		var rotation_monde := _depart_quat.slerp(Quaternion(orientation_finale), clampf(t / DUREE_RECUL_COUTEAU, 0.0, 1.0))
+		_couteau.global_position = position_monde
+		_couteau.global_basis = Basis(rotation_monde)
+		_couteau.visible = true
+		return
 
-    var cible_locale := COUTEAU_CACHE
-    var angle := -30.0
-    if _veut_couteau():
-        cible_locale = COUTEAU_EN_MAIN
-        angle = -20.0
-    var facteur := 1.0 - exp(-14.0 * delta)
-    # Coup de couteau de la neutralisation : il part vers l'avant, vite.
-    if _temps_coup_couteau > 0.0:
-        cible_locale = Vector3(-0.05, -0.05, -0.8)
-        angle = 0.0
-        facteur = 1.0 - exp(-40.0 * delta)
-    _couteau.position = _couteau.position.lerp(cible_locale, facteur)
-    _couteau.rotation = _couteau.rotation.lerp(Vector3(deg_to_rad(angle), 0.0, 0.0), facteur)
-    _couteau.visible = _couteau.position.distance_to(COUTEAU_CACHE) > 0.05
+	var cible_locale := COUTEAU_CACHE
+	var angle := -30.0
+	if _veut_couteau():
+		cible_locale = COUTEAU_EN_MAIN
+		angle = -20.0
+	var facteur := 1.0 - exp(-14.0 * delta)
+	# Coup de couteau de la neutralisation : il part vers l'avant, vite.
+	if _temps_coup_couteau > 0.0:
+		cible_locale = Vector3(-0.05, -0.05, -0.8)
+		angle = 0.0
+		facteur = 1.0 - exp(-40.0 * delta)
+	_couteau.position = _couteau.position.lerp(cible_locale, facteur)
+	_couteau.rotation = _couteau.rotation.lerp(Vector3(deg_to_rad(angle), 0.0, 0.0), facteur)
+	_couteau.visible = _couteau.position.distance_to(COUTEAU_CACHE) > 0.05
 
 
 # Cherche le point du mur où le couteau va se planter (à hauteur des yeux, un peu à gauche).
 func _preparer_plantage() -> void:
-    _couteau_plante = true
-    _temps_plantage = 0.0
-    _depart_pos = _couteau.global_position
-    _depart_quat = Quaternion(_couteau.global_basis.orthonormalized())
-    _normale_plante = _normale_mur
-    var origine := camera.global_position - camera.global_transform.basis.x * 0.12 + Vector3.DOWN * 0.05
-    var requete := PhysicsRayQueryParameters3D.create(origine, origine - _normale_mur * (distance_accroche + 0.6))
-    requete.exclude = [get_rid()]
-    var impact := get_world_3d().direct_space_state.intersect_ray(requete)
-    if impact.is_empty():
-        _point_plante = origine - _normale_mur * _profondeur_mur
-    else:
-        _point_plante = impact["position"]
-        _normale_plante = impact["normal"]
+	_couteau_plante = true
+	_temps_plantage = 0.0
+	_depart_pos = _couteau.global_position
+	_depart_quat = Quaternion(_couteau.global_basis.orthonormalized())
+	_normale_plante = _normale_mur
+	var origine := camera.global_position - camera.global_transform.basis.x * 0.12 + Vector3.DOWN * 0.05
+	var requete := PhysicsRayQueryParameters3D.create(origine, origine - _normale_mur * (distance_accroche + 0.6))
+	requete.exclude = [get_rid()]
+	var impact := get_world_3d().direct_space_state.intersect_ray(requete)
+	if impact.is_empty():
+		_point_plante = origine - _normale_mur * _profondeur_mur
+	else:
+		_point_plante = impact["position"]
+		_normale_plante = impact["normal"]
 
 
 # --- Arc : Tab / croix droite pour changer d'arme, on maintient l'attaque pour bander, on relâche pour tirer. ---
 
 func _mettre_a_jour_arc(delta: float) -> void:
-    if _delai_tir > 0.0:
-        _delai_tir -= delta
-    # Les flèches reviennent une par une avec le temps.
-    if _fleches < fleches_max:
-        _temps_recharge_fleche += delta
-        if _temps_recharge_fleche >= delai_recharge_fleche:
-            _temps_recharge_fleche = 0.0
-            _fleches += 1
-    else:
-        _temps_recharge_fleche = 0.0
-    _hud.mettre_a_jour_fleches(_fleches, fleches_max, _temps_recharge_fleche / delai_recharge_fleche)
-    # On peut bander et tirer accroché au mur (l'arbalète se tient d'une main).
-    var libre := _etat == Etat.REPOS and _temps_esquive < 0.0 and _temps_hissage < 0.0
+	if _delai_tir > 0.0:
+		_delai_tir -= delta
+	# Les flèches reviennent une par une avec le temps.
+	if _fleches < fleches_max:
+		_temps_recharge_fleche += delta
+		if _temps_recharge_fleche >= delai_recharge_fleche:
+			_temps_recharge_fleche = 0.0
+			_fleches += 1
+	else:
+		_temps_recharge_fleche = 0.0
+	_hud.mettre_a_jour_fleches(_fleches, fleches_max, _temps_recharge_fleche / delai_recharge_fleche)
+	# On peut bander et tirer accroché au mur (l'arbalète se tient d'une main).
+	var libre := _etat == Etat.REPOS and _temps_esquive < 0.0 and _temps_hissage < 0.0
 
-    # Changer d'arme : seulement au repos et sans arc bandé. L'arme en main descend hors de
-    # l'écran, puis la nouvelle remonte.
-    if Input.is_action_just_pressed(&"changer_arme") and not (possede_epee and possede_arbalete):
-        annoncer("Une seule arme à ta disposition")
-    if Input.is_action_just_pressed(&"changer_arme") and libre and _tension <= 0.0 and not _vise_grappin \
-            and not _grappin_vol and not _grappin_actif and possede_epee and possede_arbalete \
-            and _temps_changement < 0.0:
-        _temps_changement = 0.0
-        _echange_fait = false
-    if _temps_changement >= 0.0:
-        _temps_changement += delta / Engine.time_scale
-        if not _echange_fait and _temps_changement >= DUREE_SORTIE_ARME:
-            _echange_fait = true
-            _arc_equipe = not _arc_equipe
-            pivot_epee.visible = not _arc_equipe
-            _arc.visible = _arc_equipe
-            _arc.position = POS_ARC_REPOS + Vector3(0.0, -PROFONDEUR_ARME, 0.0)
-            _hud.afficher_fleches(_arc_equipe)
-            _afficher_objet()
-        if _temps_changement >= DUREE_SORTIE_ARME + DUREE_ENTREE_ARME:
-            _temps_changement = -1.0
-            _decalage_arme = 0.0
-        elif _temps_changement < DUREE_SORTIE_ARME:
-            _decalage_arme = smoothstep(0.0, 1.0, _temps_changement / DUREE_SORTIE_ARME)
-        else:
-            _decalage_arme = pow(1.0 - (_temps_changement - DUREE_SORTIE_ARME) / DUREE_ENTREE_ARME, 3.0)
-        _tension = 0.0
-        return
-    if not _arc_equipe:
-        _tension = 0.0
-        return
+	# Changer d'arme : seulement au repos et sans arc bandé. L'arme en main descend hors de
+	# l'écran, puis la nouvelle remonte.
+	if Input.is_action_just_pressed(&"changer_arme") and not (possede_epee and possede_arbalete):
+		annoncer("Une seule arme à ta disposition")
+	if Input.is_action_just_pressed(&"changer_arme") and libre and _tension <= 0.0 and not _vise_grappin \
+			and not _grappin_vol and not _grappin_actif and possede_epee and possede_arbalete \
+			and _temps_changement < 0.0:
+		_temps_changement = 0.0
+		_echange_fait = false
+	if _temps_changement >= 0.0:
+		_temps_changement += delta / Engine.time_scale
+		if not _echange_fait and _temps_changement >= DUREE_SORTIE_ARME:
+			_echange_fait = true
+			_arc_equipe = not _arc_equipe
+			pivot_epee.visible = not _arc_equipe
+			_arc.visible = _arc_equipe
+			_arc.position = POS_ARC_REPOS + Vector3(0.0, -PROFONDEUR_ARME, 0.0)
+			_hud.afficher_fleches(_arc_equipe)
+			_afficher_objet()
+		if _temps_changement >= DUREE_SORTIE_ARME + DUREE_ENTREE_ARME:
+			_temps_changement = -1.0
+			_decalage_arme = 0.0
+		elif _temps_changement < DUREE_SORTIE_ARME:
+			_decalage_arme = smoothstep(0.0, 1.0, _temps_changement / DUREE_SORTIE_ARME)
+		else:
+			_decalage_arme = pow(1.0 - (_temps_changement - DUREE_SORTIE_ARME) / DUREE_ENTREE_ARME, 3.0)
+		_tension = 0.0
+		return
+	if not _arc_equipe:
+		_tension = 0.0
+		return
 
-    var maintient := Input.is_action_pressed(&"attaquer")
-    if _tension > 0.0:
-        if not libre:
-            # Esquive, escalade... : on abandonne le tir.
-            _tension = 0.0
-        elif maintient or _temps_bandage < duree_bandage_min:
-            # Même sur un clic rapide, on bande un court instant avant que la flèche parte.
-            # La jauge à remplir = l'endurance qui manque (comme la charge de l'épée).
-            _temps_bandage += delta / Engine.time_scale
-            var manque := clampf((endurance_max - endurance) / maxf(endurance_max, 1.0), 0.02, 1.0)
-            _tension = clampf(_temps_bandage / (duree_bandage_plein * manque), 0.001, 1.0)
-        else:
-            _tirer()
-            _tension = 0.0
-    elif maintient and libre and endurance > 0.0 and _fleches > 0 and _delai_tir <= 0.0 \
-            and not _vise_grappin and not _grappin_actif and not _grappin_vol:
-        _depenser_endurance(cout_tir)
-        _temps_bandage = 0.0
-        _tension = 0.001
+	var maintient := Input.is_action_pressed(&"attaquer")
+	if _tension > 0.0:
+		if not libre:
+			# Esquive, escalade... : on abandonne le tir.
+			_tension = 0.0
+		elif maintient or _temps_bandage < duree_bandage_min:
+			# Même sur un clic rapide, on bande un court instant avant que la flèche parte.
+			# La jauge à remplir = l'endurance qui manque (comme la charge de l'épée).
+			_temps_bandage += delta / Engine.time_scale
+			var manque := clampf((endurance_max - endurance) / maxf(endurance_max, 1.0), 0.02, 1.0)
+			_tension = clampf(_temps_bandage / (duree_bandage_plein * manque), 0.001, 1.0)
+		else:
+			_tirer()
+			_tension = 0.0
+	elif maintient and libre and endurance > 0.0 and _fleches > 0 and _delai_tir <= 0.0 \
+			and not _vise_grappin and not _grappin_actif and not _grappin_vol:
+		_depenser_endurance(cout_tir)
+		_temps_bandage = 0.0
+		_tension = 0.001
 
 
 # Ralenti de visée : démarre quand on se met à bander l'arc en l'air, et dure au plus
 # « ralenti_duree » secondes. Il s'arrête au tir, si on relâche ou si on touche le sol.
 # Un nouveau bandage en l'air le relance (tant qu'on a des flèches et de l'endurance).
 func _mettre_a_jour_ralenti(delta: float) -> void:
-    var vise := _tension > 0.0 or _vise_grappin
-    if not vise:
-        _ralenti_epuise = false
-    var veut := ralenti_duree > 0.0 and vise and not is_on_floor() \
-            and not _accroche and _temps_hissage < 0.0
-    if veut and not _ralenti_actif and not _ralenti_epuise:
-        _ralenti_actif = true
-        _temps_ralenti = 0.0
-    if _ralenti_actif:
-        _temps_ralenti += delta / Engine.time_scale
-        if not veut:
-            _ralenti_actif = false
-        elif _temps_ralenti >= ralenti_duree:
-            _ralenti_actif = false
-            _ralenti_epuise = true
-    _appliquer_ralenti(_ralenti_actif)
+	var vise := _tension > 0.0 or _vise_grappin
+	if not vise:
+		_ralenti_epuise = false
+	var veut := ralenti_duree > 0.0 and vise and not is_on_floor() \
+			and not _accroche and _temps_hissage < 0.0
+	if veut and not _ralenti_actif and not _ralenti_epuise:
+		_ralenti_actif = true
+		_temps_ralenti = 0.0
+	if _ralenti_actif:
+		_temps_ralenti += delta / Engine.time_scale
+		if not veut:
+			_ralenti_actif = false
+		elif _temps_ralenti >= ralenti_duree:
+			_ralenti_actif = false
+			_ralenti_epuise = true
+	_appliquer_ralenti(_ralenti_actif)
 
 
 # Le temps ralentit, mais on augmente le nombre de pas de physique pour que le mouvement
 # reste fluide à l'écran.
 func _appliquer_ralenti(actif: bool) -> void:
-    var vitesse := ralenti_vitesse if actif else 1.0
-    if is_equal_approx(Engine.time_scale, vitesse):
-        return
-    Engine.time_scale = vitesse
-    Engine.physics_ticks_per_second = roundi(_ticks_normaux / vitesse)
+	var vitesse := ralenti_vitesse if actif else 1.0
+	if is_equal_approx(Engine.time_scale, vitesse):
+		return
+	Engine.time_scale = vitesse
+	Engine.physics_ticks_per_second = roundi(_ticks_normaux / vitesse)
 
 
 # --- Grappin : on maintient pour viser (ralenti en l'air), on relâche pour tirer. ---
 
 # Gadget sous l'arbalète, corde et pointe (la pointe et la corde sont libres dans le monde).
 func _creer_grappin_visuel() -> void:
-    var metal := StandardMaterial3D.new()
-    metal.albedo_color = Color(0.25, 0.27, 0.3)
-    var gadget := MeshInstance3D.new()
-    var forme := BoxMesh.new()
-    forme.size = Vector3(0.05, 0.05, 0.16)
-    gadget.mesh = forme
-    gadget.material_override = metal
-    gadget.position = Vector3(0.0, -0.06, -0.18)
-    _arc.add_child(gadget)
-    _bouche_grappin = Node3D.new()
-    _bouche_grappin.position = Vector3(0.0, -0.06, -0.27)
-    _arc.add_child(_bouche_grappin)
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.25, 0.27, 0.3)
+	var gadget := MeshInstance3D.new()
+	var forme := BoxMesh.new()
+	forme.size = Vector3(0.05, 0.05, 0.16)
+	gadget.mesh = forme
+	gadget.material_override = metal
+	gadget.position = Vector3(0.0, -0.06, -0.18)
+	_arc.add_child(gadget)
+	_bouche_grappin = Node3D.new()
+	_bouche_grappin.position = Vector3(0.0, -0.06, -0.27)
+	_arc.add_child(_bouche_grappin)
 
-    var matiere_corde := StandardMaterial3D.new()
-    matiere_corde.albedo_color = Color(0.55, 0.42, 0.25)
-    _corde_grappin = MeshInstance3D.new()
-    var forme_corde := BoxMesh.new()
-    forme_corde.size = Vector3(0.025, 0.025, 1.0)
-    _corde_grappin.mesh = forme_corde
-    _corde_grappin.material_override = matiere_corde
-    _corde_grappin.top_level = true
-    _corde_grappin.visible = false
-    add_child(_corde_grappin)
+	var matiere_corde := StandardMaterial3D.new()
+	matiere_corde.albedo_color = Color(0.55, 0.42, 0.25)
+	_corde_grappin = MeshInstance3D.new()
+	var forme_corde := BoxMesh.new()
+	forme_corde.size = Vector3(0.025, 0.025, 1.0)
+	_corde_grappin.mesh = forme_corde
+	_corde_grappin.material_override = matiere_corde
+	_corde_grappin.top_level = true
+	_corde_grappin.visible = false
+	add_child(_corde_grappin)
 
-    _pointe_grappin = MeshInstance3D.new()
-    var forme_pointe := BoxMesh.new()
-    forme_pointe.size = Vector3(0.07, 0.07, 0.18)
-    _pointe_grappin.mesh = forme_pointe
-    _pointe_grappin.material_override = metal
-    _pointe_grappin.top_level = true
-    _pointe_grappin.visible = false
-    add_child(_pointe_grappin)
+	_pointe_grappin = MeshInstance3D.new()
+	var forme_pointe := BoxMesh.new()
+	forme_pointe.size = Vector3(0.07, 0.07, 0.18)
+	_pointe_grappin.mesh = forme_pointe
+	_pointe_grappin.material_override = metal
+	_pointe_grappin.top_level = true
+	_pointe_grappin.visible = false
+	add_child(_pointe_grappin)
 
 
 # Point d'où part la corde : le gadget sous l'arbalète (ou à la même place, arbalète rangée).
 func _origine_grappin() -> Vector3:
-    if _arc_equipe and _temps_changement < 0.0:
-        return _bouche_grappin.global_position
-    return camera.global_transform * (POS_ARC_REPOS + Vector3(0.0, -0.06, -0.27))
+	if _arc_equipe and _temps_changement < 0.0:
+		return _bouche_grappin.global_position
+	return camera.global_transform * (POS_ARC_REPOS + Vector3(0.0, -0.06, -0.27))
 
 
 # Tend la corde entre le gadget et le bout (la pointe est posée au bout).
 func _tendre_corde(bout: Vector3) -> void:
-    var debut := _origine_grappin()
-    var vers := bout - debut
-    var longueur := vers.length()
-    if longueur < 0.05:
-        _cacher_corde()
-        return
-    var sens := vers / longueur
-    var haut := Vector3.UP if absf(sens.y) < 0.99 else Vector3.RIGHT
-    var base := Basis.looking_at(sens, haut)
-    _corde_grappin.global_transform = Transform3D(base.scaled_local(Vector3(1.0, 1.0, longueur)), (debut + bout) * 0.5)
-    _pointe_grappin.global_transform = Transform3D(base, bout - sens * 0.05)
-    _corde_grappin.visible = true
-    _pointe_grappin.visible = true
+	var debut := _origine_grappin()
+	var vers := bout - debut
+	var longueur := vers.length()
+	if longueur < 0.05:
+		_cacher_corde()
+		return
+	var sens := vers / longueur
+	var haut := Vector3.UP if absf(sens.y) < 0.99 else Vector3.RIGHT
+	var base := Basis.looking_at(sens, haut)
+	_corde_grappin.global_transform = Transform3D(base.scaled_local(Vector3(1.0, 1.0, longueur)), (debut + bout) * 0.5)
+	_pointe_grappin.global_transform = Transform3D(base, bout - sens * 0.05)
+	_corde_grappin.visible = true
+	_pointe_grappin.visible = true
 
 
 func _cacher_corde() -> void:
-    _corde_grappin.visible = false
-    _pointe_grappin.visible = false
+	_corde_grappin.visible = false
+	_pointe_grappin.visible = false
 
 
 func _mettre_a_jour_grappin(delta: float) -> void:
-    # Recharge : seulement au sol, une charge à la fois.
-    if _charges_grappin < charges_grappin_max:
-        if is_on_floor() and not _accroche:
-            _temps_recharge_grappin += delta
-            if _temps_recharge_grappin >= delai_recharge_grappin:
-                _temps_recharge_grappin = 0.0
-                _charges_grappin += 1
-    else:
-        _temps_recharge_grappin = 0.0
-    var progression := 1.0
-    if delai_recharge_grappin > 0.0:
-        progression = _temps_recharge_grappin / delai_recharge_grappin
-    _hud.mettre_a_jour_grappin(_charges_grappin, charges_grappin_max if possede_grappin else 0, progression)
-    # Après le grappin, l'arme qu'on avait en main revient toute seule.
-    if _retour_arme and not _vise_grappin and not _grappin_vol and not _grappin_actif \
-            and _temps_changement < 0.0:
-        _retour_arme = false
-        if _arc_equipe:
-            _demarrer_changement_arme()
-    # La pointe vole jusqu'au mur : on la voit partir et s'accrocher, puis la traction commence.
-    if _grappin_vol:
-        _vise_grappin = false
-        _temps_vol += delta
-        var avancement := clampf(_temps_vol / _duree_vol, 0.0, 1.0)
-        _tendre_corde(_origine_grappin().lerp(_point_impact, avancement))
-        if avancement >= 1.0:
-            _grappin_vol = false
-            _grappin_actif = true
-            _temps_grappin = 0.0
-            # Accroché, on est immobile ; sinon on garde l'élan, qui s'éteint doucement pendant la pause.
-            if _accroche:
-                _lacher_mur()
-                velocity = Vector3.ZERO
-            _delai_accroche = 0.0
-            _temps_hissage = -1.0
-            _temps_pause = 0.0
-            # Le grappin prend le relais d'une esquive en cours.
-            _temps_esquive = -1.0
-        return
-    if _grappin_actif:
-        _vise_grappin = false
-        return
-    # On peut sortir le grappin pendant une esquive (au sol ou en l'air).
-    var libre := _etat == Etat.REPOS and _temps_hissage < 0.0
-    if _vise_grappin:
-        if not libre or _tension > 0.0:
-            _vise_grappin = false
-        elif not Input.is_action_pressed(&"grappin"):
-            _vise_grappin = false
-            _lancer_grappin()
-    elif Input.is_action_just_pressed(&"grappin") and not possede_grappin:
-        annoncer("Il te faut le grappin")
-    elif Input.is_action_just_pressed(&"grappin") and libre and _tension <= 0.0 \
-            and _temps_changement < 0.0 and _charges_grappin > 0:
-        _vise_grappin = true
-        # Le grappin est sous l'arbalète : elle remonte à l'écran le temps de l'utiliser.
-        if not _arc_equipe:
-            _retour_arme = true
-            _demarrer_changement_arme()
+	# Recharge : seulement au sol, une charge à la fois.
+	if _charges_grappin < charges_grappin_max:
+		if is_on_floor() and not _accroche:
+			_temps_recharge_grappin += delta
+			if _temps_recharge_grappin >= delai_recharge_grappin:
+				_temps_recharge_grappin = 0.0
+				_charges_grappin += 1
+	else:
+		_temps_recharge_grappin = 0.0
+	var progression := 1.0
+	if delai_recharge_grappin > 0.0:
+		progression = _temps_recharge_grappin / delai_recharge_grappin
+	_hud.mettre_a_jour_grappin(_charges_grappin, charges_grappin_max if possede_grappin else 0, progression)
+	# Après le grappin, l'arme qu'on avait en main revient toute seule.
+	if _retour_arme and not _vise_grappin and not _grappin_vol and not _grappin_actif \
+			and _temps_changement < 0.0:
+		_retour_arme = false
+		if _arc_equipe:
+			_demarrer_changement_arme()
+	# La pointe vole jusqu'au mur : on la voit partir et s'accrocher, puis la traction commence.
+	if _grappin_vol:
+		_vise_grappin = false
+		_temps_vol += delta
+		var avancement := clampf(_temps_vol / _duree_vol, 0.0, 1.0)
+		_tendre_corde(_origine_grappin().lerp(_point_impact, avancement))
+		if avancement >= 1.0:
+			_grappin_vol = false
+			_grappin_actif = true
+			_temps_grappin = 0.0
+			# Accroché, on est immobile ; sinon on garde l'élan, qui s'éteint doucement pendant la pause.
+			if _accroche:
+				_lacher_mur()
+				velocity = Vector3.ZERO
+			_delai_accroche = 0.0
+			_temps_hissage = -1.0
+			_temps_pause = 0.0
+			# Le grappin prend le relais d'une esquive en cours.
+			_temps_esquive = -1.0
+		return
+	if _grappin_actif:
+		_vise_grappin = false
+		return
+	# On peut sortir le grappin pendant une esquive (au sol ou en l'air).
+	var libre := _etat == Etat.REPOS and _temps_hissage < 0.0
+	if _vise_grappin:
+		if not libre or _tension > 0.0:
+			_vise_grappin = false
+		elif not Input.is_action_pressed(&"grappin"):
+			_vise_grappin = false
+			_lancer_grappin()
+	elif Input.is_action_just_pressed(&"grappin") and not possede_grappin:
+		pass  # pas de grappin : rien ne se passe, pas de message
+	elif Input.is_action_just_pressed(&"grappin") and libre and _tension <= 0.0 \
+			and _temps_changement < 0.0 and _charges_grappin > 0:
+		_vise_grappin = true
+		# Le grappin est sous l'arbalète : elle remonte à l'écran le temps de l'utiliser.
+		if not _arc_equipe:
+			_retour_arme = true
+			_demarrer_changement_arme()
 
 
 # Le champ de vision se resserre pendant la pause du grappin, puis s'élargit pendant la traction.
 func _mettre_a_jour_fov(delta: float) -> void:
-    var cible := _fov_base
-    if _grappin_actif and effet_fov_grappin > 0.0:
-        if _temps_pause < pause_grappin:
-            cible = _fov_base - 5.0 * effet_fov_grappin
-        else:
-            cible = _fov_base + 10.0 * effet_fov_grappin
-    if _temps_glissade >= 0.0 and effet_glissade > 0.0:
-        cible = _fov_base + 6.0 * effet_glissade
-    camera.fov = lerpf(camera.fov, cible, 1.0 - exp(-10.0 * delta))
+	var cible := _fov_base
+	if _grappin_actif and effet_fov_grappin > 0.0:
+		if _temps_pause < pause_grappin:
+			cible = _fov_base - 5.0 * effet_fov_grappin
+		else:
+			cible = _fov_base + 10.0 * effet_fov_grappin
+	if _temps_glissade >= 0.0 and effet_glissade > 0.0:
+		cible = _fov_base + 6.0 * effet_glissade
+	camera.fov = lerpf(camera.fov, cible, 1.0 - exp(-10.0 * delta))
 
 
 func _demarrer_changement_arme() -> void:
-    _temps_changement = 0.0
-    _echange_fait = false
+	_temps_changement = 0.0
+	_echange_fait = false
 
 
 func _lancer_grappin() -> void:
-    var origine := camera.global_position
-    var direction := -camera.global_transform.basis.z
-    var requete := PhysicsRayQueryParameters3D.create(origine, origine + direction * portee_grappin)
-    requete.exclude = [get_rid()]
-    var impact := get_world_3d().direct_space_state.intersect_ray(requete)
-    var cible: Object = impact["collider"] if not impact.is_empty() else null
-    # Rien à portée, ou un ennemi : le grappin ne part pas et la charge est gardée.
-    if impact.is_empty() or cible.has_method("prendre_coup"):
-        annoncer("Rien à portée")
-        return
-    _charges_grappin -= 1
-    _faire_du_bruit(rayon_bruit_grappin, "grappin")
-    _point_impact = impact["position"]
-    _normale_impact = impact["normal"]
-    # Point d'arrivée : devant le mur, ou au-dessus d'un sol (on s'y pose), ou sous un plafond.
-    var decalage: Vector3 = _normale_impact * 0.5
-    if absf(_normale_impact.y) > 0.7:
-        decalage = Vector3.UP * signf(_normale_impact.y) * (hauteur_debout * 0.5 + 0.1)
-    _point_grappin = _point_impact + decalage
-    _point_mur_grappin = _point_grappin
-    _temps_vol = 0.0
-    _elan_actif = false
-    _elan_possible = false
-    # Si on vise le côté d'un mur dont le haut est un rebord libre, on prépare le point au-dessus
-    # du rebord où mène l'élan (par défaut, sauf couteau maintenu).
-    if absf(_normale_impact.y) <= 0.3:
-        var base: Vector3 = _point_impact - _normale_impact * 0.1
-        var haut_requete := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 1.6, base + Vector3.DOWN * 1.4)
-        haut_requete.exclude = [get_rid()]
-        var dessus := get_world_3d().direct_space_state.intersect_ray(haut_requete)
-        if not dessus.is_empty() and dessus["normal"].y > 0.7:
-            var sommet: Vector3 = dessus["position"]
-            var degage := PhysicsRayQueryParameters3D.create(sommet + Vector3.UP * 0.1, sommet + Vector3.UP * hauteur_debout)
-            degage.exclude = [get_rid()]
-            if get_world_3d().direct_space_state.intersect_ray(degage).is_empty():
-                _point_elan = sommet - _normale_impact * 0.4 + Vector3.UP * (hauteur_debout * 0.5 + 0.1)
-                _elan_possible = true
-    _duree_vol = maxf(origine.distance_to(_point_impact) / vitesse_pointe_grappin, 0.04)
-    _temps_max_grappin = _point_grappin.distance_to(global_position) / vitesse_grappin + 0.6
-    # Les ennemis alertés qui me voient devinent où je vais atterrir.
-    var atterrissage := _point_grappin
-    if _elan_possible:
-        # Rebord libre : l'élan m'emporte au delà du rebord, dans la direction du grappin (environ 4 m), puis je retombe au sol.
-        var sens := _point_elan - global_position
-        sens.y = 0.0
-        if sens.length() > 0.1:
-            var loin: Vector3 = _point_elan + sens.normalized() * 4.0
-            var requete_sol := PhysicsRayQueryParameters3D.create(loin + Vector3.UP * 2.0, loin + Vector3.DOWN * 20.0)
-            requete_sol.exclude = [get_rid()]
-            var sol := get_world_3d().direct_space_state.intersect_ray(requete_sol)
-            if not sol.is_empty() and sol["normal"].y > 0.7:
-                atterrissage = (sol["position"] as Vector3) + Vector3.UP * (hauteur_debout * 0.5)
-            else:
-                atterrissage = _point_elan
-        else:
-            atterrissage = _point_elan
-    for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
-        if ennemi.has_method(&"reperer_grappin"):
-            ennemi.reperer_grappin(global_position, atterrissage, rayon_bruit_grappin)
-    _grappin_vol = true
+	var origine := camera.global_position
+	var direction := -camera.global_transform.basis.z
+	var requete := PhysicsRayQueryParameters3D.create(origine, origine + direction * portee_grappin)
+	requete.exclude = [get_rid()]
+	var impact := get_world_3d().direct_space_state.intersect_ray(requete)
+	var cible: Object = impact["collider"] if not impact.is_empty() else null
+	# Rien à portée, ou un ennemi : le grappin ne part pas et la charge est gardée.
+	if impact.is_empty() or cible.has_method("prendre_coup"):
+		annoncer("Rien à portée")
+		return
+	_charges_grappin -= 1
+	_faire_du_bruit(rayon_bruit_grappin, "grappin")
+	_point_impact = impact["position"]
+	_normale_impact = impact["normal"]
+	# Point d'arrivée : devant le mur, ou au-dessus d'un sol (on s'y pose), ou sous un plafond.
+	var decalage: Vector3 = _normale_impact * 0.5
+	if absf(_normale_impact.y) > 0.7:
+		decalage = Vector3.UP * signf(_normale_impact.y) * (hauteur_debout * 0.5 + 0.1)
+	_point_grappin = _point_impact + decalage
+	_point_mur_grappin = _point_grappin
+	_temps_vol = 0.0
+	_elan_actif = false
+	_elan_possible = false
+	# Si on vise le côté d'un mur dont le haut est un rebord libre, on prépare le point au-dessus
+	# du rebord où mène l'élan (par défaut, sauf couteau maintenu).
+	if absf(_normale_impact.y) <= 0.3:
+		var base: Vector3 = _point_impact - _normale_impact * 0.1
+		var haut_requete := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 1.6, base + Vector3.DOWN * 1.4)
+		haut_requete.exclude = [get_rid()]
+		var dessus := get_world_3d().direct_space_state.intersect_ray(haut_requete)
+		if not dessus.is_empty() and dessus["normal"].y > 0.7:
+			var sommet: Vector3 = dessus["position"]
+			var degage := PhysicsRayQueryParameters3D.create(sommet + Vector3.UP * 0.1, sommet + Vector3.UP * hauteur_debout)
+			degage.exclude = [get_rid()]
+			if get_world_3d().direct_space_state.intersect_ray(degage).is_empty():
+				_point_elan = sommet - _normale_impact * 0.4 + Vector3.UP * (hauteur_debout * 0.5 + 0.1)
+				_elan_possible = true
+	_duree_vol = maxf(origine.distance_to(_point_impact) / vitesse_pointe_grappin, 0.04)
+	_temps_max_grappin = _point_grappin.distance_to(global_position) / vitesse_grappin + 0.6
+	# Les ennemis alertés qui me voient devinent où je vais atterrir.
+	var atterrissage := _point_grappin
+	if _elan_possible:
+		# Rebord libre : l'élan m'emporte au delà du rebord, dans la direction du grappin (environ 4 m), puis je retombe au sol.
+		var sens := _point_elan - global_position
+		sens.y = 0.0
+		if sens.length() > 0.1:
+			var loin: Vector3 = _point_elan + sens.normalized() * 4.0
+			var requete_sol := PhysicsRayQueryParameters3D.create(loin + Vector3.UP * 2.0, loin + Vector3.DOWN * 20.0)
+			requete_sol.exclude = [get_rid()]
+			var sol := get_world_3d().direct_space_state.intersect_ray(requete_sol)
+			if not sol.is_empty() and sol["normal"].y > 0.7:
+				atterrissage = (sol["position"] as Vector3) + Vector3.UP * (hauteur_debout * 0.5)
+			else:
+				atterrissage = _point_elan
+		else:
+			atterrissage = _point_elan
+	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
+		if ennemi.has_method(&"reperer_grappin"):
+			ennemi.reperer_grappin(global_position, atterrissage, rayon_bruit_grappin)
+	_grappin_vol = true
 
 
 func _deplacer_grappin(delta: float) -> void:
-    # Élan : si on maintient le bouton du couteau pendant la pause ou le trajet, le trajet est
-    # dévié vers le point au-dessus du rebord.
-    if _elan_possible:
-        var veut_elan := not _veut_couteau()
-        if veut_elan != _elan_actif:
-            _elan_actif = veut_elan
-            _point_grappin = _point_elan if veut_elan else _point_mur_grappin
-            _temps_max_grappin = _temps_grappin + global_position.distance_to(_point_grappin) / vitesse_grappin + 0.6
-    # Moment suspendu : la pointe est plantée, la corde tendue. Le joueur flotte et son élan
-    # s'éteint doucement (il n'est pas figé d'un coup, pas de gravité).
-    if _temps_pause < pause_grappin:
-        _temps_pause += delta
-        velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-6.0 * delta))
-        move_and_slide()
-        _tendre_corde(_point_impact)
-        return
-    # Pendant la traction, plus aucune collision : un muret sur le chemin ne bloque pas.
-    collision_mask = 0
-    _temps_grappin += delta
-    var vers := _point_grappin - global_position
-    var distance := vers.length()
-    if distance < 0.2 or _temps_grappin > _temps_max_grappin:
-        _finir_grappin()
-        return
-    _sens_grappin = vers.normalized()
-    velocity = _sens_grappin * minf(vitesse_grappin, distance / delta)
-    move_and_slide()
-    _tendre_corde(_point_impact)
+	# Élan : si on maintient le bouton du couteau pendant la pause ou le trajet, le trajet est
+	# dévié vers le point au-dessus du rebord.
+	if _elan_possible:
+		var veut_elan := not _veut_couteau()
+		if veut_elan != _elan_actif:
+			_elan_actif = veut_elan
+			_point_grappin = _point_elan if veut_elan else _point_mur_grappin
+			_temps_max_grappin = _temps_grappin + global_position.distance_to(_point_grappin) / vitesse_grappin + 0.6
+	# Moment suspendu : la pointe est plantée, la corde tendue. Le joueur flotte et son élan
+	# s'éteint doucement (il n'est pas figé d'un coup, pas de gravité).
+	if _temps_pause < pause_grappin:
+		_temps_pause += delta
+		velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-6.0 * delta))
+		move_and_slide()
+		_tendre_corde(_point_impact)
+		return
+	# Pendant la traction, plus aucune collision : un muret sur le chemin ne bloque pas.
+	collision_mask = 0
+	_temps_grappin += delta
+	var vers := _point_grappin - global_position
+	var distance := vers.length()
+	if distance < 0.2 or _temps_grappin > _temps_max_grappin:
+		_finir_grappin()
+		return
+	_sens_grappin = vers.normalized()
+	velocity = _sens_grappin * minf(vitesse_grappin, distance / delta)
+	move_and_slide()
+	_tendre_corde(_point_impact)
 
 
 func _finir_grappin() -> void:
-    _grappin_actif = false
-    collision_mask = _masque_normal
-    _cacher_corde()
-    _delai_accroche = 0.0
-    var elan := _elan_actif
-    _elan_actif = false
-    # Élan : on est arrivé au-dessus du rebord. Si on maintient le couteau, on est projeté dans le
-    # prolongement du trajet en gardant une partie de la vitesse du grappin ; sinon on retombe
-    # simplement sur le rebord.
-    if elan:
-        velocity = _sens_grappin * vitesse_grappin * inertie_elan_grappin
-        _delai_accroche = 0.5
-        return
-    velocity = Vector3.ZERO
-    # Visé par le dessus (sommet d'un mur, sol) ou par le dessous : on se pose, pas de hissage.
-    if absf(_normale_impact.y) > 0.3:
-        return
-    # Arrivée contre un rebord : on se hisse tout seul. Sinon, si on maintient le couteau il se
-    # plante (voir l'escalade), et sinon on tombe.
-    var mur := _lancer_rayon_mur(0.0, -_normale_impact)
-    if mur.is_empty():
-        mur = _chercher_mur_autour()
-    if not mur.is_empty() and absf(mur["normal"].y) <= 0.3 and _est_un_rebord(mur):
-        _lancer_hissage(-mur["normal"])
+	_grappin_actif = false
+	collision_mask = _masque_normal
+	_cacher_corde()
+	_delai_accroche = 0.0
+	var elan := _elan_actif
+	_elan_actif = false
+	# Élan : on est arrivé au-dessus du rebord. Si on maintient le couteau, on est projeté dans le
+	# prolongement du trajet en gardant une partie de la vitesse du grappin ; sinon on retombe
+	# simplement sur le rebord.
+	if elan:
+		velocity = _sens_grappin * vitesse_grappin * inertie_elan_grappin
+		_delai_accroche = 0.5
+		return
+	velocity = Vector3.ZERO
+	# Visé par le dessus (sommet d'un mur, sol) ou par le dessous : on se pose, pas de hissage.
+	if absf(_normale_impact.y) > 0.3:
+		return
+	# Arrivée contre un rebord : on se hisse tout seul. Sinon, si on maintient le couteau il se
+	# plante (voir l'escalade), et sinon on tombe.
+	var mur := _lancer_rayon_mur(0.0, -_normale_impact)
+	if mur.is_empty():
+		mur = _chercher_mur_autour()
+	if not mur.is_empty() and absf(mur["normal"].y) <= 0.3 and _est_un_rebord(mur):
+		_lancer_hissage(-mur["normal"], mur)
 
 
 func _tirer() -> void:
-    _delai_tir = delai_entre_tirs
-    _faire_du_bruit(rayon_bruit_tir, "tir")
-    # Tir en l'air : petit saut gratuit vers le haut (la vitesse horizontale ne change pas).
-    if not is_on_floor() and not _accroche and force_bond_tir > 0.0:
-        velocity.y = vitesse_saut * force_bond_tir
-    _fleches = maxi(_fleches - 1, 0)
-    var direction := -camera.global_transform.basis.z
-    var script_fleche: GDScript = load("res://scripts/fleche.gd")
-    var fleche = script_fleche.new()
-    fleche.gravite = gravite_fleche
-    fleche.zone_tete = zone_tete
-    fleche.rayon_bruit_impact = rayon_bruit_impact_fleche
-    fleche.multiplicateur_tete = multiplicateur_tir_tete
-    fleche.multiplicateur_discretion = multiplicateur_discretion_arc
-    get_tree().current_scene.add_child(fleche)
-    fleche.global_position = camera.global_position + direction * 0.6
-    var vitesse := lerpf(vitesse_fleche_min, vitesse_fleche_max, _tension)
-    var degats := roundi(degats_fleche * lerpf(1.0, multiplicateur_charge, pow(_tension, courbe_charge)))
-    fleche.lancer(direction, vitesse, degats, self)
+	_delai_tir = delai_entre_tirs
+	_faire_du_bruit(rayon_bruit_tir, "tir")
+	# Tir en l'air : petit saut gratuit vers le haut (la vitesse horizontale ne change pas).
+	if not is_on_floor() and not _accroche and force_bond_tir > 0.0:
+		velocity.y = vitesse_saut * force_bond_tir
+	_fleches = maxi(_fleches - 1, 0)
+	var direction := -camera.global_transform.basis.z
+	var script_fleche: GDScript = load("res://scripts/fleche.gd")
+	var fleche = script_fleche.new()
+	fleche.gravite = gravite_fleche
+	fleche.zone_tete = zone_tete
+	fleche.rayon_bruit_impact = rayon_bruit_impact_fleche
+	fleche.multiplicateur_tete = multiplicateur_tir_tete
+	fleche.multiplicateur_discretion = multiplicateur_discretion_arc
+	get_tree().current_scene.add_child(fleche)
+	fleche.global_position = camera.global_position + direction * 0.6
+	var vitesse := lerpf(vitesse_fleche_min, vitesse_fleche_max, _tension)
+	var degats := roundi(degats_fleche * lerpf(1.0, multiplicateur_charge, pow(_tension, courbe_charge)))
+	fleche.lancer(direction, vitesse, degats, self)
 
 
 # Arbalète : position au repos et position quand on vise (elle vient vers le centre).
@@ -2157,125 +2270,125 @@ const POS_ARC_VISEE := Vector3(0.08, -0.17, -0.45)
 
 # L'arme à distance est une arbalète : une main suffit, on peut s'en servir accroché au mur.
 func _creer_arc() -> void:
-    _arc = Node3D.new()
-    _arc.visible = false
-    camera.add_child(_arc)
-    var bois := Color(0.4, 0.25, 0.12)
-    var metal := Color(0.35, 0.35, 0.4)
-    # Crosse et rail.
-    _ajouter_morceau_arc(Vector3(0.06, 0.07, 0.5), Vector3(0.0, 0.0, 0.0), 0.0, bois)
-    _ajouter_morceau_arc(Vector3(0.03, 0.02, 0.46), Vector3(0.0, 0.045, -0.02), 0.0, metal)
-    # Arc horizontal à l'avant : un centre et deux branches qui reculent un peu.
-    _ajouter_morceau_arc(Vector3(0.1, 0.04, 0.04), Vector3(0.0, 0.03, -0.22), 0.0, metal)
-    var branche_g := _ajouter_morceau_arc(Vector3(0.32, 0.025, 0.025), Vector3(-0.15, 0.03, -0.18), 0.0, bois)
-    branche_g.rotation_degrees.y = -15.0
-    var branche_d := _ajouter_morceau_arc(Vector3(0.32, 0.025, 0.025), Vector3(0.15, 0.03, -0.18), 0.0, bois)
-    branche_d.rotation_degrees.y = 15.0
-    # Corde (elle recule quand on bande) et carreau posé sur le rail.
-    _corde = _ajouter_morceau_arc(Vector3(0.6, 0.006, 0.006), Vector3(0.0, 0.05, -0.14), 0.0, Color(0.9, 0.9, 0.8))
-    _fleche_arc = _ajouter_morceau_arc(Vector3(0.014, 0.014, 0.4), Vector3(0.0, 0.065, -0.34), 0.0, Color(0.55, 0.38, 0.2))
-    _fleche_arc.visible = false
-    _arc.position = POS_ARC_REPOS
+	_arc = Node3D.new()
+	_arc.visible = false
+	camera.add_child(_arc)
+	var bois := Color(0.4, 0.25, 0.12)
+	var metal := Color(0.35, 0.35, 0.4)
+	# Crosse et rail.
+	_ajouter_morceau_arc(Vector3(0.06, 0.07, 0.5), Vector3(0.0, 0.0, 0.0), 0.0, bois)
+	_ajouter_morceau_arc(Vector3(0.03, 0.02, 0.46), Vector3(0.0, 0.045, -0.02), 0.0, metal)
+	# Arc horizontal à l'avant : un centre et deux branches qui reculent un peu.
+	_ajouter_morceau_arc(Vector3(0.1, 0.04, 0.04), Vector3(0.0, 0.03, -0.22), 0.0, metal)
+	var branche_g := _ajouter_morceau_arc(Vector3(0.32, 0.025, 0.025), Vector3(-0.15, 0.03, -0.18), 0.0, bois)
+	branche_g.rotation_degrees.y = -15.0
+	var branche_d := _ajouter_morceau_arc(Vector3(0.32, 0.025, 0.025), Vector3(0.15, 0.03, -0.18), 0.0, bois)
+	branche_d.rotation_degrees.y = 15.0
+	# Corde (elle recule quand on bande) et carreau posé sur le rail.
+	_corde = _ajouter_morceau_arc(Vector3(0.6, 0.006, 0.006), Vector3(0.0, 0.05, -0.14), 0.0, Color(0.9, 0.9, 0.8))
+	_fleche_arc = _ajouter_morceau_arc(Vector3(0.014, 0.014, 0.4), Vector3(0.0, 0.065, -0.34), 0.0, Color(0.55, 0.38, 0.2))
+	_fleche_arc.visible = false
+	_arc.position = POS_ARC_REPOS
 
 
 func _ajouter_morceau_arc(taille: Vector3, position_morceau: Vector3, angle_x: float, couleur: Color) -> CSGBox3D:
-    var morceau := CSGBox3D.new()
-    morceau.size = taille
-    morceau.position = position_morceau
-    morceau.rotation_degrees.x = angle_x
-    var materiau := StandardMaterial3D.new()
-    materiau.albedo_color = couleur
-    morceau.material = materiau
-    _arc.add_child(morceau)
-    return morceau
+	var morceau := CSGBox3D.new()
+	morceau.size = taille
+	morceau.position = position_morceau
+	morceau.rotation_degrees.x = angle_x
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = couleur
+	morceau.material = materiau
+	_arc.add_child(morceau)
+	return morceau
 
 
 # Petites marches : une marche basse (jusqu'à « hauteur_petite_marche ») se monte comme une pente.
 # Quand on avance contre elle, le joueur s'élève régulièrement (sans gravité) tout en continuant d'avancer,
 # jusqu'à être posé dessus. Les coffres, les ennemis et les objets interactifs ne se montent pas.
 func _monter_petite_marche(delta: float, au_sol: bool) -> void:
-    if hauteur_petite_marche <= 0.0 or _accroche or _temps_hissage >= 0.0 or _grappin_actif:
-        _montee_marche = 0.0
-        return
-    var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
-    var direction := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
-    direction.y = 0.0
-    var veut_avancer := entree.length() >= 0.3 and direction.length() >= 0.1 and not _penche_actif
-    var vitesse_horizontale := Vector2(velocity.x, velocity.z).length()
-    # En train de monter : on s'élève et on continue d'avancer.
-    if _montee_marche > 0.0:
-        # Un saut ou l'arrêt du mouvement interrompt la montée.
-        if not veut_avancer or velocity.y > 0.1:
-            _montee_marche = 0.0
-            return
-        direction = direction.normalized()
-        var pas := minf(_montee_marche, vitesse_montee_petite_marche * delta)
-        global_position.y += pas
-        _montee_marche -= pas
-        var vitesse := maxf(vitesse_horizontale, vitesse_marche * 0.8)
-        velocity.x = direction.x * vitesse
-        velocity.z = direction.z * vitesse
-        velocity.y = 0.0
-        return
-    if not au_sol or velocity.y > 0.1 or not veut_avancer:
-        return
-    direction = direction.normalized()
-    var motion := direction * (0.12 + vitesse_horizontale * delta)
-    # Rien devant : pas de marche à monter.
-    var devant := KinematicCollision3D.new()
-    if not test_move(global_transform, motion, devant):
-        return
-    var obstacle := devant.get_collider() as Node
-    if obstacle != null and (obstacle.is_in_group(&"interactif") or obstacle.is_in_group(&"ennemi") or obstacle.has_method(&"prendre_coup")):
-        return
-    var h := hauteur_petite_marche
-    # De la place au-dessus de la tête pour se lever.
-    if test_move(global_transform, Vector3.UP * h):
-        return
-    # On vérifie que le dessus de la marche est libre et plat (sinon c'est un mur, pas une marche).
-    var ecart := devant.get_travel().length()
-    var avance := direction * (ecart + _capsule.radius + 0.05)
-    var leve := global_transform.translated(Vector3.UP * h)
-    if test_move(leve, avance):
-        return
-    var resultat := KinematicCollision3D.new()
-    var apres := leve.translated(avance)
-    if not test_move(apres, Vector3.DOWN * (h + 0.05), resultat):
-        return
-    if resultat.get_normal().y < 0.7:
-        return
-    var gain := h + resultat.get_travel().y
-    if gain < 0.02 or gain > h:
-        return
-    _montee_marche = gain + 0.02
+	if hauteur_petite_marche <= 0.0 or _accroche or _temps_hissage >= 0.0 or _grappin_actif:
+		_montee_marche = 0.0
+		return
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	var direction := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+	direction.y = 0.0
+	var veut_avancer := entree.length() >= 0.3 and direction.length() >= 0.1 and not _penche_actif
+	var vitesse_horizontale := Vector2(velocity.x, velocity.z).length()
+	# En train de monter : on s'élève et on continue d'avancer.
+	if _montee_marche > 0.0:
+		# Un saut ou l'arrêt du mouvement interrompt la montée.
+		if not veut_avancer or velocity.y > 0.1:
+			_montee_marche = 0.0
+			return
+		direction = direction.normalized()
+		var pas := minf(_montee_marche, vitesse_montee_petite_marche * delta)
+		global_position.y += pas
+		_montee_marche -= pas
+		var vitesse := maxf(vitesse_horizontale, vitesse_marche * 0.8)
+		velocity.x = direction.x * vitesse
+		velocity.z = direction.z * vitesse
+		velocity.y = 0.0
+		return
+	if not au_sol or velocity.y > 0.1 or not veut_avancer:
+		return
+	direction = direction.normalized()
+	var motion := direction * (0.12 + vitesse_horizontale * delta)
+	# Rien devant : pas de marche à monter.
+	var devant := KinematicCollision3D.new()
+	if not test_move(global_transform, motion, devant):
+		return
+	var obstacle := devant.get_collider() as Node
+	if obstacle != null and (obstacle.is_in_group(&"interactif") or obstacle.is_in_group(&"ennemi") or obstacle.has_method(&"prendre_coup")):
+		return
+	var h := hauteur_petite_marche
+	# De la place au-dessus de la tête pour se lever.
+	if test_move(global_transform, Vector3.UP * h):
+		return
+	# On vérifie que le dessus de la marche est libre et plat (sinon c'est un mur, pas une marche).
+	var ecart := devant.get_travel().length()
+	var avance := direction * (ecart + _capsule.radius + 0.05)
+	var leve := global_transform.translated(Vector3.UP * h)
+	if test_move(leve, avance):
+		return
+	var resultat := KinematicCollision3D.new()
+	var apres := leve.translated(avance)
+	if not test_move(apres, Vector3.DOWN * (h + 0.05), resultat):
+		return
+	if resultat.get_normal().y < 0.7:
+		return
+	var gain := h + resultat.get_travel().y
+	if gain < 0.02 or gain > h:
+		return
+	_montee_marche = gain + 0.02
 
 
 # Flash blanc sur toutes les pièces de l'arbalète (même principe que l'épée).
 func _flasher_arc(intensite: float) -> void:
-    if _arc == null:
-        return
-    for enfant in _arc.get_children():
-        var piece := enfant as CSGPrimitive3D
-        if piece == null:
-            continue
-        var matiere := piece.material as StandardMaterial3D
-        if matiere == null:
-            continue
-        matiere.emission_enabled = intensite > 0.0
-        matiere.emission = Color.WHITE
-        matiere.emission_energy_multiplier = 2.5 * intensite
+	if _arc == null:
+		return
+	for enfant in _arc.get_children():
+		var piece := enfant as CSGPrimitive3D
+		if piece == null:
+			continue
+		var matiere := piece.material as StandardMaterial3D
+		if matiere == null:
+			continue
+		matiere.emission_enabled = intensite > 0.0
+		matiere.emission = Color.WHITE
+		matiere.emission_energy_multiplier = 2.5 * intensite
 
 
 # Quand on bande, l'arc vient vers le centre, la corde recule et la flèche apparaît.
 func _poser_arc() -> void:
-    if not _arc_equipe:
-        return
-    var cible := POS_ARC_REPOS.lerp(POS_ARC_VISEE, clampf(_tension * 3.0, 0.0, 1.0))
-    cible.y -= PROFONDEUR_ARME * _decalage_arme
-    _arc.position = _arc.position.lerp(cible, 0.5 if _temps_changement >= 0.0 else 0.3)
-    _corde.position.z = -0.14 + _tension * 0.22
-    _fleche_arc.visible = _tension > 0.0
-    _fleche_arc.position.z = -0.34 + _tension * 0.22
+	if not _arc_equipe:
+		return
+	var cible := POS_ARC_REPOS.lerp(POS_ARC_VISEE, clampf(_tension * 3.0, 0.0, 1.0))
+	cible.y -= PROFONDEUR_ARME * _decalage_arme
+	_arc.position = _arc.position.lerp(cible, 0.5 if _temps_changement >= 0.0 else 0.3)
+	_corde.position.z = -0.14 + _tension * 0.22
+	_fleche_arc.visible = _tension > 0.0
+	_fleche_arc.position.z = -0.34 + _tension * 0.22
 
 
 # --- Coup d'épée : élan, charge (tant qu'on maintient), impact, récupération. ---
@@ -2283,151 +2396,150 @@ func _poser_arc() -> void:
 # Un simple clic frappe avec la force de base. Impossible à annuler.
 
 func _mettre_a_jour_coup(delta: float) -> void:
-    # Avec l'arc en main, le clic sert à bander l'arc, pas à frapper.
-    if (_arc_equipe or _temps_changement >= 0.0) and _etat == Etat.REPOS:
-        _attaque_memorisee = false
-        return
-    # Un appui pendant l'impact ou la récupération est gardé en mémoire : le coup suivant
-    # démarre dès la fin de la récupération, et si on maintient, la charge démarre aussi.
-    # Pareil pendant une esquive : le coup part (ou la charge démarre) à la fin de l'esquive.
-    var occupe := _etat == Etat.IMPACT or _etat == Etat.RECUPERATION or _temps_esquive >= 0.0
-    if occupe and Input.is_action_just_pressed(&"attaquer"):
-        _attaque_memorisee = true
+	# Avec l'arc en main, le clic sert à bander l'arc, pas à frapper.
+	if (_arc_equipe or _temps_changement >= 0.0) and _etat == Etat.REPOS:
+		_attaque_memorisee = false
+		return
+	# Un appui pendant l'impact ou la récupération est gardé en mémoire : le coup suivant
+	# démarre dès la fin de la récupération, et si on maintient, la charge démarre aussi.
+	# Pareil pendant une esquive : le coup part (ou la charge démarre) à la fin de l'esquive.
+	var occupe := _etat == Etat.IMPACT or _etat == Etat.RECUPERATION or _temps_esquive >= 0.0
+	if occupe and Input.is_action_just_pressed(&"attaquer"):
+		_attaque_memorisee = true
 
-    if _etat == Etat.REPOS:
-        # Pendant l'esquive, on attend sa fin sans perdre l'appui.
-        if _temps_esquive >= 0.0:
-            return
-        var demande := Input.is_action_just_pressed(&"attaquer") or _attaque_memorisee
-        _attaque_memorisee = false
-        # Il faut avoir un peu d'endurance pour frapper. Le coup peut la vider complètement.
-        if demande and not possede_epee:
-            annoncer("Il te faut l'épée")
-            return
-        if demande and endurance > 0.0:
-            _depenser_endurance(cout_coup)
-            _changer_etat(Etat.ELAN)
-        return
+	if _etat == Etat.REPOS:
+		# Pendant l'esquive, on attend sa fin sans perdre l'appui.
+		if _temps_esquive >= 0.0:
+			return
+		var demande := Input.is_action_just_pressed(&"attaquer") or _attaque_memorisee
+		_attaque_memorisee = false
+		# Il faut avoir un peu d'endurance pour frapper. Le coup peut la vider complètement.
+		if demande and not possede_epee:
+			return
+		if demande and endurance > 0.0:
+			_depenser_endurance(cout_coup)
+			_changer_etat(Etat.ELAN)
+		return
 
-    _temps_etat += delta
-    match _etat:
-        Etat.ELAN:
-            # La charge se remplit déjà pendant que l'épée se lève.
-            if Input.is_action_pressed(&"attaquer"):
-                _avancer_charge(delta)
-            if _temps_etat >= duree_elan:
-                if Input.is_action_pressed(&"attaquer"):
-                    _changer_etat(Etat.CHARGE)
-                else:
-                    _changer_etat(Etat.IMPACT)
-                    _frapper()
-        Etat.CHARGE:
-            _avancer_charge(delta)
-            if not Input.is_action_pressed(&"attaquer"):
-                _changer_etat(Etat.IMPACT)
-                _frapper()
-        Etat.IMPACT:
-            if _temps_etat >= duree_impact:
-                _changer_etat(Etat.RECUPERATION)
-        Etat.RECUPERATION:
-            if _temps_etat >= duree_recuperation:
-                _changer_etat(Etat.REPOS)
+	_temps_etat += delta
+	match _etat:
+		Etat.ELAN:
+			# La charge se remplit déjà pendant que l'épée se lève.
+			if Input.is_action_pressed(&"attaquer"):
+				_avancer_charge(delta)
+			if _temps_etat >= duree_elan:
+				if Input.is_action_pressed(&"attaquer"):
+					_changer_etat(Etat.CHARGE)
+				else:
+					_changer_etat(Etat.IMPACT)
+					_frapper()
+		Etat.CHARGE:
+			_avancer_charge(delta)
+			if not Input.is_action_pressed(&"attaquer"):
+				_changer_etat(Etat.IMPACT)
+				_frapper()
+		Etat.IMPACT:
+			if _temps_etat >= duree_impact:
+				_changer_etat(Etat.RECUPERATION)
+		Etat.RECUPERATION:
+			if _temps_etat >= duree_recuperation:
+				_changer_etat(Etat.REPOS)
 
 
 # La jauge à remplir = l'endurance qui manque. Plus on est fatigué,
 # plus elle est grande, donc plus la charge est longue. Charger ne coûte rien.
 func _avancer_charge(delta: float) -> void:
-    _temps_charge += delta
-    var manque := clampf((endurance_max - endurance) / maxf(endurance_max, 1.0), 0.02, 1.0)
-    _charge = clampf(_temps_charge / (duree_charge_pleine * manque), 0.0, 1.0)
+	_temps_charge += delta
+	var manque := clampf((endurance_max - endurance) / maxf(endurance_max, 1.0), 0.02, 1.0)
+	_charge = clampf(_temps_charge / (duree_charge_pleine * manque), 0.0, 1.0)
 
 
 func _changer_etat(nouvel_etat: Etat) -> void:
-    _etat = nouvel_etat
-    _temps_etat = 0.0
-    if nouvel_etat == Etat.REPOS or nouvel_etat == Etat.ELAN:
-        _charge = 0.0
-        _temps_charge = 0.0
+	_etat = nouvel_etat
+	_temps_etat = 0.0
+	if nouvel_etat == Etat.REPOS or nouvel_etat == Etat.ELAN:
+		_charge = 0.0
+		_temps_charge = 0.0
 
 
 func _frapper() -> void:
-    _faire_du_bruit(rayon_bruit_epee, "coup d'épée")
-    var direction := -global_transform.basis.z
-    direction.y = 0.0
-    direction = direction.normalized()
-    # La force va de 1 fois les dégâts de base (sans charge) à "multiplicateur" fois (charge pleine).
-    var force_charge := pow(_charge, courbe_charge)
-    var degats := roundi(degats_coup * lerpf(1.0, multiplicateur_charge, force_charge))
-    for corps in zone_coup.get_overlapping_bodies():
-        if corps != self and corps.has_method(&"prendre_coup"):
-            corps.call(&"prendre_coup", direction, degats)
+	_faire_du_bruit(rayon_bruit_epee, "coup d'épée")
+	var direction := -global_transform.basis.z
+	direction.y = 0.0
+	direction = direction.normalized()
+	# La force va de 1 fois les dégâts de base (sans charge) à "multiplicateur" fois (charge pleine).
+	var force_charge := pow(_charge, courbe_charge)
+	var degats := roundi(degats_coup * lerpf(1.0, multiplicateur_charge, force_charge))
+	for corps in zone_coup.get_overlapping_bodies():
+		if corps != self and corps.has_method(&"prendre_coup"):
+			corps.call(&"prendre_coup", direction, degats)
 
 
 # Visuel de l'épée : le même que l'équipement posé dans le niveau (lame d'acier, garde sombre, poignée de bois).
 # La boîte de la scène sert de lame (c'est elle qui change de couleur quand on charge le coup).
 func _habiller_epee() -> void:
-    # Le tranchant est de face (la lame est large de haut en bas), pas à plat : sinon elle ressemble à une tapette.
-    epee.size = Vector3(0.04, 0.09, 0.62)
-    epee.translate_object_local(Vector3(0.0, 0.0, -0.11))
-    epee.rotate_object_local(Vector3(0.0, 0.0, 1.0), deg_to_rad(25.0))
-    var sombre := StandardMaterial3D.new()
-    sombre.albedo_color = Color(0.25, 0.25, 0.28)
-    var bois := StandardMaterial3D.new()
-    bois.albedo_color = Color(0.45, 0.3, 0.15)
-    var garde := CSGBox3D.new()
-    garde.size = Vector3(0.05, 0.24, 0.05)
-    garde.position = Vector3(0.0, 0.0, 0.34)
-    garde.material = sombre
-    epee.add_child(garde)
-    var poignee := CSGBox3D.new()
-    poignee.size = Vector3(0.06, 0.06, 0.2)
-    poignee.position = Vector3(0.0, 0.0, 0.46)
-    poignee.material = bois
-    epee.add_child(poignee)
+	# Le tranchant est de face (la lame est large de haut en bas), pas à plat : sinon elle ressemble à une tapette.
+	epee.size = Vector3(0.04, 0.09, 0.62)
+	epee.translate_object_local(Vector3(0.0, 0.0, -0.11))
+	epee.rotate_object_local(Vector3(0.0, 0.0, 1.0), deg_to_rad(25.0))
+	var sombre := StandardMaterial3D.new()
+	sombre.albedo_color = Color(0.25, 0.25, 0.28)
+	var bois := StandardMaterial3D.new()
+	bois.albedo_color = Color(0.45, 0.3, 0.15)
+	var garde := CSGBox3D.new()
+	garde.size = Vector3(0.05, 0.24, 0.05)
+	garde.position = Vector3(0.0, 0.0, 0.34)
+	garde.material = sombre
+	epee.add_child(garde)
+	var poignee := CSGBox3D.new()
+	poignee.size = Vector3(0.06, 0.06, 0.2)
+	poignee.position = Vector3(0.0, 0.0, 0.46)
+	poignee.material = bois
+	epee.add_child(poignee)
 
 
 func _poser_epee(delta: float) -> void:
-    var angle := ANGLE_REPOS
-    # Au repos, l'épée revient en douceur à sa place (utile quand une esquive coupe la récupération).
-    if _etat == Etat.REPOS:
-        angle = lerpf(pivot_epee.rotation_degrees.x, ANGLE_REPOS, 1.0 - exp(-VITESSE_RETOUR_EPEE * delta))
-    match _etat:
-        Etat.ELAN:
-            angle = lerpf(ANGLE_REPOS, ANGLE_ELAN, clampf(_temps_etat / duree_elan, 0.0, 1.0))
-        Etat.CHARGE:
-            # L'épée reste levée et tremble de plus en plus.
-            angle = ANGLE_ELAN + sin(_temps_etat * 45.0) * _charge * 2.5
-        Etat.IMPACT:
-            angle = lerpf(ANGLE_ELAN, ANGLE_IMPACT, clampf(_temps_etat / duree_impact, 0.0, 1.0))
-        Etat.RECUPERATION:
-            angle = lerpf(ANGLE_IMPACT, ANGLE_REPOS, clampf(_temps_etat / duree_recuperation, 0.0, 1.0))
-    pivot_epee.rotation_degrees.x = angle
-    pivot_epee.position = _position_epee_base + Vector3(0.0, -PROFONDEUR_ARME * _decalage_arme, 0.0)
+	var angle := ANGLE_REPOS
+	# Au repos, l'épée revient en douceur à sa place (utile quand une esquive coupe la récupération).
+	if _etat == Etat.REPOS:
+		angle = lerpf(pivot_epee.rotation_degrees.x, ANGLE_REPOS, 1.0 - exp(-VITESSE_RETOUR_EPEE * delta))
+	match _etat:
+		Etat.ELAN:
+			angle = lerpf(ANGLE_REPOS, ANGLE_ELAN, clampf(_temps_etat / duree_elan, 0.0, 1.0))
+		Etat.CHARGE:
+			# L'épée reste levée et tremble de plus en plus.
+			angle = ANGLE_ELAN + sin(_temps_etat * 45.0) * _charge * 2.5
+		Etat.IMPACT:
+			angle = lerpf(ANGLE_ELAN, ANGLE_IMPACT, clampf(_temps_etat / duree_impact, 0.0, 1.0))
+		Etat.RECUPERATION:
+			angle = lerpf(ANGLE_IMPACT, ANGLE_REPOS, clampf(_temps_etat / duree_recuperation, 0.0, 1.0))
+	pivot_epee.rotation_degrees.x = angle
+	pivot_epee.position = _position_epee_base + Vector3(0.0, -PROFONDEUR_ARME * _decalage_arme, 0.0)
 
-    # L'épée change de couleur selon la charge (grise à vide, orange à pleine charge).
-    var intensite := _charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE or _etat == Etat.IMPACT) else 0.0
-    _materiau_epee.albedo_color = couleur_epee.lerp(couleur_epee_chargee, intensite)
+	# L'épée change de couleur selon la charge (grise à vide, orange à pleine charge).
+	var intensite := _charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE or _etat == Etat.IMPACT) else 0.0
+	_materiau_epee.albedo_color = couleur_epee.lerp(couleur_epee_chargee, intensite)
 
-    # Flash blanc au moment où la charge (épée) ou le bandage (arbalète) arrive au maximum.
-    var pleine := false
-    if _arc_equipe:
-        pleine = _tension >= 1.0
-    else:
-        pleine = _charge >= 1.0 and (_etat == Etat.ELAN or _etat == Etat.CHARGE)
-    if pleine and not _charge_etait_pleine and duree_flash_charge > 0.0:
-        _flash_charge = duree_flash_charge
-    _charge_etait_pleine = pleine
-    _flash_charge = maxf(_flash_charge - delta / maxf(Engine.time_scale, 0.01), 0.0)
-    var flash := _flash_charge / duree_flash_charge if duree_flash_charge > 0.0 else 0.0
-    _materiau_epee.albedo_color = _materiau_epee.albedo_color.lerp(Color.WHITE, flash)
-    _materiau_epee.emission_enabled = flash > 0.0
-    _materiau_epee.emission = Color.WHITE
-    _materiau_epee.emission_energy_multiplier = 2.5 * flash
-    _flasher_arc(flash)
+	# Flash blanc au moment où la charge (épée) ou le bandage (arbalète) arrive au maximum.
+	var pleine := false
+	if _arc_equipe:
+		pleine = _tension >= 1.0
+	else:
+		pleine = _charge >= 1.0 and (_etat == Etat.ELAN or _etat == Etat.CHARGE)
+	if pleine and not _charge_etait_pleine and duree_flash_charge > 0.0:
+		_flash_charge = duree_flash_charge
+	_charge_etait_pleine = pleine
+	_flash_charge = maxf(_flash_charge - delta / maxf(Engine.time_scale, 0.01), 0.0)
+	var flash := _flash_charge / duree_flash_charge if duree_flash_charge > 0.0 else 0.0
+	_materiau_epee.albedo_color = _materiau_epee.albedo_color.lerp(Color.WHITE, flash)
+	_materiau_epee.emission_enabled = flash > 0.0
+	_materiau_epee.emission = Color.WHITE
+	_materiau_epee.emission_energy_multiplier = 2.5 * flash
+	_flasher_arc(flash)
 
-    # La charge s'affiche aussi sur la barre d'endurance.
-    if _arc_equipe:
-        _hud.mettre_a_jour_charge(_tension)
-    else:
-        _hud.mettre_a_jour_charge(_charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE) else 0.0)
-    _poser_arc()
+	# La charge s'affiche aussi sur la barre d'endurance.
+	if _arc_equipe:
+		_hud.mettre_a_jour_charge(_tension)
+	else:
+		_hud.mettre_a_jour_charge(_charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE) else 0.0)
+	_poser_arc()

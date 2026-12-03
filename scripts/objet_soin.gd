@@ -11,6 +11,11 @@ enum TypeObjet { PETITE_POTION, GRANDE_POTION, POTION_MAGIE }
     set(valeur):
         type_objet = valeur
         _construire_visuel()
+## Une note de tutoriel peut s'afficher juste après avoir ramassé la potion, sans que le joueur reprenne la main entre les deux. Vide = pas de note.
+@export_group("Note liée")
+@export var note_titre := ""
+@export_multiline var note_texte := ""
+@export_group("")
 # Utilisé par les coffres : la fiole est juste montrée (pas ramassable toute seule).
 var visuel_seulement := false
 
@@ -106,6 +111,15 @@ func confirmer_focus(joueur: Node) -> void:
     if joueur.has_method(&"ramasser_objet") and joueur.call(&"ramasser_objet", int(type_objet)):
         if joueur.has_method(&"notifier"):
             joueur.call(&"notifier", "Obtenu : %s" % nom_focus())
+        # Une note est liée : elle s'ouvre tout de suite, le joueur ne reprend pas la main entre les deux.
+        if note_texte.strip_edges() != "":
+            var note = load("res://scripts/note.gd").new()
+            note.decor = true
+            note.autonome = true
+            note.titre = note_titre
+            note.texte = note_texte
+            get_tree().current_scene.add_child(note)
+            note.call(&"lire_directement", joueur)
         queue_free()
     elif joueur.has_method(&"annoncer"):
         joueur.call(&"annoncer", "Sac plein")

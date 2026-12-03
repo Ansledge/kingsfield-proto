@@ -14,6 +14,12 @@ const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision"
         type_equipement = valeur
         _construire_visuel()
 
+## Une note de tutoriel peut s'afficher juste après avoir ramassé l'équipement, sans que le joueur reprenne la main entre les deux. Vide = pas de note.
+@export_group("Note liée")
+@export var note_titre := ""
+@export_multiline var note_texte := ""
+@export_group("")
+
 var _visuel: Node3D
 
 
@@ -157,6 +163,15 @@ func creer_visuel_focus() -> Node3D:
 
 func confirmer_focus(joueur: Node) -> void:
     if joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", int(type_equipement)):
+        # Une note est liée : elle s'ouvre tout de suite, le joueur ne reprend pas la main entre les deux.
+        if note_texte.strip_edges() != "":
+            var note = load("res://scripts/note.gd").new()
+            note.decor = true
+            note.autonome = true
+            note.titre = note_titre
+            note.texte = note_texte
+            get_tree().current_scene.add_child(note)
+            note.call(&"lire_directement", joueur)
         queue_free()
 
 

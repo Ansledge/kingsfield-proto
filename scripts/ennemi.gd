@@ -262,6 +262,11 @@ const ANGLE_IMPACT := -55.0
 ## Couleur du corps quand il est touché.
 @export var couleur_touche := Color(0.9, 0.15, 0.1)
 
+@export_group("Apparence")
+enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL }
+## Le type de garde : change son casque, sa cape et ses épaulettes (pas son comportement ni ses réglages). La couleur du corps reste réservée à son état (repos, élan, touché).
+@export var apparence := Apparence.GARDE
+
 @onready var forme: CollisionShape3D = $Forme
 
 var points_de_vie := 0
@@ -528,7 +533,57 @@ func _construire_corps() -> void:
 	visiere.material = materiau_visiere
 	_tete.add_child(visiere)
 
+	_habiller_garde()
 	_materiau.albedo_color = couleur_repos
+
+
+# Casque, épaulettes, ceinture, bottes et cape : de simples blocs, sans collision. Ils donnent une silhouette
+# et un rôle lisibles sans toucher à la couleur du corps (réservée à l'état de l'ennemi).
+func _habiller_garde() -> void:
+	var cuir := Color(0.2, 0.14, 0.1)
+	var casque := Color(0.5, 0.52, 0.56)
+	var epaulettes := Color(0.45, 0.47, 0.52)
+	var cape := Color(0.3, 0.33, 0.45)
+	var accent := Color(0.7, 0.7, 0.75)
+	match apparence:
+		Apparence.CAPITAINE:
+			casque = Color(0.6, 0.5, 0.2)
+			epaulettes = Color(0.85, 0.7, 0.25)
+			cape = Color(0.6, 0.1, 0.12)
+			accent = Color(0.75, 0.1, 0.1)
+		Apparence.GARDIEN_FINAL:
+			casque = Color(0.1, 0.1, 0.14)
+			epaulettes = Color(0.12, 0.12, 0.16)
+			cape = Color(0.25, 0.1, 0.4)
+			accent = Color(0.55, 0.3, 0.9)
+	# Bottes et ceinture.
+	_ajouter_bloc(self, Vector3(0.86, 0.28, 0.86), Vector3(0.0, -0.76, 0.0), cuir)
+	_ajouter_bloc(self, Vector3(0.84, 0.1, 0.84), Vector3(0.0, -0.1, 0.0), cuir)
+	_ajouter_bloc(self, Vector3(0.12, 0.12, 0.04), Vector3(0.0, -0.1, -0.43), accent)
+	# Épaulettes et cape (la cape se voit surtout de dos).
+	for cote in [-1.0, 1.0]:
+		_ajouter_bloc(self, Vector3(0.3, 0.18, 0.5), Vector3(cote * 0.5, 0.45, 0.0), epaulettes)
+	_ajouter_bloc(self, Vector3(0.7, 1.1, 0.06), Vector3(0.0, -0.1, 0.43), cape)
+	# Casque, porté par la tête (il tourne avec elle).
+	_ajouter_bloc(_tete, Vector3(0.92, 0.14, 0.92), Vector3(0.0, 0.19, 0.0), casque)
+	match apparence:
+		Apparence.CAPITAINE:
+			_ajouter_bloc(_tete, Vector3(0.1, 0.22, 0.6), Vector3(0.0, 0.36, 0.0), accent)
+		Apparence.GARDIEN_FINAL:
+			for cote in [-1.0, 1.0]:
+				_ajouter_bloc(_tete, Vector3(0.1, 0.32, 0.1), Vector3(cote * 0.36, 0.4, 0.0), accent)
+		_:
+			_ajouter_bloc(_tete, Vector3(0.1, 0.1, 0.5), Vector3(0.0, 0.3, 0.0), accent)
+
+
+func _ajouter_bloc(parent: Node3D, taille: Vector3, position_: Vector3, couleur: Color) -> void:
+	var bloc := CSGBox3D.new()
+	bloc.size = taille
+	bloc.position = position_
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = couleur
+	bloc.material = materiau
+	parent.add_child(bloc)
 
 
 func _creer_cone() -> void:
@@ -678,9 +733,9 @@ func afficher_vision(actif: bool) -> void:
 		_silhouette.visible = false
 		add_child(_silhouette)
 	# Avec les lunettes, l'ennemi et sa zone de vue sont dessinés dans le calque des lunettes (en couleur, par-dessus le monde en noir et blanc).
-	for forme in [_cone, _cone2, _cone3, _silhouette]:
-		if forme != null:
-			forme.layers = (1 << 19) if actif else 1
+	for piece in [_cone, _cone2, _cone3, _silhouette]:
+		if piece != null:
+			piece.layers = (1 << 19) if actif else 1
 	(_cone.material_override as StandardMaterial3D).no_depth_test = actif
 	(_cone2.material_override as StandardMaterial3D).no_depth_test = actif
 	(_cone3.material_override as StandardMaterial3D).no_depth_test = actif
@@ -1405,6 +1460,9 @@ func immobiliser() -> void:
 # Voit-il le joueur ? Il faut être devant lui, assez près, et sans mur entre eux.
 func _voit_le_joueur(vers: Vector3) -> bool:
 	if _joueur == null or _dort or _pose > 0.3:
+		return false
+	# Au fond d'un conduit, le joueur est invisible (aux entrées, il reste visible).
+	if _joueur.get(&"cache_dans_conduit") == true:
 		return false
 	var distance := vers.length()
 	if distance < 0.001:

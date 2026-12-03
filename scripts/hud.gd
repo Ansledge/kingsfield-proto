@@ -364,8 +364,9 @@ func mettre_a_jour_vie(actuelle: int, maximum: int) -> void:
 
 # Texte vide = on cache l'invite.
 func afficher_invite(texte: String) -> void:
+    # Seuls les messages explicatifs s'affichent (porte verrouillée...) ; le viseur change pour tout ce qui est interactif.
     _invite.visible = texte != ""
-    _invite.text = "[F] " + texte
+    _invite.text = texte
 
 
 # L'écran s'assombrit peu à peu, reste noir un instant, puis s'éclaircit (réapparition du joueur).
@@ -409,7 +410,7 @@ const COULEURS_POTIONS := [Color(0.9, 0.35, 0.4), Color(0.85, 0.1, 0.15), Color(
 const TAILLES_POTIONS := [0.55, 0.8, 0.65]
 
 
-func mettre_a_jour_croix(fav_gauche: int, quantite_gauche: int, fav_bas: int, quantite_bas: int, vision: bool, arbalete: bool, magie_dispo: bool) -> void:
+func mettre_a_jour_croix(fav_gauche: int, quantite_gauche: int, fav_bas: int, quantite_bas: int, vision: bool, arbalete: bool, magie_dispo: bool, visibles := {}) -> void:
     if _croix.get_parent() == null:
         _croix.anchor_left = 0.0
         _croix.anchor_right = 0.0
@@ -424,7 +425,9 @@ func mettre_a_jour_croix(fav_gauche: int, quantite_gauche: int, fav_bas: int, qu
         add_child(_croix)
     _objet.visible = false
     _croix_donnees = {"gauche": fav_gauche, "q_gauche": quantite_gauche, "bas": fav_bas, "q_bas": quantite_bas,
-            "vision": vision, "arbalete": arbalete, "magie": magie_dispo}
+            "vision": vision, "arbalete": arbalete, "magie": magie_dispo,
+            "v_gauche": visibles.get("gauche", true), "v_bas": visibles.get("bas", true),
+            "v_haut": visibles.get("haut", true), "v_droite": visibles.get("droite", true)}
     _croix.queue_redraw()
 
 
@@ -441,11 +444,22 @@ func _dessiner_croix() -> void:
     var centre := Vector2(85.0, 85.0)
     var positions := {"gauche": centre + Vector2(-58.0, 0.0), "bas": centre + Vector2(0.0, 58.0),
             "haut": centre + Vector2(0.0, -58.0), "droite": centre + Vector2(58.0, 0.0)}
+    # Chaque bouton n'apparaît qu'une fois sa compétence obtenue.
+    var rien_a_voir := true
     for cle in positions:
+        if _croix_donnees["v_" + cle]:
+            rien_a_voir = false
+    if rien_a_voir:
+        return
+    for cle in positions:
+        if not _croix_donnees["v_" + cle]:
+            continue
         _croix.draw_circle(positions[cle], 25.0, Color(0.05, 0.05, 0.07, 0.6))
         _croix.draw_arc(positions[cle], 25.0, 0.0, TAU, 32, Color(COULEUR_CADRE, 0.8), 2.0)
     # Potions favorites : une fiole de la couleur de la potion, et sa quantité.
     for cle in ["gauche", "bas"]:
+        if not _croix_donnees["v_" + cle]:
+            continue
         var type_objet: int = _croix_donnees[cle]
         var quantite: int = _croix_donnees["q_" + cle]
         var p: Vector2 = positions[cle]
@@ -462,33 +476,37 @@ func _dessiner_croix() -> void:
     var haut: Vector2 = positions["haut"]
     var actif: bool = _croix_donnees["vision"]
     var dispo: bool = _croix_donnees["magie"]
-    if actif:
+    if actif and _croix_donnees["v_haut"]:
         _croix.draw_circle(haut, 23.0, Color(0.5, 0.4, 1.0, 0.35))
-    var couleur_oeil := Color(0.7, 0.6, 1.0, 1.0) if actif else (Color(0.85, 0.85, 0.9, 0.9) if dispo else Color(0.6, 0.6, 0.65, 0.3))
-    var contour := PackedVector2Array()
-    for i in 25:
-        var a := TAU * i / 24.0
-        contour.append(haut + Vector2(cos(a) * 15.0, sin(a) * 7.0))
-    _croix.draw_polyline(contour, couleur_oeil, 2.0)
-    _croix.draw_circle(haut, 4.5, couleur_oeil)
+    if _croix_donnees["v_haut"]:
+        var couleur_oeil := Color(0.7, 0.6, 1.0, 1.0) if actif else (Color(0.85, 0.85, 0.9, 0.9) if dispo else Color(0.6, 0.6, 0.65, 0.3))
+        var contour := PackedVector2Array()
+        for i in 25:
+            var a := TAU * i / 24.0
+            contour.append(haut + Vector2(cos(a) * 15.0, sin(a) * 7.0))
+        _croix.draw_polyline(contour, couleur_oeil, 2.0)
+        _croix.draw_circle(haut, 4.5, couleur_oeil)
     # Arme en main : épée ou arbalète.
     var droite: Vector2 = positions["droite"]
-    if _croix_donnees["arbalete"]:
-        _croix.draw_line(droite + Vector2(-12.0, 2.0), droite + Vector2(10.0, 2.0), Color(0.55, 0.38, 0.2), 3.0)
-        _croix.draw_line(droite + Vector2(6.0, -9.0), droite + Vector2(6.0, 13.0), Color(0.8, 0.8, 0.85), 3.0)
-        _croix.draw_line(droite + Vector2(6.0, -9.0), droite + Vector2(-2.0, 2.0), Color(0.9, 0.9, 0.85), 1.0)
-        _croix.draw_line(droite + Vector2(6.0, 13.0), droite + Vector2(-2.0, 2.0), Color(0.9, 0.9, 0.85), 1.0)
-    else:
-        _croix.draw_line(droite + Vector2(-5.0, 5.0), droite + Vector2(11.0, -11.0), Color(0.85, 0.85, 0.9), 3.0)
-        _croix.draw_line(droite + Vector2(-9.0, -1.0), droite + Vector2(1.0, 9.0), Color(0.7, 0.55, 0.3), 3.0)
-        _croix.draw_line(droite + Vector2(-5.0, 5.0), droite + Vector2(-11.0, 11.0), Color(0.55, 0.38, 0.2), 3.0)
+    if _croix_donnees["v_droite"]:
+        if _croix_donnees["arbalete"]:
+            _croix.draw_line(droite + Vector2(-12.0, 2.0), droite + Vector2(10.0, 2.0), Color(0.55, 0.38, 0.2), 3.0)
+            _croix.draw_line(droite + Vector2(6.0, -9.0), droite + Vector2(6.0, 13.0), Color(0.8, 0.8, 0.85), 3.0)
+            _croix.draw_line(droite + Vector2(6.0, -9.0), droite + Vector2(-2.0, 2.0), Color(0.9, 0.9, 0.85), 1.0)
+            _croix.draw_line(droite + Vector2(6.0, 13.0), droite + Vector2(-2.0, 2.0), Color(0.9, 0.9, 0.85), 1.0)
+        else:
+            _croix.draw_line(droite + Vector2(-5.0, 5.0), droite + Vector2(11.0, -11.0), Color(0.85, 0.85, 0.9), 3.0)
+            _croix.draw_line(droite + Vector2(-9.0, -1.0), droite + Vector2(1.0, 9.0), Color(0.7, 0.55, 0.3), 3.0)
+            _croix.draw_line(droite + Vector2(-5.0, 5.0), droite + Vector2(-11.0, 11.0), Color(0.55, 0.38, 0.2), 3.0)
     _croix.draw_circle(centre, 3.0, Color(COULEUR_CADRE, 0.8))
     if _croix_roue:
         # Haut et droite ne servent pas dans la roue : on les grise. Gauche et bas sont entourées en jaune.
-        _croix.draw_circle(positions["haut"], 26.0, Color(0.0, 0.0, 0.0, 0.7))
-        _croix.draw_circle(positions["droite"], 26.0, Color(0.0, 0.0, 0.0, 0.7))
+        for cle in ["haut", "droite"]:
+            if _croix_donnees["v_" + cle]:
+                _croix.draw_circle(positions[cle], 26.0, Color(0.0, 0.0, 0.0, 0.7))
         for cle in ["gauche", "bas"]:
-            _croix.draw_arc(positions[cle], 28.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.3), 4.0)
+            if _croix_donnees["v_" + cle]:
+                _croix.draw_arc(positions[cle], 28.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.3), 4.0)
 
 
 func _dessiner_roue() -> void:
@@ -596,7 +614,7 @@ var _focus_pret := false
 
 
 # depart_ecran : l'endroit de l'écran où se trouve l'objet ramassé, d'où il part.
-func ouvrir_focus(visuel: Node3D, nom: String, taille: float, depart_ecran: Vector2, taille_affichee := 0.5) -> void:
+func ouvrir_focus(visuel: Node3D, nom: String, taille: float, depart_ecran: Vector2, taille_affichee := 0.5, duree_voyage := DUREE_VOYAGE_FOCUS) -> void:
     if _focus_racine != null:
         _focus_racine.queue_free()
     afficher_invite("")
@@ -676,12 +694,12 @@ func ouvrir_focus(visuel: Node3D, nom: String, taille: float, depart_ecran: Vect
     var tween := create_tween()
     tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
     tween.set_parallel(true)
-    tween.tween_property(_focus_pivot, "position", Vector3.ZERO, DUREE_VOYAGE_FOCUS) \
+    tween.tween_property(_focus_pivot, "position", Vector3.ZERO, duree_voyage) \
             .set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-    tween.tween_property(_focus_pivot, "scale", Vector3.ONE * echelle, DUREE_VOYAGE_FOCUS) \
+    tween.tween_property(_focus_pivot, "scale", Vector3.ONE * echelle, duree_voyage) \
             .set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-    tween.tween_property(fond, "color:a", 0.7, DUREE_VOYAGE_FOCUS)
-    tween.tween_property(etiquette, "modulate:a", 1.0, DUREE_VOYAGE_FOCUS)
+    tween.tween_property(fond, "color:a", 0.7, duree_voyage)
+    tween.tween_property(etiquette, "modulate:a", 1.0, duree_voyage)
     tween.chain().tween_callback(func() -> void: _focus_pret = true)
 
 
