@@ -9,6 +9,7 @@ height = 1.8
 
 [node name="Garde" type="CharacterBody3D" unique_id=1441397668]
 script = ExtResource("1_ennemi")
+points_de_vie_max = 30
 reapparait = false
 portee_vision = 20.0
 angle_vision = 40.0

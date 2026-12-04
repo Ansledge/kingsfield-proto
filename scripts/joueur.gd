@@ -71,6 +71,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 1.0, 0.05) var vitesse_fin_esquive := 0.3
 ## Temps (secondes), depuis le début de l'esquive, pendant lequel les coups ne te touchent pas. Plus grand = esquive plus protectrice.
 @export_range(0.0, 1.5, 0.05) var duree_invincibilite := 0.2
+## Temps (secondes) après le début d'une esquive à partir duquel on peut en relancer une autre sans attendre la fin. 0 = tout de suite. Chaque esquive coûte quand même de l'endurance.
+@export_range(0.0, 1.0, 0.05) var delai_relance_esquive := 0.1
 ## Quand on esquive en l'air, on bondit un peu vers le haut : part de la force du saut normal. 0.5 = moitié, 0 = pas de bond.
 @export_range(0.0, 1.0, 0.05) var force_bond_esquive_aerienne := 0.5
 
@@ -107,6 +109,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 2.0, 0.1) var effet_glissade := 1.0
 
 @export_group("Escalade")
+## Contrôle simplifié (test manette). Coché : le couteau se plante tout seul en l'air dès qu'on pousse le stick vers un mur (sans tenir LT), saut au sol face à un rebord = on se hisse, et après un grappin on se hisse sans élan sauf si on appuie sur saut. Maintenir LT empêche de s'accrocher ou décroche. Décoché : contrôle d'origine (LT à maintenir).
+@export var controle_simplifie := true
 ## Distance (mètres) à partir du centre du joueur à laquelle un mur peut être agrippé avec le couteau. Plus grand = on s'accroche de plus loin.
 @export_range(0.5, 2.0, 0.05) var distance_accroche := 0.9
 ## Direction du stick nécessaire pour planter le couteau en l'air ou se hisser depuis le sol : 0 = presque n'importe quelle direction, 1 = droit vers le mur. Plus grand = il faut pousser plus franchement vers le mur, donc on s'accroche moins quand on longe un mur.
@@ -346,6 +350,8 @@ var _course_manette := false
 var _attaque_memorisee := false
 var _accroche := false
 var _exige_relache := false
+var _image_hissage_au_saut := -1
+var _attend_apex := true
 var _normale_mur := Vector3.ZERO
 var _delai_accroche := 0.0
 var _temps_hissage := -1.0
@@ -718,6 +724,9 @@ func _est_un_rebord_debout(impact: Dictionary) -> bool:
 func _essayer_hissage_libre() -> bool:
 	if not hissage_libre or not Input.is_action_pressed(&"accrocher"):
 		return false
+	# Contrôle simplifié : couteau sorti (LT maintenu) = pas de hissage automatique.
+	if controle_simplifie and possede_couteau:
+		return false
 	if possede_couteau and not is_on_floor():
 		return false
 	if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
@@ -738,6 +747,34 @@ func _essayer_hissage_libre() -> bool:
 	if not _est_un_rebord(cible):
 		return false
 	_temps_esquive = -1.0
+	_lancer_hissage(-cible["normal"], cible)
+	return true
+
+
+# Contrôle simplifié : un appui sur saut au sol, face à un rebord à portée, hisse au lieu de sauter.
+# Direction : le stick s'il est poussé, sinon le regard.
+func _essayer_hissage_au_saut() -> bool:
+	if not controle_simplifie or not is_on_floor() or not Input.is_action_just_pressed(&"sauter"):
+		return false
+	if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
+			or _grappin_actif or _tension > 0.0:
+		return false
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	var avant := -global_transform.basis.z
+	if entree.length() >= 0.5:
+		avant = global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+	avant.y = 0.0
+	avant = avant.normalized()
+	var cible := _lancer_rayon_mur(0.0, avant)
+	if cible.is_empty():
+		cible = _lancer_rayon_mur(-0.5, avant)
+	if cible.is_empty() or absf(cible["normal"].y) > 0.3 or cible["normal"].dot(avant) > -seuil_direction_accroche:
+		return false
+	if not _est_un_rebord(cible):
+		return false
+	_temps_esquive = -1.0
+	# Le même appui ne doit pas déclencher aussi le saut du hissage ou un saut normal.
+	_image_hissage_au_saut = Engine.get_physics_frames()
 	_lancer_hissage(-cible["normal"], cible)
 	return true
 
@@ -790,10 +827,21 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 	# (sinon le couteau se replante, le hissage reste figé, et lâcher le bouton fait tomber).
 	if _temps_hissage >= 0.0:
 		return false
+	# Contrôle simplifié : saut au sol face à un rebord = hissage.
+	if _essayer_hissage_au_saut():
+		return false
 	# Hissage libre : touche maintenue face à un rebord à portée, avec ou sans couteau, au sol ou en l'air.
 	if _essayer_hissage_libre():
 		return false
+	# Contrôle simplifié : le couteau se plante tout seul. Maintenir LT l'empêche, ou décroche si on est déjà accroché.
 	var veut := _veut_couteau()
+	if controle_simplifie:
+		veut = possede_couteau and not Input.is_action_pressed(&"accrocher")
+	# Contrôle simplifié : après un saut depuis le sol, le couteau ne se plante qu'une fois passé le haut du saut.
+	if is_on_floor():
+		_attend_apex = true
+	elif velocity.y <= 0.0:
+		_attend_apex = false
 	# Après un saut depuis le mur, il faut relâcher puis rappuyer pour se replanter.
 	if not veut:
 		_exige_relache = false
@@ -830,6 +878,8 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 		# On ne s'accroche qu'à une surface à peu près verticale.
 		if absf(normale.y) > 0.3:
 			return false
+		if controle_simplifie and _attend_apex:
+			return false
 		# Il faut pousser le stick vers le mur pour planter le couteau.
 		if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= seuil_direction_accroche:
 			return false
@@ -852,6 +902,7 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 	if Input.is_action_just_pressed(&"sauter") and endurance > 0.0:
 		_depenser_endurance(cout_saut_mur)
 		velocity = _normale_mur * repulsion_saut_mur + Vector3.UP * vitesse_saut * force_saut_mur
+		_attend_apex = false
 		_lacher_mur()
 		return false
 
@@ -1137,7 +1188,8 @@ func _physics_process(delta: float) -> void:
 	# Esquive : possible au repos ou pendant la récupération d'un coup (elle l'annule),
 	# au sol comme en l'air. Sans direction, on recule.
 	var peut_esquiver := _etat == Etat.REPOS or _etat == Etat.RECUPERATION
-	if possede_bottes and _temps_esquive < 0.0 and peut_esquiver \
+	var esquive_relancable := _temps_esquive < 0.0 or _temps_esquive >= delai_relance_esquive
+	if possede_bottes and esquive_relancable and peut_esquiver \
 			and Input.is_action_just_pressed(&"esquiver") and endurance > 0.0:
 		if _etat == Etat.RECUPERATION:
 			_changer_etat(Etat.REPOS)
@@ -1225,7 +1277,8 @@ func _physics_process(delta: float) -> void:
 
 	# Hissage en haut d'un mur : on monte doucement, puis on passe par-dessus le rebord.
 	var saut_hissage := false
-	if _temps_hissage >= 0.0 and Input.is_action_just_pressed(&"sauter"):
+	if _temps_hissage >= 0.0 and Input.is_action_just_pressed(&"sauter") \
+			and Engine.get_physics_frames() != _image_hissage_au_saut:
 		# Saut boosté : on abandonne le hissage et on est projeté vers le haut et l'avant.
 		saut_hissage = true
 		velocity.y = vitesse_saut * force_saut_hissage
@@ -1263,7 +1316,7 @@ func _physics_process(delta: float) -> void:
 		_temps_coyote -= delta
 	# Pas de saut pendant le coup d'épée ni l'esquive, mais on peut sauter en chargeant.
 	var saut_possible := (_etat == Etat.REPOS or _etat == Etat.CHARGE) and _temps_esquive < 0.0 \
-			and Input.is_action_just_pressed(&"sauter")
+			and Input.is_action_just_pressed(&"sauter") and Engine.get_physics_frames() != _image_hissage_au_saut
 	var saut_coyote := not au_sol and _temps_coyote > 0.0 and not saut_hissage \
 			and _temps_hissage < 0.0 and velocity.y <= 0.1 and saut_possible
 	if saut_coyote:
@@ -2188,6 +2241,9 @@ func _deplacer_grappin(delta: float) -> void:
 	# dévié vers le point au-dessus du rebord.
 	if _elan_possible:
 		var veut_elan := not _veut_couteau()
+		# Contrôle simplifié : pas d'élan par défaut (on se hisse), un appui sur saut le déclenche.
+		if controle_simplifie:
+			veut_elan = _elan_actif or Input.is_action_just_pressed(&"sauter")
 		if veut_elan != _elan_actif:
 			_elan_actif = veut_elan
 			_point_grappin = _point_elan if veut_elan else _point_mur_grappin
