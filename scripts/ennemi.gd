@@ -539,7 +539,7 @@ func _construire_corps() -> void:
 	_materiau.albedo_color = couleur_repos
 
 
-# Petite poche sur le flanc : visible tant qu'il porte un butin qu'on peut encore lui voler.
+# Petite poche sur le flanc : visible tant qu'il porte un butin qu'on ne lui a pas pris (même s'il est en alerte).
 func _creer_poche() -> void:
 	_poche_visuel = CSGBox3D.new()
 	_poche_visuel.size = Vector3(0.16, 0.26, 0.22)
@@ -554,8 +554,7 @@ func _creer_poche() -> void:
 func _mettre_a_jour_poche() -> void:
 	if _poche_visuel == null:
 		return
-	_poche_visuel.visible = is_instance_valid(_depouille) and not _depouille.is_queued_for_deletion() \
-			and peut_etre_vole()
+	_poche_visuel.visible = is_instance_valid(_depouille) and not _depouille.is_queued_for_deletion()
 
 
 # Vol à la tire : possible seulement s'il marche tranquille, sans méfiance ni alerte.

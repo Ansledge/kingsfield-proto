@@ -26,6 +26,7 @@ hauteur_hissage = 1.5
 duree_hissage = 0.3
 vitesse_saut = 8.0
 portee_interaction = 1.8
+duree_vol = 2.0
 degats_coup = 3
 duree_charge_pleine = 3.0
 multiplicateur_charge = 4.0
