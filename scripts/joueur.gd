@@ -109,7 +109,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 2.0, 0.1) var effet_glissade := 1.0
 
 @export_group("Escalade")
-## Contrôle simplifié (test manette). Coché : le couteau se plante tout seul en l'air dès qu'on pousse le stick vers un mur (sans tenir LT), saut au sol face à un rebord = on se hisse, et après un grappin on se hisse sans élan sauf si on appuie sur saut. Maintenir LT empêche de s'accrocher ou décroche. Décoché : contrôle d'origine (LT à maintenir).
+## Contrôle simplifié (test manette). Coché : le couteau se plante tout seul en l'air dès qu'on pousse le stick vers un mur (sans tenir LT), à condition d'avoir appuyé sur saut depuis le sol (même en l'air) d'avoir esquivé ou utilisé le grappin, saut au sol face à un rebord = on se hisse, et après un grappin on se hisse sans élan sauf si on appuie sur saut. Maintenir LT empêche de s'accrocher ou décroche. Décoché : contrôle d'origine (LT à maintenir).
 @export var controle_simplifie := true
 ## Distance (mètres) à partir du centre du joueur à laquelle un mur peut être agrippé avec le couteau. Plus grand = on s'accroche de plus loin.
 @export_range(0.5, 2.0, 0.05) var distance_accroche := 0.9
@@ -358,6 +358,8 @@ var _image_hissage_au_saut := -1
 var _cible_maintien: Object
 var _temps_maintien := 0.0
 var _attend_apex := true
+var _arme_accroche := false
+var _image_plantage := -1
 var _normale_mur := Vector3.ZERO
 var _delai_accroche := 0.0
 var _temps_hissage := -1.0
@@ -827,6 +829,12 @@ func _lacher_mur() -> void:
 
 # Renvoie true tant qu'on est accroché (dans ce cas, le déplacement normal est ignoré).
 func _mettre_a_jour_escalade(delta: float) -> bool:
+	# Contrôle simplifié : on ne s'accroche ou ne se hisse en l'air qu'après un appui sur saut depuis le sol.
+	if controle_simplifie:
+		if is_on_floor():
+			_arme_accroche = false
+		if Input.is_action_just_pressed(&"sauter") or _temps_esquive >= 0.0:
+			_arme_accroche = true
 	if _delai_accroche > 0.0:
 		_delai_accroche -= delta
 	# Un hissage lancé va toujours jusqu'au bout : pas de nouvel accrochage au mur pendant qu'on se hisse
@@ -846,7 +854,7 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 	# Contrôle simplifié : après un saut depuis le sol, le couteau ne se plante qu'une fois passé le haut du saut.
 	if is_on_floor():
 		_attend_apex = true
-	elif velocity.y <= 0.0:
+	elif velocity.y <= 0.0 or _temps_esquive >= 0.0:
 		_attend_apex = false
 	# Après un saut depuis le mur, il faut relâcher puis rappuyer pour se replanter.
 	if not veut:
@@ -873,7 +881,7 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 		if not cible.is_empty():
 			vers_cible = (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-cible["normal"])
 		if not cible.is_empty() and absf(cible["normal"].y) <= 0.3 and vers_cible > 0.1 \
-				and _est_un_rebord(cible):
+				and _est_un_rebord(cible) and (not controle_simplifie or _arme_accroche):
 			_temps_esquive = -1.0
 			_lancer_hissage(-cible["normal"], cible)
 			return false
@@ -884,12 +892,13 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 		# On ne s'accroche qu'à une surface à peu près verticale.
 		if absf(normale.y) > 0.3:
 			return false
-		if controle_simplifie and _attend_apex:
+		if controle_simplifie and (_attend_apex or not _arme_accroche):
 			return false
 		# Il faut pousser le stick vers le mur pour planter le couteau.
 		if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= seuil_direction_accroche:
 			return false
 		_accroche = true
+		_image_plantage = Engine.get_physics_frames()
 		# On peut planter le couteau pendant une esquive : elle s'arrête là.
 		_temps_esquive = -1.0
 		_normale_mur = normale
@@ -905,7 +914,9 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 	_profondeur_mur = maxf((contre_mur["position"] - camera.global_position).dot(-camera.global_transform.basis.z), 0.3)
 
 	# Saut depuis le mur : on se détache et on est projeté loin du mur et vers le haut.
-	if Input.is_action_just_pressed(&"sauter") and endurance > 0.0:
+	# Contrôle simplifié : l'appui sur saut qui vient de planter le couteau ne fait pas aussi sauter du mur.
+	if Input.is_action_just_pressed(&"sauter") and endurance > 0.0 \
+			and not (controle_simplifie and Engine.get_physics_frames() == _image_plantage):
 		_depenser_endurance(cout_saut_mur)
 		velocity = _normale_mur * repulsion_saut_mur + Vector3.UP * vitesse_saut * force_saut_mur
 		_attend_apex = false
@@ -2306,6 +2317,10 @@ func _finir_grappin() -> void:
 	collision_mask = _masque_normal
 	_cacher_corde()
 	_delai_accroche = 0.0
+	# Contrôle simplifié : après le grappin on peut s'accrocher ou se hisser, comme après un saut.
+	if controle_simplifie:
+		_arme_accroche = true
+		_attend_apex = false
 	var elan := _elan_actif
 	_elan_actif = false
 	# Élan : on est arrivé au-dessus du rebord. Si on maintient le couteau, on est projeté dans le
