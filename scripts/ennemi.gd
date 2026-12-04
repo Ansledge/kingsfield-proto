@@ -295,6 +295,8 @@ var _cone2: MeshInstance3D
 var _cone3: MeshInstance3D
 var _tete: Node3D  # la tête (bloc clair + visière), qui peut se tourner seule
 var _tete_yaw := 0.0  # rotation de la tête par rapport au corps (radians)
+var _regard_poste := 0.0  # angle que la tête doit prendre à son poste (radians)
+var _regard_poste_actif := false
 var _silhouette: MeshInstance3D
 var _vision_active := false  # mode vision du joueur : on le voit à travers les murs, avec sa zone de vue
 var _repere := false
@@ -2121,10 +2123,19 @@ func _cible_prudente(point: Vector3) -> Vector3:
 
 # La tête garde le contact visuel avec le joueur quand le garde est méfiant ou alerté (dans ses limites physiques).
 # Elle tourne plus vite que le corps ; au-delà de la limite, c'est le corps qui pivote (voir plus haut).
+# À son poste, le corps reste dans le sens du point et seule la tête balaie (dans ses limites).
+# Appelé à chaque image par le point de comportement tant que l'ennemi est à son poste.
+func regarder_avec_la_tete(angle: float) -> void:
+	_regard_poste = angle
+	_regard_poste_actif = true
+
+
 func _mettre_a_jour_tete(delta: float) -> void:
 	var cible := 0.0
+	var suit_joueur := false
 	if _joueur != null and _etat != Etat.MORT and not _dort and _pose < 0.3 and limite_tete > 0.0 \
 			and (_repere or _suspicion > 0.0):
+		suit_joueur = true
 		var point := _dernier_point_vu if _repere else _point_regard
 		var vers_point := point - global_position
 		vers_point.y = 0.0
@@ -2133,7 +2144,13 @@ func _mettre_a_jour_tete(delta: float) -> void:
 			var limite := deg_to_rad(limite_tete)
 			cible = clampf(angle, -limite, limite)
 	var avant := _tete_yaw
-	_tete_yaw = move_toward(_tete_yaw, cible, deg_to_rad(vitesse_tete) * delta)
+	if not suit_joueur and _regard_poste_actif and limite_tete > 0.0:
+		# Balayage tranquille de la tête, avec le même adoucissement que le pivot du corps.
+		var limite_poste := deg_to_rad(limite_tete)
+		_tete_yaw = lerpf(_tete_yaw, clampf(_regard_poste, -limite_poste, limite_poste), minf(2.0 * delta, 1.0))
+	else:
+		_tete_yaw = move_toward(_tete_yaw, cible, deg_to_rad(vitesse_tete) * delta)
+	_regard_poste_actif = false
 	if _tete_yaw != avant:
 		if _tete != null:
 			_tete.rotation.y = _tete_yaw

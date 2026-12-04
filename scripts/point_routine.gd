@@ -26,7 +26,8 @@ enum Comportement { POSTE, PATROUILLE, SOMMEIL }
 # Vitesse de marche (mètres par seconde) pour aller à ce point et le long d'une patrouille.
 @export_range(0.2, 6.0, 0.1) var vitesse := 1.2
 
-# Poste : il regarde dans le sens de la flèche, puis pivote de chaque côté (degrés), à cet intervalle (secondes).
+# Poste : il regarde dans le sens de la flèche, puis tourne la tête de chaque côté (degrés), à cet intervalle (secondes).
+# Seule la tête pivote, dans la limite de ses réglages ("Limite Tete" de l'ennemi, 70 degrés par défaut).
 @export_range(0.0, 180.0, 5.0) var angle_poste := 60.0
 @export_range(1.0, 20.0, 0.5) var intervalle_poste := 4.0
 
@@ -155,7 +156,14 @@ func _agir_poste(ennemi, delta: float) -> void:
 		_temps = 0.0
 		_phase = (_phase + 1) % 4
 	var cote := [0.0, 1.0, 0.0, -1.0][_phase] as float
-	ennemi.tourner_vers(global_transform.basis.get_euler().y + deg_to_rad(angle_poste) * cote, delta)
+	var yaw_poste := global_transform.basis.get_euler().y
+	var angle := deg_to_rad(angle_poste) * cote
+	if float(ennemi.get(&"limite_tete")) > 0.0:
+		# Le corps reste dans le sens de la flèche, seule la tête pivote.
+		ennemi.tourner_vers(yaw_poste, delta)
+		ennemi.regarder_avec_la_tete(angle)
+	else:
+		ennemi.tourner_vers(yaw_poste + angle, delta)
 
 
 func _agir_patrouille(ennemi, delta: float) -> void:
