@@ -660,6 +660,8 @@ func _est_civil() -> bool:
 
 func _habiller_civil() -> void:
 	# Un civil : une ceinture de corde et un bonnet, ni casque, ni épaulettes, ni cape.
+	# Il n'a pas d'épée.
+	_epee_visuel.visible = false
 	_ajouter_bloc(self, Vector3(0.84, 0.1, 0.84), Vector3(0.0, -0.1, 0.0), Color(0.45, 0.35, 0.22))
 	_ajouter_bloc(_tete, Vector3(0.86, 0.16, 0.86), Vector3(0.0, 0.2, 0.0), Color(0.5, 0.2, 0.2))
 
@@ -2791,7 +2793,7 @@ func _poser_bras() -> void:
 	# Arbalète sortie tant que le joueur est hors d'atteinte : le bras la pointe vers lui, le carreau est en place si l'arme est rechargée.
 	var arme_sortie := _inaccessible and _etat != Etat.MORT and not _dort
 	_arbalete.visible = arme_sortie
-	_epee_visuel.visible = not arme_sortie
+	_epee_visuel.visible = not arme_sortie and not _est_civil()
 	_carreau.visible = _recharge_tir <= 0.0
 	if arme_sortie:
 		var cible_angle := 0.0
