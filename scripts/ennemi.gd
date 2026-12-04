@@ -274,6 +274,14 @@ enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
 @export_range(0.5, 10.0, 0.5) var duree_surprise := 3.0
 ## (Apparence Civil seulement) Son nom, affiché sur le bandeau de dialogue.
 @export var nom_pnj := "Passant"
+## (Apparence Civil seulement) Distance en mètres à laquelle il tourne la tête vers le joueur qu'il a repéré. Plus loin, il ne le regarde pas.
+@export_range(1.0, 30.0, 0.5) var distance_regard := 8.0
+## (Apparence Civil seulement) Vitesse à laquelle il fuit quand le joueur l'a frappé.
+@export_range(0.5, 15.0, 0.1) var vitesse_fuite := 4.0
+## (Apparence Civil seulement) Distance maximale à laquelle il repère un garde pour courir vers lui quand il fuit.
+@export_range(2.0, 60.0, 1.0) var distance_fuite_garde := 20.0
+## (Apparence Civil seulement) Quand il fuit : si le joueur s'approche à moins de cette distance, ou se retrouve devant lui, il choisit un nouveau point de fuite.
+@export_range(2.0, 20.0, 0.5) var distance_relance_fuite := 6.0
 ## (Apparence Civil seulement) Ce qu'il dit quand on lui parle (touche d'interaction, de près) : une réplique par ligne, qui défile avec A. Vide = on ne peut pas lui parler. Il ne parle plus à un joueur qui l'a frappé.
 @export_multiline var repliques := ""
 
@@ -311,8 +319,24 @@ var _surprise_restante := 0.0  # civil : temps restant à regarder le joueur apr
 var _civil_a_vu := false  # civil : il a déjà repéré le joueur (il ne sursautera plus tant qu'il ne l'a pas oublié)
 var _en_dialogue := false  # civil : il est en train de parler au joueur
 var _maltraite := false  # civil : le joueur l'a frappé, il ne lui parle plus
+var _fuite := false  # civil : il fuit le joueur
+var _fuite_but := Vector3.ZERO
+var _fuite_garde_attente := 0.0
+var _fuite_coince := 0.0  # civil : temps restant à filer derrière le joueur (il était coincé)
+var _fuite_pos_attente := 0.0
+var _fuite_but_ok := false  # civil : il a un but de fuite qu'il garde tant qu'il est bon
+var _fuite_recalcul := 0.0
+var _fuite_loin := 0.0
+var _garde_vise: Node3D
+var _a_prevenu := false  # civil : il a déjà donné l'alerte à un garde
+var _surprise_verrouillee := false  # civil : déjà surpris, plus de sursaut tant que le joueur n'a pas disparu un moment
+var _oubli_surprise := 0.0
 var _civil_prevenu := 0.0  # civil : temps restant pendant lequel il sait que quelqu'un approche (bruit ou vue de loin)
 const DUREE_PREVENU := 10.0
+const DISTANCE_FIN_FUITE := 25.0  # civil : au delà, il se calme au bout de DUREE_FIN_FUITE
+const DUREE_FIN_FUITE := 6.0
+const DISTANCE_PREVENIR := 2.5  # civil : à cette distance d'un garde, il lui donne l'alerte
+const DUREE_OUBLI_SURPRISE := 6.0  # civil : temps sans voir le joueur avant de pouvoir être surpris à nouveau
 var _silhouette: MeshInstance3D
 var _vision_active := false  # mode vision du joueur : on le voit à travers les murs, avec sa zone de vue
 var _repere := false
@@ -578,7 +602,7 @@ func _mettre_a_jour_poche() -> void:
 # Vol à la tire : possible seulement s'il marche tranquille, sans méfiance ni alerte.
 func peut_etre_vole() -> bool:
 	return _etat == Etat.MARCHE and not _repere and _suspicion <= 0.0 and not _recherche and _surprise_restante <= 0.0 \
-			and not _en_dialogue
+			and not _en_dialogue and not _fuite
 
 
 func est_vivant() -> bool:
@@ -590,7 +614,7 @@ func est_vivant() -> bool:
 # On peut lui parler s'il a quelque chose à dire et que le joueur ne l'a pas frappé.
 func peut_parler() -> bool:
 	return _est_civil() and repliques.strip_edges() != "" and _etat == Etat.MARCHE and not _maltraite \
-			and not _en_dialogue and not _repere
+			and not _en_dialogue and not _repere and not _fuite
 
 
 func parler(joueur: Node) -> void:
@@ -868,6 +892,10 @@ func _reinitialiser() -> void:
 	_alerte_sans_voir = false
 	_suspicion = 0.0
 	_surprise_restante = 0.0
+	_surprise_verrouillee = false
+	_fuite = false
+	_garde_vise = null
+	_a_prevenu = false
 	_civil_a_vu = false
 	_civil_prevenu = 0.0
 	_en_dialogue = false
@@ -945,6 +973,16 @@ func _physics_process(delta: float) -> void:
 	# Le délai entre deux coups s'écoule en continu, où que soit le joueur.
 	_attente_attaque = maxf(_attente_attaque - delta, 0.0)
 	_civil_prevenu = maxf(_civil_prevenu - delta, 0.0)
+	# Civil déjà surpris : il ne sursaute de nouveau qu'après avoir perdu le joueur de vue un moment.
+	if _surprise_verrouillee and _surprise_restante <= 0.0:
+		var proche := _joueur != null and is_instance_valid(_joueur) \
+				and _joueur.global_position.distance_to(global_position) <= distance_surprise
+		if _suspicion > 0.0 or proche:
+			_oubli_surprise = DUREE_OUBLI_SURPRISE
+		else:
+			_oubli_surprise -= delta
+			if _oubli_surprise <= 0.0:
+				_surprise_verrouillee = false
 	# L'icône suit la jauge (paliers) et le point d'exclamation s'efface après un moment.
 	if _repere:
 		_temps_signal_alerte += delta
@@ -974,6 +1012,10 @@ func _physics_process(delta: float) -> void:
 	_mettre_a_jour_tete(delta)
 	# Tant qu'il n'a pas repéré le joueur, il suit sa routine (il s'arrête s'il commence à se méfier).
 	if not _repere:
+		# Civil frappé : il fuit.
+		if _est_civil() and _fuite:
+			_fuir(vers, delta)
+			return
 		# Civil en conversation : il s'arrête et se tourne vers le joueur.
 		if _est_civil() and _en_dialogue:
 			_arreter()
@@ -985,6 +1027,8 @@ func _physics_process(delta: float) -> void:
 		# Civil qui vient de sursauter : il reste immobile et regarde le joueur, puis reprend sa vie.
 		if _est_civil() and _surprise_restante > 0.0:
 			_surprise_restante -= delta
+			if _surprise_restante <= 0.0:
+				_mettre_a_jour_signal()
 			_arreter()
 			if vers.length() > 0.1:
 				_point_regard = _joueur.global_position
@@ -1745,7 +1789,11 @@ func _mettre_a_jour_vigilance(vers: Vector3, delta: float) -> void:
 
 
 # Civil : il sursaute, s'arrête et regarde le joueur quelques secondes, puis reprend sa vie.
-func _surprendre() -> void:
+func _surprendre(force := false) -> void:
+	if _surprise_verrouillee and not force:
+		return
+	_surprise_verrouillee = true
+	_oubli_surprise = DUREE_OUBLI_SURPRISE
 	_surprise_restante = duree_surprise
 	_calme_jusqua_ms = Time.get_ticks_msec() + int((duree_surprise + 5.0) * 1000.0)
 	_suspicion = 0.0
@@ -1755,11 +1803,203 @@ func _surprendre() -> void:
 	_mettre_a_jour_signal()
 
 
+# --- Fuite (civil) ---
+
+# Le civil frappé s'enfuit. S'il voit un garde, il court vers lui pour l'alerter ; sinon il s'éloigne du joueur.
+func _commencer_fuite() -> void:
+	if _fuite:
+		return
+	_fuite = true
+	_en_dialogue = false
+	_surprise_restante = 0.0
+	_suspicion = 0.0
+	_fuite_loin = 0.0
+	_fuite_recalcul = 0.0
+	_fuite_but_ok = false
+	_fuite_garde_attente = 0.0
+	_fuite_coince = 0.0
+	_fuite_pos_attente = 0.0
+	_a_prevenu = false
+	_garde_vise = null
+	_mettre_a_jour_signal()
+
+
+func _fuir(vers: Vector3, delta: float) -> void:
+	_ralentissement = 1.0
+	# Il se calme quand le joueur est loin depuis un moment.
+	if vers.length() > DISTANCE_FIN_FUITE:
+		_fuite_loin += delta
+		if _fuite_loin >= DUREE_FIN_FUITE:
+			_fuite = false
+			_garde_vise = null
+			_arreter()
+			_deplacer(delta)
+			_mettre_a_jour_signal()
+			return
+	else:
+		_fuite_loin = 0.0
+	_fuite_recalcul = maxf(_fuite_recalcul - delta, 0.0)
+	_fuite_garde_attente = maxf(_fuite_garde_attente - delta, 0.0)
+	_fuite_coince = maxf(_fuite_coince - delta, 0.0)
+	# Vraiment coincé : il veut courir mais il est presque à l'arrêt (mur, coin) depuis un moment, et le joueur est près.
+	var vitesse_reelle := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if _fuite_but_ok and vitesse_reelle < 0.5 and vers.length() < distance_relance_fuite:
+		_fuite_pos_attente += delta
+	else:
+		_fuite_pos_attente = 0.0
+	if _fuite_pos_attente >= 0.8 and _fuite_coince <= 0.0 and _garde_vise == null:
+		_fuite_pos_attente = 0.0
+		_filer_derriere_le_joueur(vers)
+	# Tant qu'il n'a pas prévenu de garde, il regarde de temps en temps s'il en voit un.
+	if not _a_prevenu and _garde_vise == null and _fuite_garde_attente <= 0.0:
+		_fuite_garde_attente = 1.0
+		var garde := _trouver_garde()
+		if garde != null:
+			_garde_vise = garde
+			_fuite_but_ok = true
+	if _garde_vise != null:
+		if is_instance_valid(_garde_vise) and _garde_vise.call(&"est_vivant"):
+			_fuite_but = _garde_vise.global_position
+			var ecart := _fuite_but - global_position
+			ecart.y = 0.0
+			# Arrivé près du garde : il lui donne l'alerte, puis continue de fuir le joueur.
+			if ecart.length() <= DISTANCE_PREVENIR:
+				_a_prevenu = true
+				_garde_vise.call(&"_etre_alerte")
+				_garde_vise = null
+				_fuite_but_ok = false
+		else:
+			_garde_vise = null
+			_fuite_but_ok = false
+	elif _fuite_but_ok and _fuite_recalcul <= 0.0 and _fuite_coince <= 0.0:
+		# Le joueur est trop près, ou devant lui : nouveau point de fuite.
+		var distance_joueur := vers.length()
+		var vers_but := _fuite_but - global_position
+		vers_but.y = 0.0
+		# Son but doit toujours l'éloigner du joueur : si le joueur approche et que le but n'est plus nettement
+		# du côté opposé (ou que le joueur est devant lui), il en tire tout de suite un autre.
+		if distance_joueur < distance_relance_fuite * 2.0 and distance_joueur > 0.1 and vers_but.length() > 0.1:
+			var oppose := vers_but.normalized().dot(vers.normalized())
+			var limite := -0.3 if distance_joueur < distance_relance_fuite else 0.0
+			if oppose > limite:
+				_fuite_but_ok = false
+	if not _fuite_but_ok and _garde_vise == null and _fuite_recalcul <= 0.0 and _fuite_coince <= 0.0:
+		_fuite_recalcul = 0.3
+		_choisir_point_de_fuite(vers)
+	# Arrivé à son but : il en tirera un nouveau.
+	if aller_vers(_fuite_but, vitesse_fuite, delta) and _garde_vise == null:
+		_fuite_but_ok = false
+		_fuite_coince = 0.0
+	_deplacer(delta)
+
+
+# Le garde vivant le plus proche qu'il voit (sans mur entre les deux).
+func _trouver_garde() -> Node3D:
+	var meilleur: Node3D = null
+	var meilleure_distance := distance_fuite_garde
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre == self or not (autre is Node3D) or not autre.has_method(&"est_vivant") or not autre.call(&"est_vivant"):
+			continue
+		if autre.has_method(&"_est_civil") and autre.call(&"_est_civil"):
+			continue
+		var distance := (autre as Node3D).global_position.distance_to(global_position)
+		if distance >= meilleure_distance:
+			continue
+		# Il ne court pas vers un garde qui se trouve du côté du joueur.
+		if _joueur != null and is_instance_valid(_joueur):
+			var vers_garde: Vector3 = (autre as Node3D).global_position - global_position
+			var vers_joueur: Vector3 = _joueur.global_position - global_position
+			vers_garde.y = 0.0
+			vers_joueur.y = 0.0
+			if vers_garde.length() > 0.1 and vers_joueur.length() > 0.1 and vers_garde.normalized().dot(vers_joueur.normalized()) > 0.3:
+				continue
+		var requete := PhysicsRayQueryParameters3D.create(global_position + Vector3(0.0, 0.6, 0.0), (autre as Node3D).global_position + Vector3(0.0, 0.6, 0.0))
+		requete.exclude = _corps_transparents()
+		if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
+			continue
+		meilleur = autre
+		meilleure_distance = distance
+	return meilleur
+
+
+# Tire des points au hasard sur la carte de marche et garde le meilleur : un point qu'il peut vraiment atteindre à pied,
+# plus loin du joueur que lui, avec un chemin qui ne passe pas près du joueur.
+func _choisir_point_de_fuite(vers: Vector3) -> void:
+	var position_joueur := global_position - vers
+	var carte := get_world_3d().navigation_map
+	var carte_prete := get_tree().has_meta(&"navmesh_pret") and NavigationServer3D.map_get_iteration_id(carte) != 0
+	var loin := -vers
+	loin.y = 0.0
+	loin = loin.normalized() if loin.length() > 0.1 else Vector3.FORWARD
+	if not carte_prete:
+		_fuite_but = global_position + loin * 10.0
+		_fuite_but_ok = true
+		return
+	var depart := NavigationServer3D.map_get_closest_point_to_segment(carte, global_position, global_position + Vector3.DOWN * 1.4)
+	var ma_distance := Vector2(global_position.x - position_joueur.x, global_position.z - position_joueur.z).length()
+	var meilleur_point := Vector3.ZERO
+	var meilleur_score := -INF
+	var trouve := false
+	for essai in 16:
+		# Plutôt du côté opposé au joueur, mais pas toujours : un mur peut barrer cette direction.
+		var angle := randf_range(-100.0, 100.0) if essai < 12 else randf_range(-180.0, 180.0)
+		var longueur := randf_range(8.0, 18.0)
+		var candidat: Vector3 = global_position + loin.rotated(Vector3.UP, deg_to_rad(angle)) * longueur
+		candidat = NavigationServer3D.map_get_closest_point(carte, candidat)
+		var ecart := Vector2(candidat.x - position_joueur.x, candidat.z - position_joueur.z).length()
+		if ecart < ma_distance + 4.0:
+			continue
+		var chemin := NavigationServer3D.map_get_path(carte, depart, candidat, true)
+		if chemin.size() < 2 or chemin[chemin.size() - 1].distance_to(candidat) > 1.5:
+			continue
+		var longueur_chemin := 0.0
+		var trop_pres := false
+		for i in chemin.size():
+			if i > 0:
+				longueur_chemin += chemin[i].distance_to(chemin[i - 1])
+			# Le chemin ne doit jamais le rapprocher du joueur (à 1 m près), ni passer à moins de 3 m de lui.
+			var d := Vector2(chemin[i].x - position_joueur.x, chemin[i].z - position_joueur.z).length()
+			if d < 3.0 or d < ma_distance - 1.0:
+				trop_pres = true
+		if trop_pres or longueur_chemin > 40.0:
+			continue
+		# Plus il est loin du joueur et plus le chemin est direct, mieux c'est.
+		var score := ecart - longueur_chemin * 0.3
+		if score > meilleur_score:
+			meilleur_score = score
+			meilleur_point = candidat
+			trouve = true
+	if trouve:
+		_fuite_but = meilleur_point
+		_fuite_but_ok = true
+	else:
+		# Aucun point ne l'éloigne du joueur : il fonce au plus loin dans la direction opposée.
+		# (Il ne file derrière le joueur que s'il est vraiment bloqué, voir _fuir.)
+		_fuite_but = NavigationServer3D.map_get_closest_point(carte, global_position + loin * 10.0)
+		_fuite_but_ok = true
+
+
+# Coincé (coin, impasse) : il passe à côté du joueur et file dans la direction qui est derrière lui.
+func _filer_derriere_le_joueur(vers: Vector3) -> void:
+	var carte := get_world_3d().navigation_map
+	var carte_prete := get_tree().has_meta(&"navmesh_pret") and NavigationServer3D.map_get_iteration_id(carte) != 0
+	var direction := vers
+	direction.y = 0.0
+	direction = direction.normalized() if direction.length() > 0.1 else Vector3.FORWARD
+	var derriere: Vector3 = global_position + vers + direction * 8.0
+	derriere.y = global_position.y
+	if carte_prete:
+		derriere = NavigationServer3D.map_get_closest_point(carte, derriere)
+	_fuite_but = derriere
+	_fuite_but_ok = true
+	_fuite_coince = 3.0
+
+
 func _etre_alerte() -> void:
 	# Un civil touché ne donne pas l'alerte : il sursaute et regarde le joueur (la fuite viendra plus tard).
 	if _est_civil():
 		_maltraite = true
-		_surprendre()
+		_commencer_fuite()
 		return
 	if not _repere:
 		_bruit_ennemi(rayon_cri_alerte, "cri d'alerte")
@@ -1948,6 +2188,14 @@ func _rafraichir_icone() -> void:
 	var couleur := Color(1.0, 0.85, 0.2, 1.0)
 	if _etat == Etat.MORT:
 		texte = ""
+	elif _est_civil():
+		# Un civil n'affiche un signe que lorsqu'il est surpris ; sinon il regarde le joueur tranquillement.
+		if _fuite:
+			texte = "!"
+			couleur = Color(1.0, 0.2, 0.15)
+		elif _surprise_restante > 0.0:
+			texte = "?!"
+			couleur = Color(1.0, 0.55, 0.15, 1.0)
 	elif _repere:
 		if duree_affichage_alerte <= 0.0 or _temps_signal_alerte < duree_affichage_alerte:
 			texte = "!"
@@ -2264,7 +2512,8 @@ func _mettre_a_jour_tete(delta: float) -> void:
 	var suit_joueur := false
 	if _joueur != null and _etat != Etat.MORT and not _dort and _pose < 0.3 and limite_tete > 0.0 \
 			and (_repere or _suspicion > 0.0 or _surprise_restante > 0.0) \
-			and (not _est_civil() or _surprise_restante > 0.0):
+			and (not _est_civil() or _surprise_restante > 0.0 \
+					or global_position.distance_to(_joueur.global_position) <= distance_regard):
 		suit_joueur = true
 		var point := _dernier_point_vu if _repere else _point_regard
 		var vers_point := point - global_position
@@ -2273,6 +2522,10 @@ func _mettre_a_jour_tete(delta: float) -> void:
 			var angle := wrapf(atan2(-vers_point.x, -vers_point.z) - rotation.y, -PI, PI)
 			var limite := deg_to_rad(limite_tete)
 			cible = clampf(angle, -limite, limite)
+			# Un civil qui n'est pas surpris ne se tord pas le cou : si le joueur est derrière lui, il ne le regarde pas.
+			if _est_civil() and _surprise_restante <= 0.0 and absf(angle) > limite:
+				suit_joueur = false
+				cible = 0.0
 	var avant := _tete_yaw
 	if not suit_joueur and _regard_poste_actif and limite_tete > 0.0:
 		# Balayage tranquille de la tête, avec le même adoucissement que le pivot du corps.
