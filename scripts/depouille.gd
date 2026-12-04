@@ -55,9 +55,9 @@ func _vol_possible() -> bool:
 	return joueur.global_position.distance_to(proprietaire.global_position) <= distance
 
 
-# Temps de maintien de la touche pour prendre l'objet : seulement pour un vol sur un ennemi debout.
+# Temps de maintien de la touche pour prendre l'objet : seulement pour un vol possible sur un ennemi debout.
 func duree_maintien() -> float:
-	if not _vivant():
+	if not _vivant() or not _vol_possible():
 		return 0.0
 	var joueur := get_tree().get_first_node_in_group(&"joueur")
 	if joueur == null:
@@ -65,14 +65,30 @@ func duree_maintien() -> float:
 	return float(joueur.get(&"duree_vol"))
 
 
+# Un PNJ qu'on peut voler ET à qui on peut parler : appui court = parler, appui maintenu = voler.
+func peut_parler_au_tap() -> bool:
+	return _vivant() and _vol_possible() and proprietaire.has_method(&"peut_parler") and proprietaire.call(&"peut_parler")
+
+
+func parler(joueur: Node) -> void:
+	if _vivant() and proprietaire.has_method(&"parler"):
+		proprietaire.call(&"parler", joueur)
+
+
 func texte_interaction() -> String:
 	if _vivant():
-		return "Voler" if _vol_possible() else ""
+		if _vol_possible():
+			return "Voler"
+		if proprietaire.has_method(&"peut_parler") and proprietaire.call(&"peut_parler"):
+			return "Parler"
+		return ""
 	return "Fouiller"
 
 
 func interagir(joueur: Node) -> void:
 	if _vivant() and not _vol_possible():
+		# On ne peut pas le voler : on peut peut-être lui parler.
+		parler(joueur)
 		return
 	if _note != null:
 		_note.call(&"interagir", joueur)

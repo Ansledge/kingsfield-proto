@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://c8eo2ygmudhrp" path="res://scripts/equipement.gd" id="19_equipement"]
 [ext_resource type="Script" uid="uid://53wb6j5f0cqi" path="res://scripts/carreaux.gd" id="20_carreaux"]
 [ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="21_joueur"]
+[ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="22_garde"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mannequin"]
 radius = 0.45
@@ -157,13 +158,13 @@ size = Vector3(1.5, 0.5, 2)
 material = SubResource("StandardMaterial3D_atelier")
 
 [node name="PlateformeB" type="CSGBox3D" parent="AtelierSaut" unique_id=1838799726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.25, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.25, 9)
 use_collision = true
 size = Vector3(1.5, 0.4, 2)
 material = SubResource("StandardMaterial3D_atelier")
 
 [node name="PlateformeC" type="CSGBox3D" parent="AtelierSaut" unique_id=1393131309]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.25, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.25, 9)
 use_collision = true
 size = Vector3(1.5, 0.3, 2)
 material = SubResource("StandardMaterial3D_atelier")
@@ -667,3 +668,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.6, -28)
 use_collision = true
 size = Vector3(6, 3, 0.3)
 material = SubResource("StandardMaterial3D_salle_mur")
+
+[node name="CivilArene" parent="." unique_id=2100000001 instance=ExtResource("22_garde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.1, 5)
+butin = 3
+couleur_repos = Color(0.55, 0.42, 0.3, 1)
+apparence = 3
+nom_pnj = "Passant"
+repliques = "Oh, un visiteur. On ne voit pas grand monde par ici.\nFaites attention aux gardes, ils n'aiment pas les curieux.\nBonne chance, étranger."
+
+[node name="Poste" parent="CivilArene" index="1" unique_id=884904259]
+heure = 0.0
+comportement = 1
+pause_patrouille = 3.0
+
+[node name="Etape" type="Marker3D" parent="CivilArene/Poste" index="0" unique_id=2100000002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+script = ExtResource("17_etape")
+
+[editable path="CivilArene"]

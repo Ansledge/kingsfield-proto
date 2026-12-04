@@ -2007,6 +2007,23 @@ apparence = 1
 heure = 0.0
 comportement = 2
 
+[node name="CivilCour" parent="Ennemis/ArcheCour" unique_id=800000436 instance=ExtResource("20_garde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 19.6, -127)
+butin = 3
+couleur_repos = Color(0.55, 0.42, 0.3, 1)
+apparence = 3
+nom_pnj = "Serviteur"
+repliques = "Je ne devrais pas vous parler. Les gardes surveillent la cour.\nSi vous cherchez la sortie, elle n'est pas par ici."
+
+[node name="Poste" parent="Ennemis/ArcheCour/CivilCour" index="1" unique_id=884904259]
+heure = 0.0
+comportement = 1
+pause_patrouille = 3.0
+
+[node name="Etape" type="Marker3D" parent="Ennemis/ArcheCour/CivilCour/Poste" index="0" unique_id=800000437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+script = ExtResource("30_etape")
+
 [node name="DernierGarde" parent="Ennemis/ArcheCour" unique_id=800000423 instance=ExtResource("20_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 15.7, -155.09999)
 butin = 7
@@ -2310,3 +2327,4 @@ decalage_collision = Vector3(0, 0, 0)
 [editable path="Ennemis/ArcheCour/GardeCourSud"]
 [editable path="Ennemis/ArcheCour/GardeCourCentre"]
 [editable path="Ennemis/ArcheCour/CapitaineCour"]
+[editable path="Ennemis/ArcheCour/CivilCour"]

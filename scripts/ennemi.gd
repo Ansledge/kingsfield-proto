@@ -263,9 +263,19 @@ const ANGLE_IMPACT := -55.0
 @export var couleur_touche := Color(0.9, 0.15, 0.1)
 
 @export_group("Apparence")
-enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL }
-## Le type de garde : change son casque, sa cape et ses épaulettes (pas son comportement ni ses réglages). La couleur du corps reste réservée à son état (repos, élan, touché).
+enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
+## Le type de garde : change son casque, sa cape et ses épaulettes. La couleur du corps reste réservée à son état (repos, élan, touché). Civil = un PNJ sans arme : il ne combat pas, se tourne vers le joueur s'il le repère de près (ou entend un bruit près de lui), continue sa vie s'il le repère de loin, et se tue au couteau même s'il t'a repéré. Il a la même vue, la même ouïe, les mêmes routines et les mêmes points de vie qu'un garde.
 @export var apparence := Apparence.GARDE
+
+@export_group("Civil")
+## (Apparence Civil seulement) Distance (mètres) en dessous de laquelle il sursaute : s'il découvre le joueur (le voit ou l'entend) seulement quand celui-ci est déjà aussi près, il s'arrête et le regarde. S'il le repère de plus loin, il ne réagit pas et continue sa vie.
+@export_range(1.0, 30.0, 0.5) var distance_surprise := 7.0
+## (Apparence Civil seulement) Temps (secondes) pendant lequel il s'arrête et regarde le joueur après avoir sursauté. Ensuite il reprend sa vie et ne sursaute plus pendant 5 secondes.
+@export_range(0.5, 10.0, 0.5) var duree_surprise := 3.0
+## (Apparence Civil seulement) Son nom, affiché sur le bandeau de dialogue.
+@export var nom_pnj := "Passant"
+## (Apparence Civil seulement) Ce qu'il dit quand on lui parle (touche d'interaction, de près) : une réplique par ligne, qui défile avec A. Vide = on ne peut pas lui parler. Il ne parle plus à un joueur qui l'a frappé.
+@export_multiline var repliques := ""
 
 @onready var forme: CollisionShape3D = $Forme
 
@@ -297,6 +307,12 @@ var _tete: Node3D  # la tête (bloc clair + visière), qui peut se tourner seule
 var _tete_yaw := 0.0  # rotation de la tête par rapport au corps (radians)
 var _regard_poste := 0.0  # angle que la tête doit prendre à son poste (radians)
 var _regard_poste_actif := false
+var _surprise_restante := 0.0  # civil : temps restant à regarder le joueur après un sursaut
+var _civil_a_vu := false  # civil : il a déjà repéré le joueur (il ne sursautera plus tant qu'il ne l'a pas oublié)
+var _en_dialogue := false  # civil : il est en train de parler au joueur
+var _maltraite := false  # civil : le joueur l'a frappé, il ne lui parle plus
+var _civil_prevenu := 0.0  # civil : temps restant pendant lequel il sait que quelqu'un approche (bruit ou vue de loin)
+const DUREE_PREVENU := 10.0
 var _silhouette: MeshInstance3D
 var _vision_active := false  # mode vision du joueur : on le voit à travers les murs, avec sa zone de vue
 var _repere := false
@@ -561,11 +577,50 @@ func _mettre_a_jour_poche() -> void:
 
 # Vol à la tire : possible seulement s'il marche tranquille, sans méfiance ni alerte.
 func peut_etre_vole() -> bool:
-	return _etat == Etat.MARCHE and not _repere and _suspicion <= 0.0 and not _recherche
+	return _etat == Etat.MARCHE and not _repere and _suspicion <= 0.0 and not _recherche and _surprise_restante <= 0.0 \
+			and not _en_dialogue
 
 
 func est_vivant() -> bool:
 	return _etat != Etat.MORT
+
+
+# --- Dialogue (civil) ---
+
+# On peut lui parler s'il a quelque chose à dire et que le joueur ne l'a pas frappé.
+func peut_parler() -> bool:
+	return _est_civil() and repliques.strip_edges() != "" and _etat == Etat.MARCHE and not _maltraite \
+			and not _en_dialogue and not _repere
+
+
+func parler(joueur: Node) -> void:
+	if not peut_parler() or not joueur.has_method(&"ouvrir_dialogue"):
+		return
+	var liste: Array[String] = []
+	for ligne in repliques.replace("\r", "").split("\n"):
+		if ligne.strip_edges() != "":
+			liste.append(ligne.strip_edges())
+	if liste.is_empty():
+		return
+	_en_dialogue = true
+	_surprise_restante = 0.0
+	_suspicion = 0.0
+	joueur.call(&"ouvrir_dialogue", self, nom_pnj, liste)
+
+
+func fin_dialogue() -> void:
+	_en_dialogue = false
+	# Un court moment de calme : il ne sursaute pas au moment où le joueur reprend la main.
+	_calme_jusqua_ms = Time.get_ticks_msec() + 3000
+
+
+# Le viseur du joueur s'allume sur lui quand on peut lui parler.
+func texte_interaction() -> String:
+	return "Parler" if peut_parler() else ""
+
+
+func interagir(joueur: Node) -> void:
+	parler(joueur)
 
 
 # Le butin a été pris dans sa poche : il n'y aura plus rien à fouiller sur son corps.
@@ -575,7 +630,20 @@ func butin_pris() -> void:
 
 # Casque, épaulettes, ceinture, bottes et cape : de simples blocs, sans collision. Ils donnent une silhouette
 # et un rôle lisibles sans toucher à la couleur du corps (réservée à l'état de l'ennemi).
+func _est_civil() -> bool:
+	return apparence == Apparence.CIVIL
+
+
+func _habiller_civil() -> void:
+	# Un civil : une ceinture de corde et un bonnet, ni casque, ni épaulettes, ni cape.
+	_ajouter_bloc(self, Vector3(0.84, 0.1, 0.84), Vector3(0.0, -0.1, 0.0), Color(0.45, 0.35, 0.22))
+	_ajouter_bloc(_tete, Vector3(0.86, 0.16, 0.86), Vector3(0.0, 0.2, 0.0), Color(0.5, 0.2, 0.2))
+
+
 func _habiller_garde() -> void:
+	if _est_civil():
+		_habiller_civil()
+		return
 	var cuir := Color(0.2, 0.14, 0.1)
 	var casque := Color(0.5, 0.52, 0.56)
 	var epaulettes := Color(0.45, 0.47, 0.52)
@@ -799,6 +867,11 @@ func _reinitialiser() -> void:
 	_repere = false
 	_alerte_sans_voir = false
 	_suspicion = 0.0
+	_surprise_restante = 0.0
+	_civil_a_vu = false
+	_civil_prevenu = 0.0
+	_en_dialogue = false
+	_maltraite = false
 	_courant = null
 	_temps_liberation = 0.0
 	_enquete = 0
@@ -871,6 +944,7 @@ func _physics_process(delta: float) -> void:
 
 	# Le délai entre deux coups s'écoule en continu, où que soit le joueur.
 	_attente_attaque = maxf(_attente_attaque - delta, 0.0)
+	_civil_prevenu = maxf(_civil_prevenu - delta, 0.0)
 	# L'icône suit la jauge (paliers) et le point d'exclamation s'efface après un moment.
 	if _repere:
 		_temps_signal_alerte += delta
@@ -900,11 +974,28 @@ func _physics_process(delta: float) -> void:
 	_mettre_a_jour_tete(delta)
 	# Tant qu'il n'a pas repéré le joueur, il suit sa routine (il s'arrête s'il commence à se méfier).
 	if not _repere:
+		# Civil en conversation : il s'arrête et se tourne vers le joueur.
+		if _est_civil() and _en_dialogue:
+			_arreter()
+			_calme_jusqua_ms = maxi(_calme_jusqua_ms, Time.get_ticks_msec() + 1000)
+			if vers.length() > 0.1:
+				rotation.y = lerp_angle(rotation.y, atan2(-vers.x, -vers.z), vitesse_rotation * delta)
+			_deplacer(delta)
+			return
+		# Civil qui vient de sursauter : il reste immobile et regarde le joueur, puis reprend sa vie.
+		if _est_civil() and _surprise_restante > 0.0:
+			_surprise_restante -= delta
+			_arreter()
+			if vers.length() > 0.1:
+				_point_regard = _joueur.global_position
+				rotation.y = lerp_angle(rotation.y, atan2(-vers.x, -vers.z), vitesse_rotation * delta)
+			_deplacer(delta)
+			return
 		_suivre_alertes_vues(delta)
 		_mettre_a_jour_vigilance(vers, delta)
 		if not _repere:
 			# Méfiant : il ralentit au lieu de s'arrêter (plus de saccade quand le joueur entre et sort de sa vue).
-			_ralentissement = lerpf(1.0, facteur_vitesse_mefiant, clampf(_suspicion, 0.0, 1.0))
+			_ralentissement = 1.0 if _est_civil() else lerpf(1.0, facteur_vitesse_mefiant, clampf(_suspicion, 0.0, 1.0))
 			if _enquete == 0:
 				_verifie = false
 			if _recherche and _enquete != 0:
@@ -912,7 +1003,7 @@ func _physics_process(delta: float) -> void:
 				_ralentissement = 1.0
 				_verifie = false
 				_enqueter(delta)
-			elif _suspicion >= seuil_verification and seuil_verification < 1.0:
+			elif _suspicion >= seuil_verification and seuil_verification < 1.0 and not _est_civil():
 				# Très méfiant : il va vérifier l'endroit où il a vu le joueur (le point suit le joueur tant qu'il le voit).
 				_verifie = true
 				_ralentissement = 1.0
@@ -924,7 +1015,7 @@ func _physics_process(delta: float) -> void:
 				# Il a commencé à vérifier : il va jusqu'au bout (puis regarde autour et reprend sa routine).
 				_ralentissement = 1.0
 				_enqueter(delta)
-			elif _suspicion >= seuil_regard and seuil_regard < 1.0:
+			elif _suspicion >= seuil_regard and seuil_regard < 1.0 and not _est_civil():
 				# Assez méfiant : il s'arrête et se tourne vers l'endroit où il a vu le joueur, pour regarder de plus près.
 				_arreter()
 				var vers_regard := _point_regard - global_position
@@ -1056,7 +1147,7 @@ func _physics_process(delta: float) -> void:
 # --- Il voit un autre ennemi alerté : il regarde où il regarde et va voir (sans être alerté lui-même) ---
 
 func _suivre_alertes_vues(delta: float) -> void:
-	if not suit_les_alertes or _dort or _pose > 0.3 or _etat == Etat.MORT:
+	if not suit_les_alertes or _dort or _pose > 0.3 or _etat == Etat.MORT or _est_civil():
 		return
 	_delai_suivi_alerte -= delta
 	if _delai_suivi_alerte > 0.0:
@@ -1128,6 +1219,14 @@ func entendre(source: Vector3, rayon: float) -> void:
 		var longueur := _longueur_chemin_du_son(source)
 		if longueur < 0.0 or longueur > rayon:
 			return
+	# Un civil n'enquête pas. Un bruit tout près, qu'il n'avait pas vu venir, le fait sursauter.
+	# Un bruit entendu de plus loin le prévient seulement : il ne sursautera pas en voyant le joueur arriver.
+	if _est_civil():
+		if distance > distance_surprise:
+			_civil_prevenu = DUREE_PREVENU
+		elif _suspicion <= 0.0 and _surprise_restante <= 0.0 and _civil_prevenu <= 0.0:
+			_surprendre()
+		return
 	print("[%s] entend un bruit à %.1f m%s" % [name, distance, " (il se réveille)" if _dort else ""])
 	_dort = false
 	_enquete_cible = source
@@ -1610,6 +1709,20 @@ func _mettre_a_jour_vigilance(vers: Vector3, delta: float) -> void:
 		else:
 			_suspicion = maxf(_suspicion - delta * vitesse_oubli, 0.0)
 			detail = "descend"
+	# Un civil ne passe jamais en alerte. S'il découvre le joueur alors qu'il est déjà tout près, il sursaute ;
+	# s'il le repère de plus loin, il ne réagit pas.
+	if _est_civil():
+		# Il a remarqué le joueur de loin : il est prévenu, il ne sursautera pas en le voyant arriver.
+		if _suspicion > 0.0 and vers.length() > distance_surprise:
+			_civil_prevenu = DUREE_PREVENU
+		if _suspicion <= 0.0:
+			_civil_a_vu = false
+		elif _suspicion >= 1.0:
+			_suspicion = 0.99
+			if not _civil_a_vu:
+				_civil_a_vu = true
+				if vers.length() <= distance_surprise and _civil_prevenu <= 0.0:
+					_surprendre()
 	# Chrono : temps écoulé depuis que la jauge a quitté 0.
 	if avant <= 0.0 and _suspicion > 0.0:
 		_depart_jauge_ms = Time.get_ticks_msec()
@@ -1631,7 +1744,23 @@ func _mettre_a_jour_vigilance(vers: Vector3, delta: float) -> void:
 	_mettre_a_jour_signal()
 
 
+# Civil : il sursaute, s'arrête et regarde le joueur quelques secondes, puis reprend sa vie.
+func _surprendre() -> void:
+	_surprise_restante = duree_surprise
+	_calme_jusqua_ms = Time.get_ticks_msec() + int((duree_surprise + 5.0) * 1000.0)
+	_suspicion = 0.0
+	_civil_a_vu = false
+	if _joueur != null and is_instance_valid(_joueur):
+		_point_regard = _joueur.global_position
+	_mettre_a_jour_signal()
+
+
 func _etre_alerte() -> void:
+	# Un civil touché ne donne pas l'alerte : il sursaute et regarde le joueur (la fuite viendra plus tard).
+	if _est_civil():
+		_maltraite = true
+		_surprendre()
+		return
 	if not _repere:
 		_bruit_ennemi(rayon_cri_alerte, "cri d'alerte")
 	_repere = true
@@ -2134,7 +2263,8 @@ func _mettre_a_jour_tete(delta: float) -> void:
 	var cible := 0.0
 	var suit_joueur := false
 	if _joueur != null and _etat != Etat.MORT and not _dort and _pose < 0.3 and limite_tete > 0.0 \
-			and (_repere or _suspicion > 0.0):
+			and (_repere or _suspicion > 0.0 or _surprise_restante > 0.0) \
+			and (not _est_civil() or _surprise_restante > 0.0):
 		suit_joueur = true
 		var point := _dernier_point_vu if _repere else _point_regard
 		var vers_point := point - global_position
@@ -2433,7 +2563,7 @@ func _poser_bras() -> void:
 
 # Neutralisation furtive : possible seulement tant qu'il n'a pas repéré le joueur.
 func peut_etre_neutralise() -> bool:
-	return _etat != Etat.MORT and not _repere
+	return _etat != Etat.MORT and (not _repere or _est_civil())
 
 
 # Gros dégâts, sans l'alerter avant le coup. S'il survit, il est alerté.
@@ -2441,6 +2571,9 @@ func neutraliser(direction: Vector3, degats: int) -> void:
 	if not peut_etre_neutralise():
 		return
 	print("[%s] neutralisé en douce" % name)
+	# Un civil meurt d'un coup de couteau, même s'il a repéré le joueur.
+	if _est_civil():
+		degats = maxi(degats, points_de_vie)
 	prendre_coup(direction, degats, false)
 	if _etat != Etat.MORT:
 		_etre_alerte()

@@ -356,6 +356,8 @@ var _accroche := false
 var _exige_relache := false
 var _image_hissage_au_saut := -1
 var _cible_maintien: Object
+var _dialogue: Node
+const DELAI_APPUI_COURT := 0.25
 var _temps_maintien := 0.0
 var _attend_apex := true
 var _arme_accroche := false
@@ -527,6 +529,10 @@ func _ready() -> void:
 	var menu = load("res://scripts/menu_pause.gd").new()
 	menu.joueur = self
 	add_child(menu)
+	# Dialogue avec les PNJ (bandeau de texte, le jeu continue pendant ce temps).
+	_dialogue = load("res://scripts/dialogue.gd").new()
+	_dialogue.joueur = self
+	add_child(_dialogue)
 
 
 func _creer_interface() -> void:
@@ -996,6 +1002,12 @@ func _mettre_a_jour_penche(delta: float) -> void:
 
 
 # On interagit seulement avec ce que le viseur (centre de l'écran) pointe, de près.
+# Appelé par un PNJ : ouvre le bandeau de dialogue.
+func ouvrir_dialogue(pnj: Node, nom: String, repliques: Array[String]) -> void:
+	if _dialogue != null:
+		_dialogue.call(&"ouvrir", pnj, nom, repliques)
+
+
 func _arreter_maintien() -> void:
 	if _temps_maintien > 0.0 or _cible_maintien != null:
 		_hud.progression_interaction(0.0)
@@ -1020,11 +1032,20 @@ func _gerer_interaction(delta: float) -> void:
 		duree_maintien = float(cible.call(&"duree_maintien"))
 	if duree_maintien > 0.0:
 		var meme_cible := is_instance_valid(_cible_maintien) and cible == _cible_maintien
+		# Un PNJ qu'on peut aussi voler : un appui court lui parle, un appui maintenu lui vole sa poche.
+		var parle_au_tap: bool = cible.has_method(&"peut_parler_au_tap") and cible.call(&"peut_parler_au_tap")
+		if parle_au_tap and meme_cible and Input.is_action_just_released(&"interagir") \
+				and _temps_maintien < DELAI_APPUI_COURT:
+			_arreter_maintien()
+			cible.call(&"parler", self)
+			return
 		if _etat == Etat.REPOS and Input.is_action_pressed(&"interagir") \
 				and (meme_cible or Input.is_action_just_pressed(&"interagir")):
 			_cible_maintien = cible
 			_temps_maintien += delta
-			_hud.progression_interaction(_temps_maintien / duree_maintien)
+			# L'anneau n'apparaît qu'après l'appui court, pour ne pas clignoter quand on veut juste parler.
+			var anneau_visible := not parle_au_tap or _temps_maintien >= DELAI_APPUI_COURT
+			_hud.progression_interaction(_temps_maintien / duree_maintien if anneau_visible else 0.0)
 			if _temps_maintien >= duree_maintien:
 				_arreter_maintien()
 				cible.call(&"interagir", self)
