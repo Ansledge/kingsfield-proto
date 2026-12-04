@@ -318,6 +318,7 @@ var _arrive_au_point := false
 var _arrivee_signalee := false
 var _butin_lache := false
 var _depouille: Area3D
+var _poche_visuel: CSGBox3D
 var _attente_attaque := 0.0
 var _estimation := Vector3.ZERO
 var _estimation_grappin := false
@@ -534,7 +535,41 @@ func _construire_corps() -> void:
 	_tete.add_child(visiere)
 
 	_habiller_garde()
+	_creer_poche()
 	_materiau.albedo_color = couleur_repos
+
+
+# Petite poche sur le flanc : visible tant qu'il porte un butin qu'on peut encore lui voler.
+func _creer_poche() -> void:
+	_poche_visuel = CSGBox3D.new()
+	_poche_visuel.size = Vector3(0.16, 0.26, 0.22)
+	_poche_visuel.position = Vector3(0.46, -0.25, 0.05)
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = Color(0.62, 0.42, 0.18)
+	_poche_visuel.material = materiau
+	_poche_visuel.visible = false
+	add_child(_poche_visuel)
+
+
+func _mettre_a_jour_poche() -> void:
+	if _poche_visuel == null:
+		return
+	_poche_visuel.visible = is_instance_valid(_depouille) and not _depouille.is_queued_for_deletion() \
+			and peut_etre_vole()
+
+
+# Vol à la tire : possible seulement s'il marche tranquille, sans méfiance ni alerte.
+func peut_etre_vole() -> bool:
+	return _etat == Etat.MARCHE and not _repere and _suspicion <= 0.0 and not _recherche
+
+
+func est_vivant() -> bool:
+	return _etat != Etat.MORT
+
+
+# Le butin a été pris dans sa poche : il n'y aura plus rien à fouiller sur son corps.
+func butin_pris() -> void:
+	_butin_lache = true
 
 
 # Casque, épaulettes, ceinture, bottes et cape : de simples blocs, sans collision. Ils donnent une silhouette
@@ -747,6 +782,9 @@ func _reinitialiser() -> void:
 	if is_instance_valid(_depouille):
 		_depouille.queue_free()
 		_butin_lache = false
+	# Il porte son butin dans une poche tant qu'on ne le lui a pas pris.
+	if butin != 0 and not _butin_lache:
+		_creer_depouille(true)
 	_montee = 0.0
 	_etat = Etat.MARCHE
 	_temps_etat = 0.0
@@ -836,6 +874,7 @@ func _physics_process(delta: float) -> void:
 	if _repere:
 		_temps_signal_alerte += delta
 	_rafraichir_icone()
+	_mettre_a_jour_poche()
 
 	if _joueur == null or not is_instance_valid(_joueur):
 		_joueur = get_tree().get_first_node_in_group(&"joueur")
@@ -2443,10 +2482,22 @@ func _lacher_butin() -> void:
 	if butin == 0 or _butin_lache:
 		return
 	_butin_lache = true
+	# Déjà dans sa poche : le même objet devient fouillable sur le corps.
+	if is_instance_valid(_depouille):
+		return
+	_creer_depouille(false)
+
+
+# Crée la zone qui contient le butin : poche d'un ennemi debout (vivant = true) ou corps à fouiller.
+func _creer_depouille(vivant: bool) -> void:
+	if butin == 0:
+		return
 	if butin == 7:
 		# Une note : le corps se fouille et la note s'ouvre en lecture, puis elle entre dans le journal.
 		_depouille = load("res://scripts/depouille.gd").new()
 		_depouille.preparer_note(butin_note_titre, butin_note_texte)
+		if vivant:
+			_depouille.set("proprietaire", self)
 		add_child.call_deferred(_depouille)
 		return
 	var objet: Node3D
@@ -2472,6 +2523,8 @@ func _lacher_butin() -> void:
 		objet.set("visuel_seulement", true)
 	_depouille = load("res://scripts/depouille.gd").new()
 	_depouille.preparer(objet)
+	if vivant:
+		_depouille.set("proprietaire", self)
 	add_child.call_deferred(_depouille)
 
 
@@ -2483,6 +2536,7 @@ func _mourir(direction: Vector3) -> void:
 	_materiau.albedo_color = couleur_touche
 	_etiquette.visible = false
 	_signal.visible = false
+	_poche_visuel.visible = false
 	# L'icône du bord de l'écran disparaît aussi (sinon elle reste affichée pour un ennemi mort).
 	_bord_label.visible = false
 	_bord_fleche.visible = false

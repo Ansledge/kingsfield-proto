@@ -39,6 +39,8 @@ var _invite := Label.new()
 var _viseur := ColorRect.new()
 var _fleches_visibles := false
 var _viseur_interactif := false
+var _anneau_interaction := Control.new()
+var _progression_interaction := 0.0
 var _objet := Label.new()
 var _roue := Control.new()
 var _roue_donnees := {}
@@ -183,6 +185,13 @@ func _ready() -> void:
     _viseur.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_viseur)
 
+    # Anneau autour du viseur : se remplit pendant une interaction à maintenir (vol à la tire).
+    _anneau_interaction.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    _anneau_interaction.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _anneau_interaction.visible = false
+    _anneau_interaction.draw.connect(_dessiner_anneau_interaction)
+    add_child(_anneau_interaction)
+
 
 func afficher_fleches(visible_: bool) -> void:
     _fleches_visibles = visible_
@@ -193,6 +202,18 @@ func afficher_fleches(visible_: bool) -> void:
 func viser_interactif(actif: bool) -> void:
     _viseur_interactif = actif
     _mettre_a_jour_viseur()
+
+
+# 0 = rien d'affiché, de 0 à 1 = l'anneau se remplit.
+func progression_interaction(progression: float) -> void:
+    _progression_interaction = clampf(progression, 0.0, 1.0)
+    _anneau_interaction.visible = _progression_interaction > 0.0
+    _anneau_interaction.queue_redraw()
+
+
+func _dessiner_anneau_interaction() -> void:
+    _anneau_interaction.draw_arc(Vector2.ZERO, 16.0, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.5), 4.0)
+    _anneau_interaction.draw_arc(Vector2.ZERO, 16.0, -PI / 2.0, -PI / 2.0 + TAU * _progression_interaction, 32, Color(1.0, 0.85, 0.3), 3.0)
 
 
 func _mettre_a_jour_viseur() -> void:

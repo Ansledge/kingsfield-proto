@@ -141,6 +141,10 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_group("Interaction")
 ## Distance (mètres) à laquelle on peut interagir avec l'objet que le viseur pointe (porte, coffre, potion...).
 @export_range(1.0, 6.0, 0.1) var portee_interaction := 2.5
+## Distance (mètres) à laquelle on peut voler la poche d'un ennemi qui ne t'a pas repéré (du centre du joueur au centre de l'ennemi).
+@export_range(0.8, 3.0, 0.1) var distance_vol := 1.5
+## Temps (secondes) pendant lequel il faut maintenir la touche d'interaction pour voler la poche d'un ennemi. Si l'ennemi te repère, si tu t'éloignes ou si tu lâches, le vol est à refaire depuis le début. 0 = instantané.
+@export_range(0.0, 3.0, 0.05) var duree_vol := 0.8
 
 @export_group("Regard")
 ## Sensibilité de la souris pour regarder autour. Plus grand = la caméra tourne plus vite.
@@ -351,6 +355,8 @@ var _attaque_memorisee := false
 var _accroche := false
 var _exige_relache := false
 var _image_hissage_au_saut := -1
+var _cible_maintien: Object
+var _temps_maintien := 0.0
 var _attend_apex := true
 var _normale_mur := Vector3.ZERO
 var _delai_accroche := 0.0
@@ -979,7 +985,14 @@ func _mettre_a_jour_penche(delta: float) -> void:
 
 
 # On interagit seulement avec ce que le viseur (centre de l'écran) pointe, de près.
-func _gerer_interaction() -> void:
+func _arreter_maintien() -> void:
+	if _temps_maintien > 0.0 or _cible_maintien != null:
+		_hud.progression_interaction(0.0)
+	_temps_maintien = 0.0
+	_cible_maintien = null
+
+
+func _gerer_interaction(delta: float) -> void:
 	var cible := _rayon_interaction.get_collider()
 	var texte := ""
 	if cible != null and cible.has_method(&"texte_interaction"):
@@ -990,6 +1003,24 @@ func _gerer_interaction() -> void:
 	# Rien à l'écran quand on survole : seul le viseur change.
 	_hud.afficher_invite("")
 	_hud.viser_interactif(texte != "")
+	# Interaction à maintenir (vol à la tire) : il faut garder la touche enfoncée sur la même cible.
+	var duree_maintien := 0.0
+	if texte != "" and cible.has_method(&"duree_maintien"):
+		duree_maintien = float(cible.call(&"duree_maintien"))
+	if duree_maintien > 0.0:
+		var meme_cible := is_instance_valid(_cible_maintien) and cible == _cible_maintien
+		if _etat == Etat.REPOS and Input.is_action_pressed(&"interagir") \
+				and (meme_cible or Input.is_action_just_pressed(&"interagir")):
+			_cible_maintien = cible
+			_temps_maintien += delta
+			_hud.progression_interaction(_temps_maintien / duree_maintien)
+			if _temps_maintien >= duree_maintien:
+				_arreter_maintien()
+				cible.call(&"interagir", self)
+		else:
+			_arreter_maintien()
+		return
+	_arreter_maintien()
 	if (texte != "" or secret) and _etat == Etat.REPOS and Input.is_action_just_pressed(&"interagir"):
 		# Un message explicatif s'affiche seulement quand on interagit (porte verrouillée...).
 		if cible.has_method(&"message_interaction"):
@@ -1146,7 +1177,7 @@ func _physics_process(delta: float) -> void:
 	_mettre_a_jour_cache_conduit()
 	_gerer_neutralisation(delta)
 	_regenerer_endurance(delta)
-	_gerer_interaction()
+	_gerer_interaction(delta)
 	_mettre_a_jour_accroupi(delta)
 	_mettre_a_jour_penche(delta)
 

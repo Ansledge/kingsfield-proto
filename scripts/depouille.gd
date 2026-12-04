@@ -7,6 +7,8 @@ extends Area3D
 
 var _objet: Node3D
 var _note: Node3D
+# L'ennemi qui porte encore l'objet dans sa poche (vol à la tire). Vide pour un corps.
+var proprietaire: Node3D
 
 
 # L'objet doit être configuré (decor = true, etc.) AVANT cet appel.
@@ -37,13 +39,45 @@ func preparer_note(titre: String, texte: String) -> void:
 	add_to_group(&"interactif")
 
 
+# Vrai tant que l'ennemi qui porte l'objet est debout.
+func _vivant() -> bool:
+	return proprietaire != null and is_instance_valid(proprietaire) and proprietaire.call(&"est_vivant")
+
+
+# Vol : l'ennemi ne doit pas avoir repéré le joueur, et le joueur doit être tout près.
+func _vol_possible() -> bool:
+	if not proprietaire.call(&"peut_etre_vole"):
+		return false
+	var joueur := get_tree().get_first_node_in_group(&"joueur") as Node3D
+	if joueur == null:
+		return false
+	var distance := float(joueur.get(&"distance_vol"))
+	return joueur.global_position.distance_to(proprietaire.global_position) <= distance
+
+
+# Temps de maintien de la touche pour prendre l'objet : seulement pour un vol sur un ennemi debout.
+func duree_maintien() -> float:
+	if not _vivant():
+		return 0.0
+	var joueur := get_tree().get_first_node_in_group(&"joueur")
+	if joueur == null:
+		return 0.0
+	return float(joueur.get(&"duree_vol"))
+
+
 func texte_interaction() -> String:
+	if _vivant():
+		return "Voler" if _vol_possible() else ""
 	return "Fouiller"
 
 
 func interagir(joueur: Node) -> void:
+	if _vivant() and not _vol_possible():
+		return
 	if _note != null:
 		_note.call(&"interagir", joueur)
+		if _vivant():
+			proprietaire.call(&"butin_pris")
 		return
 	if joueur.has_method(&"ouvrir_focus"):
 		joueur.call(&"ouvrir_focus", self)
@@ -77,4 +111,6 @@ func confirmer_focus(joueur: Node) -> void:
 	_objet.call(&"confirmer_focus", joueur)
 	# Pris : l'objet s'est supprimé, le corps n'a plus rien à donner.
 	if _objet.is_queued_for_deletion():
+		if _vivant():
+			proprietaire.call(&"butin_pris")
 		queue_free()
