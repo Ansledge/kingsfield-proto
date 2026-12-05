@@ -1,0 +1,34 @@
+# Conversation de test : Aldric.
+# Une ligne par élément. Les lignes qui commencent par # sont ignorées.
+# Tons possibles : cooperatif, transactionnel, coercitif, trompeur, neutre.
+# Après la flèche : TOUR n (on continue), FIN (le thème est réussi) ou ECHEC (le thème se ferme).
+
+NOM: Aldric
+STATUT: tiers etat
+PROBITE: corruptible
+TRAIT: avare
+PATIENCE: 3
+ACCUEIL: Bienvenue, étranger. Que puis-je pour vous ?
+PENSEE: Cet étranger a l'air riche... ou affamé.
+AUREVOIR: Prenez soin de vous. Revenez quand vous voulez.
+
+THEME: Les gardes de la tour
+  REFUS: Je n'ai rien de plus à dire sur les gardes. Cherchez ailleurs.
+  TOUR 1: Les gardes de la tour ? Pourquoi vous voulez savoir ça ?
+    cooperatif: Je m'inquiète pour la ville. -> TOUR 2
+    transactionnel: Je paie pour une information. -> TOUR 2
+    coercitif: Parle, ou tu le regretteras. -> ECHEC
+    neutre: Simple curiosité. -> TOUR 2
+  TOUR 2: Hmm... Vous n'avez pas l'air d'un espion. Que voulez-vous exactement ?
+    cooperatif: Juste savoir quand passer sans ennuyer personne. -> FIN
+    trompeur: Je suis envoyé par le capitaine, tu devrais le savoir. -> ECHEC
+    neutre: Quand sont-ils le moins attentifs ? -> FIN
+  RECOMPENSE: information: Le garde de la tour dort à midi, sur son tabouret.
+
+THEME: Les rumeurs du quartier
+  REFUS: Les rumeurs, ça ne se vend pas à n'importe qui.
+  TOUR 1: Des rumeurs ? Il y en a toujours, ici.
+    cooperatif: Raconte-moi ce qui se dit. -> FIN
+    neutre: Quelque chose d'étrange ces derniers temps ? -> FIN
+    coercitif: Dis-moi tout, tout de suite. -> ECHEC
+  RECOMPENSE: rumeur: On dit qu'un passage mène sous les cuisines du château.

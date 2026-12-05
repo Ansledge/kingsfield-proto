@@ -596,10 +596,6 @@ angle_vision = 80.0
 afficher_cone_vision = false
 reperage_lointain = 0.35
 delai_perte_joueur = 2.0
-distance_regard = null
-vitesse_fuite = null
-distance_fuite_garde = null
-distance_relance_fuite = null
 
 [node name="Forme" type="CollisionShape3D" parent="SalleEnnemis/Patrouilleur" unique_id=410518284]
 shape = SubResource("CapsuleShape3D_ennemi")
@@ -629,10 +625,6 @@ duree_recherche = 20.0
 jauge_depart_recherche = 0.95
 pause_balade = 1.0
 facteur_reperage_recherche = 1.0
-distance_regard = null
-vitesse_fuite = null
-distance_fuite_garde = null
-distance_relance_fuite = null
 
 [node name="Forme" type="CollisionShape3D" parent="SalleEnnemis/GardePoste" unique_id=1106572893]
 shape = SubResource("CapsuleShape3D_ennemi")
@@ -682,10 +674,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.1, 5)
 butin = 3
 couleur_repos = Color(0.55, 0.42, 0.3, 1)
 apparence = 3
-distance_regard = null
-vitesse_fuite = null
-distance_fuite_garde = null
-distance_relance_fuite = null
+fichier_dialogue = "res://dialogues/aldric.txt"
+nom_pnj = "Aldric"
 repliques = "Oh, un visiteur. On ne voit pas grand monde par ici.
 Faites attention aux gardes, ils n'aiment pas les curieux.
 Bonne chance, étranger."

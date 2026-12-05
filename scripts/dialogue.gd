@@ -1,21 +1,30 @@
 extends Node
 
 const Touches := preload("res://scripts/touches.gd")
+const Conversation := preload("res://scripts/conversation.gd")
 
 # Dialogue avec un PNJ : un bandeau en bas de l'écran, façon Wind Waker. Le texte s'écrit lettre par lettre ;
 # A (ou la touche d'interaction) complète la réplique, puis passe à la suivante.
 # Le jeu ne se met PAS en pause : le monde continue, seul le joueur est figé le temps de la conversation.
 # Créé par joueur.gd. Le PNJ qui parle doit avoir est_vivant() et fin_dialogue().
+#
+# Deux façons de parler :
+# - ouvrir() : une suite de répliques, sans choix.
+# - ouvrir_conversation() : un PNJ qui a des thèmes (fichier de conversation) : accueil, thèmes, tons, récompense.
+#   Maintenir B quitte la conversation sans pénalité ; on la reprend plus tard là où elle s'était arrêtée.
 
 const VITESSE_TEXTE := 45.0  # lettres par seconde
 const DELAI_AVANT_VALIDATION := 0.2
+const DUREE_QUITTER := 0.6  # temps de maintien de B pour quitter
+
+enum Phase { TEXTE, MENU }
 
 var joueur: Node
 
 var _couche: CanvasLayer
-var _plaque: PanelContainer
 var _nom: Label
 var _texte: Label
+var _menu: VBoxContainer
 var _suite: Label
 var _repliques: Array[String] = []
 var _indice := 0
@@ -24,6 +33,17 @@ var _pnj: Node
 var _ouvert := false
 var _delai := 0.0
 var _temps := 0.0
+var _phase := Phase.TEXTE
+var _apres_texte: Callable
+var _options: Array[Dictionary] = []
+var _choix := 0
+var _au_choix: Callable
+# Conversation à thèmes.
+var _en_conversation := false
+var _donnees: Dictionary = {}
+var _etat: Dictionary = {}
+var _memoire: Dictionary = {}  # l'état de la conversation de chaque PNJ (pour la reprendre plus tard)
+var _temps_quitter := 0.0
 
 
 func _ready() -> void:
@@ -36,18 +56,172 @@ func est_ouvert() -> bool:
 	return _ouvert
 
 
+# --- Une suite de répliques (PNJ sans thèmes) ---
+
 func ouvrir(pnj: Node, nom: String, repliques: Array[String]) -> void:
 	if _ouvert or repliques.is_empty() or joueur == null:
 		return
-	_pnj = pnj
+	_en_conversation = false
 	_repliques = repliques
 	_indice = 0
+	_commencer(pnj, nom)
+	_afficher_texte(_repliques[0], _replique_suivante)
+
+
+func _replique_suivante() -> void:
+	_indice += 1
+	if _indice >= _repliques.size():
+		_fermer()
+	else:
+		_afficher_texte(_repliques[_indice], _replique_suivante)
+
+
+# --- Une conversation à thèmes ---
+
+func ouvrir_conversation(pnj: Node, nom: String, donnees: Dictionary) -> void:
+	if _ouvert or donnees.is_empty() or joueur == null:
+		return
+	_donnees = donnees
+	var cle := pnj.get_instance_id()
+	if not _memoire.has(cle):
+		var etats: Array = []
+		for _theme in donnees["themes"]:
+			etats.append("libre")
+		_memoire[cle] = {"visite": false, "themes": etats, "theme": -1, "tour": ""}
+	_etat = _memoire[cle]
+	_en_conversation = true
+	var nom_affiche := String(donnees.get("nom", ""))
+	_commencer(pnj, nom_affiche if nom_affiche != "" else nom)
+	if not bool(_etat["visite"]):
+		_etat["visite"] = true
+		var accueil := String(donnees.get("accueil", ""))
+		if accueil != "":
+			_afficher_texte(accueil, _montrer_etape)
+			return
+	_montrer_etape()
+
+
+# Reprend là où la conversation s'était arrêtée : dans un thème, ou au choix des thèmes.
+func _montrer_etape() -> void:
+	if int(_etat["theme"]) >= 0:
+		_montrer_tour()
+	else:
+		_montrer_themes()
+
+
+func _montrer_themes() -> void:
+	var themes: Array = _donnees["themes"]
+	var options: Array[Dictionary] = []
+	for i in themes.size():
+		var etat := String(_etat["themes"][i])
+		options.append({"libelle": String(themes[i]["titre"]), "actif": etat != "ferme", "coche": etat == "fait"})
+	options.append({"libelle": "Partir", "actif": true, "coche": false})
+	_afficher_menu(options, _theme_choisi, "")
+
+
+func _theme_choisi(indice: int) -> void:
+	var themes: Array = _donnees["themes"]
+	if indice >= themes.size():
+		_partir()
+		return
+	var theme: Dictionary = themes[indice]
+	if String(_etat["themes"][indice]) == "fait":
+		# Thème déjà réussi : le PNJ répète son information.
+		var recompense: Dictionary = theme.get("recompense", {})
+		var texte := String(recompense.get("texte", ""))
+		_afficher_texte(texte if texte != "" else "Je vous ai déjà tout dit là-dessus.", _montrer_themes)
+		return
+	_etat["theme"] = indice
+	_etat["tour"] = String(theme["premier"])
+	_montrer_tour()
+
+
+func _montrer_tour() -> void:
+	var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
+	var tour: Dictionary = theme["tours"].get(String(_etat["tour"]), {})
+	if tour.is_empty():
+		push_warning("Conversation : le tour « %s » n'existe pas." % String(_etat["tour"]))
+		_terminer_theme(false)
+		return
+	_afficher_texte(String(tour["texte"]), _montrer_tons)
+
+
+func _montrer_tons() -> void:
+	var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
+	var tour: Dictionary = theme["tours"][String(_etat["tour"])]
+	var reponses: Array = tour["reponses"]
+	if reponses.is_empty():
+		_terminer_theme(true)
+		return
+	var options: Array[Dictionary] = []
+	for reponse in reponses:
+		var ton := String(Conversation.NOMS_TONS.get(String(reponse["ton"]), ""))
+		options.append({"libelle": "%s : %s" % [ton, String(reponse["texte"])], "actif": true, "coche": false})
+	_afficher_menu(options, _ton_choisi, _texte.text)
+
+
+func _ton_choisi(indice: int) -> void:
+	var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
+	var tour: Dictionary = theme["tours"][String(_etat["tour"])]
+	var reponse: Dictionary = tour["reponses"][indice]
+	match String(reponse["cible"]):
+		"tour":
+			_etat["tour"] = String(reponse["tour"])
+			_montrer_tour()
+		"echec":
+			_terminer_theme(false)
+		_:
+			_terminer_theme(true)
+
+
+func _terminer_theme(reussi: bool) -> void:
+	var indice := int(_etat["theme"])
+	var theme: Dictionary = _donnees["themes"][indice]
+	_etat["theme"] = -1
+	_etat["tour"] = ""
+	if reussi:
+		_etat["themes"][indice] = "fait"
+		var recompense: Dictionary = theme.get("recompense", {})
+		var texte := String(recompense.get("texte", ""))
+		if texte != "":
+			_donner_recompense(String(recompense.get("type", "information")), texte)
+			_afficher_texte(texte, _montrer_themes)
+		else:
+			_montrer_themes()
+	else:
+		_etat["themes"][indice] = "ferme"
+		var refus := String(theme.get("refus", ""))
+		_afficher_texte(refus if refus != "" else "Je n'ai plus rien à dire là-dessus.", _montrer_themes)
+
+
+func _donner_recompense(genre: String, texte: String) -> void:
+	var etiquette := "Information"
+	if genre == "rumeur":
+		etiquette = "Rumeur"
+	elif genre == "objet":
+		etiquette = "Objet"
+	if joueur.has_method(&"notifier"):
+		joueur.call(&"notifier", "%s : %s" % [etiquette, texte])
+
+
+# Le joueur quitte (en maintenant B, ou avec « Partir ») : le PNJ dit au revoir. L'état est gardé.
+func _partir() -> void:
+	_en_conversation = false
+	_temps_quitter = 0.0
+	var au_revoir := String(_donnees.get("au_revoir", ""))
+	_afficher_texte(au_revoir if au_revoir != "" else "À bientôt.", _fermer)
+
+
+# --- Affichage ---
+
+func _commencer(pnj: Node, nom: String) -> void:
+	_pnj = pnj
 	_ouvert = true
 	_delai = 0.0
 	_temps = 0.0
+	_temps_quitter = 0.0
 	_nom.text = nom
-	_plaque.visible = nom != ""
-	_demarrer_replique()
+	_nom.visible = nom != ""
 	_couche.visible = true
 	joueur.set(&"lecture_active", true)
 
@@ -63,14 +237,16 @@ func _construire() -> void:
 	racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_couche.add_child(racine)
 
-	# Le bandeau.
+	# Le bandeau : il grandit vers le haut quand il y a plus à afficher (les choix).
 	var bandeau := PanelContainer.new()
 	bandeau.anchor_left = 0.15
 	bandeau.anchor_right = 0.85
 	bandeau.anchor_top = 1.0
 	bandeau.anchor_bottom = 1.0
-	bandeau.offset_top = -190.0
+	bandeau.offset_top = -40.0
 	bandeau.offset_bottom = -40.0
+	bandeau.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bandeau.custom_minimum_size = Vector2(0.0, 150.0)
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.06, 0.09, 0.9)
@@ -79,79 +255,108 @@ func _construire() -> void:
 	style.set_corner_radius_all(14)
 	style.content_margin_left = 28.0
 	style.content_margin_right = 28.0
-	style.content_margin_top = 20.0
-	style.content_margin_bottom = 20.0
+	style.content_margin_top = 16.0
+	style.content_margin_bottom = 16.0
 	bandeau.add_theme_stylebox_override(&"panel", style)
 	racine.add_child(bandeau)
+
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override(&"separation", 8)
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bandeau.add_child(colonne)
+
+	_nom = Label.new()
+	_nom.add_theme_font_size_override(&"font_size", 24)
+	_nom.add_theme_color_override(&"font_color", Color(0.85, 0.72, 0.35))
+	_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(_nom)
 
 	_texte = Label.new()
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.add_theme_font_size_override(&"font_size", 26)
 	_texte.add_theme_color_override(&"font_color", Color(0.97, 0.94, 0.85))
 	_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bandeau.add_child(_texte)
+	colonne.add_child(_texte)
 
-	# La plaque du nom, posée sur le coin haut gauche du bandeau.
-	_plaque = PanelContainer.new()
-	_plaque.anchor_left = 0.15
-	_plaque.anchor_right = 0.15
-	_plaque.anchor_top = 1.0
-	_plaque.anchor_bottom = 1.0
-	_plaque.offset_left = 24.0
-	_plaque.offset_top = -224.0
-	_plaque.offset_bottom = -180.0
-	_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style_nom := StyleBoxFlat.new()
-	style_nom.bg_color = Color(0.85, 0.72, 0.35)
-	style_nom.set_corner_radius_all(10)
-	style_nom.content_margin_left = 18.0
-	style_nom.content_margin_right = 18.0
-	style_nom.content_margin_top = 4.0
-	style_nom.content_margin_bottom = 4.0
-	_plaque.add_theme_stylebox_override(&"panel", style_nom)
-	racine.add_child(_plaque)
-	_nom = Label.new()
-	_nom.add_theme_font_size_override(&"font_size", 24)
-	_nom.add_theme_color_override(&"font_color", Color(0.12, 0.09, 0.05))
-	_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_plaque.add_child(_nom)
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override(&"separation", 4)
+	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu.visible = false
+	colonne.add_child(_menu)
 
 	# La flèche qui clignote quand la réplique est entièrement écrite.
 	_suite = Label.new()
 	_suite.text = "▼"
-	_suite.anchor_left = 0.85
-	_suite.anchor_right = 0.85
-	_suite.anchor_top = 1.0
-	_suite.anchor_bottom = 1.0
-	_suite.offset_left = -64.0
-	_suite.offset_top = -86.0
+	_suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_suite.add_theme_font_size_override(&"font_size", 28)
 	_suite.add_theme_color_override(&"font_color", Color(0.85, 0.72, 0.35))
 	_suite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_suite.visible = false
-	racine.add_child(_suite)
+	_suite.modulate.a = 0.0
+	colonne.add_child(_suite)
 
 
-func _demarrer_replique() -> void:
-	_texte.text = Touches.remplacer(_repliques[_indice])
+func _afficher_texte(texte: String, suite: Callable) -> void:
+	_phase = Phase.TEXTE
+	_apres_texte = suite
+	_menu.visible = false
+	_texte.visible = true
+	_texte.text = Touches.remplacer(texte)
 	_texte.visible_characters = 0
 	_affichees = 0.0
-	_suite.visible = false
+	_suite.modulate.a = 0.0
+
+
+# Les choix s'affichent sous le texte (titre) ; ceux qui sont grisés ne se choisissent pas.
+func _afficher_menu(options: Array[Dictionary], au_choix: Callable, titre: String) -> void:
+	_phase = Phase.MENU
+	_options = options
+	_au_choix = au_choix
+	_choix = 0
+	while _choix < _options.size() - 1 and not bool(_options[_choix]["actif"]):
+		_choix += 1
+	_texte.visible = titre != ""
+	_texte.text = titre
+	_texte.visible_characters = -1
+	_suite.modulate.a = 0.0
+	_menu.visible = true
+	_dessiner_menu()
+
+
+func _dessiner_menu() -> void:
+	for enfant in _menu.get_children():
+		_menu.remove_child(enfant)
+		enfant.queue_free()
+	for i in _options.size():
+		var option := _options[i]
+		var ligne := Label.new()
+		var marque := "▶  " if i == _choix else "     "
+		var coche := "✓ " if bool(option["coche"]) else ""
+		ligne.text = marque + coche + String(option["libelle"])
+		ligne.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ligne.add_theme_font_size_override(&"font_size", 24)
+		var couleur := Color(0.97, 0.94, 0.85)
+		if not bool(option["actif"]):
+			couleur = Color(0.45, 0.45, 0.45)
+		elif i == _choix:
+			couleur = Color(1.0, 0.85, 0.35)
+		ligne.add_theme_color_override(&"font_color", couleur)
+		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_menu.add_child(ligne)
 
 
 func _process(delta: float) -> void:
-	if not _ouvert:
+	if not _ouvert or _phase != Phase.TEXTE:
 		return
 	_temps += delta
 	var total := _texte.get_total_character_count()
 	if _affichees < total:
 		_affichees = minf(_affichees + VITESSE_TEXTE * delta, float(total))
 		_texte.visible_characters = int(_affichees)
-		_suite.visible = false
+		_suite.modulate.a = 0.0
 	else:
 		_texte.visible_characters = -1
 		# Clignote doucement.
-		_suite.visible = fmod(_temps, 0.9) < 0.6
+		_suite.modulate.a = 1.0 if fmod(_temps, 0.9) < 0.6 else 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -160,11 +365,24 @@ func _physics_process(delta: float) -> void:
 	_delai += delta
 	# Le joueur reste figé tant que le bandeau est ouvert (même après un passage par le menu pause).
 	joueur.set(&"lecture_active", true)
-	# Le PNJ a disparu ou est mort : la conversation s'arrête.
-	if _pnj == null or not is_instance_valid(_pnj) or not bool(_pnj.call(&"est_vivant")):
+	# Le PNJ a disparu, est mort ou s'est enfui : la conversation s'arrête.
+	if _pnj == null or not is_instance_valid(_pnj) or not bool(_pnj.call(&"est_vivant")) \
+			or _pnj.get(&"_en_dialogue") == false:
 		_fermer()
 		return
+	# Maintenir B : quitter la conversation, sans pénalité.
+	if _en_conversation:
+		if Input.is_action_pressed(&"esquiver"):
+			_temps_quitter += delta
+			if _temps_quitter >= DUREE_QUITTER:
+				_partir()
+				return
+		else:
+			_temps_quitter = 0.0
 	if _delai < DELAI_AVANT_VALIDATION:
+		return
+	if _phase == Phase.MENU:
+		_gerer_menu()
 		return
 	if not (Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir")):
 		return
@@ -173,15 +391,27 @@ func _physics_process(delta: float) -> void:
 		# Un premier appui écrit tout le texte d'un coup.
 		_affichees = float(total)
 		return
-	_indice += 1
-	if _indice >= _repliques.size():
-		_fermer()
-	else:
-		_demarrer_replique()
+	_apres_texte.call()
+
+
+func _gerer_menu() -> void:
+	var haut := Input.is_action_just_pressed(&"avancer") or Input.is_action_just_pressed(&"ui_up")
+	var bas := Input.is_action_just_pressed(&"reculer") or Input.is_action_just_pressed(&"ui_down")
+	if haut != bas:
+		var sens := 1 if bas else -1
+		for _i in _options.size():
+			_choix = wrapi(_choix + sens, 0, _options.size())
+			if bool(_options[_choix]["actif"]):
+				break
+		_dessiner_menu()
+	elif Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir"):
+		if bool(_options[_choix]["actif"]):
+			_au_choix.call(_choix)
 
 
 func _fermer() -> void:
 	_ouvert = false
+	_en_conversation = false
 	_couche.visible = false
 	if joueur != null and is_instance_valid(joueur):
 		# L'appui qui ferme le bandeau ne doit pas faire sauter le joueur.

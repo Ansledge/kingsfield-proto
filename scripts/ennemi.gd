@@ -284,6 +284,8 @@ enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
 @export_range(2.0, 20.0, 0.5) var distance_relance_fuite := 6.0
 ## (Apparence Civil seulement) Ce qu'il dit quand on lui parle (touche d'interaction, de près) : une réplique par ligne, qui défile avec A. Vide = on ne peut pas lui parler. Il ne parle plus à un joueur qui l'a frappé.
 @export_multiline var repliques := ""
+## (Apparence Civil seulement) Fichier de conversation à thèmes (par exemple res://dialogues/aldric.txt). S'il est rempli, il remplace les répliques ci-dessus. Le format est décrit dans le document de projet « dialogues-spec ».
+@export_file("*.txt") var fichier_dialogue := ""
 
 @onready var forme: CollisionShape3D = $Forme
 
@@ -613,13 +615,22 @@ func est_vivant() -> bool:
 
 # On peut lui parler s'il a quelque chose à dire et que le joueur ne l'a pas frappé.
 func peut_parler() -> bool:
-	return _est_civil() and repliques.strip_edges() != "" and _etat == Etat.MARCHE and not _maltraite \
+	return _est_civil() and (repliques.strip_edges() != "" or fichier_dialogue != "") and _etat == Etat.MARCHE and not _maltraite \
 			and not _en_dialogue and not _repere and not _fuite
 
 
 func parler(joueur: Node) -> void:
 	if not peut_parler() or not joueur.has_method(&"ouvrir_dialogue"):
 		return
+	# Une conversation à thèmes (fichier) remplace les simples répliques.
+	if fichier_dialogue != "" and joueur.has_method(&"ouvrir_conversation"):
+		var donnees: Dictionary = load("res://scripts/conversation.gd").charger(fichier_dialogue)
+		if not donnees.is_empty():
+			_en_dialogue = true
+			_surprise_restante = 0.0
+			_suspicion = 0.0
+			joueur.call(&"ouvrir_conversation", self, nom_pnj, donnees)
+			return
 	var liste: Array[String] = []
 	for ligne in repliques.replace("\r", "").split("\n"):
 		if ligne.strip_edges() != "":

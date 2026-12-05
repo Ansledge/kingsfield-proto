@@ -1008,6 +1008,12 @@ func ouvrir_dialogue(pnj: Node, nom: String, repliques: Array[String]) -> void:
 		_dialogue.call(&"ouvrir", pnj, nom, repliques)
 
 
+# Appelé par un PNJ qui a des thèmes de conversation (fichier de conversation).
+func ouvrir_conversation(pnj: Node, nom: String, donnees: Dictionary) -> void:
+	if _dialogue != null:
+		_dialogue.call(&"ouvrir_conversation", pnj, nom, donnees)
+
+
 func _arreter_maintien() -> void:
 	if _temps_maintien > 0.0 or _cible_maintien != null:
 		_hud.progression_interaction(0.0)
