@@ -251,6 +251,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1.0, 60.0, 1.0) var cout_vision := 5.0
 ## Magie minimale pour lancer le mode vision. Évite de l'allumer pour une fraction de seconde.
 @export_range(0.0, 100.0, 1.0) var magie_min_vision := 5.0
+## Magie dépensée à chaque lecture de pensées en dialogue (croix haut). 10 = un dixième de la jauge de départ.
+@export_range(0.0, 100.0, 1.0) var cout_lecture_pensee := 10.0
 ## Si coché, le monde passe en noir et blanc quand les lunettes de vision sont allumées (les ennemis et leur zone de vue gardent leurs couleurs).
 @export var vision_noir_et_blanc := true
 ## Portée des lunettes (mètres) : seuls les ennemis à moins de cette distance apparaissent en mode vision (silhouette et zone de vue).
@@ -295,6 +297,16 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.2, 3.0, 0.1) var intervalle_bruit_marche := 0.9
 ## Vitesse de chute (m/s) à partir de laquelle l'atterrissage fait du bruit.
 @export_range(2.0, 20.0, 0.5) var vitesse_chute_bruyante := 8.0
+
+@export_group("Stats (provisoire)")
+## Charisme (0 à 10). Aide le ton coopératif en dialogue. Plus tard, les stats viendront des équipements.
+@export_range(0, 10, 1) var stat_charisme := 3
+## Force (0 à 10). Aide le ton coercitif en dialogue.
+@export_range(0, 10, 1) var stat_force := 3
+## Intelligence (0 à 10). Aide le ton transactionnel en dialogue.
+@export_range(0, 10, 1) var stat_intelligence := 3
+## Dextérité (0 à 10). Aide le ton trompeur en dialogue.
+@export_range(0, 10, 1) var stat_dexterite := 3
 
 @export_group("Vie")
 ## Points de vie maximum du joueur.
@@ -469,6 +481,11 @@ var _journal: CanvasLayer
 ## Appelé par une note lue pour la première fois : elle entre dans le journal.
 func ajouter_note(titre: String, texte: String) -> void:
 	_journal.call(&"ajouter_note", titre, texte)
+
+
+## Appelé par une conversation : une information ou une rumeur obtenue entre dans la page « Infos et rumeurs » du journal.
+func ajouter_info(titre: String, texte: String) -> void:
+	_journal.call(&"ajouter_info", titre, texte)
 var _direction_esquive := Vector3.ZERO
 
 
@@ -1628,6 +1645,16 @@ func notifier(texte: String) -> void:
 
 func annoncer(texte: String) -> void:
 	_hud.afficher_message(texte)
+
+
+# Dépense de la magie d'un coup (lecture de pensées). Renvoie faux, avec un message, s'il n'y en a pas assez.
+func depenser_magie(cout: float) -> bool:
+	if magie < cout:
+		_hud.afficher_message("Plus de magie")
+		return false
+	magie -= cout
+	_actualiser_barre_magie()
+	return true
 
 
 # Un bruit : les ennemis calmes à portée viennent voir d'où il vient.

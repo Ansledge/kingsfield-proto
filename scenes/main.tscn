@@ -674,11 +674,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.1, 5)
 butin = 3
 couleur_repos = Color(0.55, 0.42, 0.3, 1)
 apparence = 3
-fichier_dialogue = "res://dialogues/aldric.txt"
 nom_pnj = "Aldric"
 repliques = "Oh, un visiteur. On ne voit pas grand monde par ici.
 Faites attention aux gardes, ils n'aiment pas les curieux.
 Bonne chance, étranger."
+fichier_dialogue = "res://dialogues/aldric.txt"
 
 [node name="Poste" parent="CivilArene" index="1" unique_id=884904259]
 heure = 0.0

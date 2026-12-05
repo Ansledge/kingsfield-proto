@@ -1,0 +1,24 @@
+# Profils des PNJ : bonus et malus par ton.
+# Un ton réussit si le total est 0 ou plus. Total = bonus du statut + bonus de la probité + bonus du trait + bonus de la stat du joueur.
+# Bonus de la stat du joueur : stat de 0 à 2 : -1, de 3 à 5 : 0, de 6 à 8 : +1, de 9 à 10 : +2. Le neutre n'a pas de stat.
+# Un ton qui n'est pas écrit vaut 0. Tons : cooperatif, transactionnel, coercitif, trompeur, neutre.
+# Une ligne : categorie nom: ton nombre, ton nombre
+
+# Statut (visible à l'apparence)
+statut noble: cooperatif -1, transactionnel +1, coercitif -2
+statut clerge: cooperatif +1, transactionnel -1, coercitif -1, trompeur -1
+statut tiers etat: coercitif -1, cooperatif +1
+statut voyou: cooperatif -1, coercitif +1
+
+# Probité (cachée)
+probite honnete: cooperatif +1, transactionnel -2, coercitif -1, trompeur -1
+probite corruptible: transactionnel +1
+probite corrompu: cooperatif -1, transactionnel +2, coercitif +1
+
+# Trait de caractère (caché)
+trait craintif: coercitif +3
+trait avare: cooperatif -2, transactionnel +3
+trait bienveillant: cooperatif +3, coercitif -3
+trait orgueilleux: coercitif -2, trompeur +3
+trait mefiant: cooperatif -1, transactionnel -1, coercitif -1, trompeur -3, neutre +1
+trait bavard: cooperatif +1, transactionnel +1, coercitif +1, trompeur +1, neutre +1

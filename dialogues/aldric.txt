@@ -1,7 +1,9 @@
 # Conversation de test : Aldric.
 # Une ligne par élément. Les lignes qui commencent par # sont ignorées.
 # Tons possibles : cooperatif, transactionnel, coercitif, trompeur, neutre.
-# Après la flèche : TOUR n (on continue), FIN (le thème est réussi) ou ECHEC (le thème se ferme).
+# Après la flèche : où va la conversation SI le ton réussit : TOUR n (on continue) ou FIN (le thème est réussi).
+# Si le ton rate, le thème se ferme.
+# Sous chaque réponse, deux lignes facultatives : REUSSITE (ce que dit le PNJ si le ton marche) et ECHEC (ce qu'il dit si le ton rate). C'est le profil du PNJ et les stats du joueur qui décident (dialogues/profils.txt).
 
 NOM: Aldric
 STATUT: tiers etat
@@ -15,20 +17,43 @@ AUREVOIR: Prenez soin de vous. Revenez quand vous voulez.
 THEME: Les gardes de la tour
   REFUS: Je n'ai rien de plus à dire sur les gardes. Cherchez ailleurs.
   TOUR 1: Les gardes de la tour ? Pourquoi vous voulez savoir ça ?
-    cooperatif: Je m'inquiète pour la ville. -> TOUR 2
-    transactionnel: Je paie pour une information. -> TOUR 2
-    coercitif: Parle, ou tu le regretteras. -> ECHEC
-    neutre: Simple curiosité. -> TOUR 2
+	PENSEE: Il me parle de gardes... Il a de quoi payer, ça se voit. Une information, ça se vend, après tout.
+	cooperatif: Je m'inquiète pour la ville. -> TOUR 2
+	  REUSSITE: Au moins quelqu'un se soucie de la ville. Approchez, je vous écoute.
+	  ECHEC: Les beaux sentiments, ça ne remplit pas mon assiette.
+	transactionnel: Je paie pour une information. -> TOUR 2
+	  REUSSITE: Voilà qui est parler ! Les affaires, je comprends ça.
+	  ECHEC: Je n'ai pas besoin de votre argent.
+	coercitif: Parle, ou tu le regretteras. -> TOUR 2
+	  REUSSITE: D'accord, d'accord ! Ne me faites pas de mal, je parle.
+	  ECHEC: Vous me menacez ? Je n'ai plus rien à vous dire.
+	neutre: Simple curiosité. -> TOUR 2
+	  REUSSITE: Simple curiosité, hein ? Soit, posez vos questions.
+	  ECHEC: Ne jouez pas à ça avec moi.
   TOUR 2: Hmm... Vous n'avez pas l'air d'un espion. Que voulez-vous exactement ?
-    cooperatif: Juste savoir quand passer sans ennuyer personne. -> FIN
-    trompeur: Je suis envoyé par le capitaine, tu devrais le savoir. -> ECHEC
-    neutre: Quand sont-ils le moins attentifs ? -> FIN
+	PENSEE: Les beaux discours, je m'en méfie. Qu'il me dise franchement ce qu'il cherche, sans détour, et je répondrai.
+	cooperatif: Juste savoir quand passer sans ennuyer personne. -> FIN
+	  REUSSITE: Je comprends. Je vais vous dire ce que je sais.
+	  ECHEC: Vous me prenez pour un naïf ? Je n'en dirai pas plus.
+	trompeur: Je suis envoyé par le capitaine, tu devrais le savoir. -> FIN
+	  REUSSITE: Le capitaine ? Pardon, je ne savais pas ! Je vous dis tout.
+	  ECHEC: Le capitaine ne m'envoie jamais personne. Vous mentez.
+	neutre: Quand sont-ils le moins attentifs ? -> FIN
+	  REUSSITE: Bonne question. Voilà ce que j'ai remarqué.
+	  ECHEC: Je ne vois pas pourquoi je répondrais à ça.
   RECOMPENSE: information: Le garde de la tour dort à midi, sur son tabouret.
 
 THEME: Les rumeurs du quartier
   REFUS: Les rumeurs, ça ne se vend pas à n'importe qui.
   TOUR 1: Des rumeurs ? Il y en a toujours, ici.
-    cooperatif: Raconte-moi ce qui se dit. -> FIN
-    neutre: Quelque chose d'étrange ces derniers temps ? -> FIN
-    coercitif: Dis-moi tout, tout de suite. -> ECHEC
+	PENSEE: Si on me crie dessus, je me tais. Une question simple, sans arrière-pensée, et je lâche ce que je sais.
+	cooperatif: Raconte-moi ce qui se dit. -> FIN
+	  REUSSITE: Bon, puisque vous demandez gentiment... voici ce qui se dit.
+	  ECHEC: Gentil, mais je ne parle pas aux inconnus.
+	neutre: Quelque chose d'étrange ces derniers temps ? -> FIN
+	  REUSSITE: Étrange ? Oh oui, il y a bien quelque chose.
+	  ECHEC: Rien d'étrange. Passez votre chemin.
+	coercitif: Dis-moi tout, tout de suite. -> FIN
+	  REUSSITE: Pas besoin de crier ! Tenez, je vous dis tout.
+	  ECHEC: Crier ne vous mènera nulle part ici.
   RECOMPENSE: rumeur: On dit qu'un passage mène sous les cuisines du château.

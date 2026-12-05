@@ -11,11 +11,21 @@ const Conversation := preload("res://scripts/conversation.gd")
 # Deux façons de parler :
 # - ouvrir() : une suite de répliques, sans choix.
 # - ouvrir_conversation() : un PNJ qui a des thèmes (fichier de conversation) : accueil, thèmes, tons, récompense.
-#   Maintenir B quitte la conversation sans pénalité ; on la reprend plus tard là où elle s'était arrêtée.
+#   Maintenir B quitte la conversation sans pénalité ; la conversation repart de son début, mais l'état des thèmes est gardé.
+#   Pas de hasard : un ton réussit ou non selon le profil du PNJ (dialogues/profils.txt) et les stats du joueur.
+#   Croix haut (touche V) : lire les pensées du PNJ. Elles dépendent de l'endroit de la conversation (indice sur la bonne réponse) et coûtent de la magie.
 
 const VITESSE_TEXTE := 45.0  # lettres par seconde
 const DELAI_AVANT_VALIDATION := 0.2
 const DUREE_QUITTER := 0.6  # temps de maintien de B pour quitter
+const FICHIER_PROFILS := "res://dialogues/profils.txt"
+const COULEUR_TEXTE := Color(0.97, 0.94, 0.85)
+const COULEUR_PENSEE := Color(0.62, 0.8, 1.0)
+# La stat du joueur qui aide chaque ton (le neutre n'en a pas).
+const STAT_DU_TON := {
+	"cooperatif": &"stat_charisme", "coercitif": &"stat_force",
+	"transactionnel": &"stat_intelligence", "trompeur": &"stat_dexterite",
+}
 
 enum Phase { TEXTE, MENU }
 
@@ -44,6 +54,9 @@ var _donnees: Dictionary = {}
 var _etat: Dictionary = {}
 var _memoire: Dictionary = {}  # l'état de la conversation de chaque PNJ (pour la reprendre plus tard)
 var _temps_quitter := 0.0
+var _profils: Dictionary = {}
+var _en_pensee := false
+var _police_pensee: Font
 
 
 func _ready() -> void:
@@ -87,7 +100,7 @@ func ouvrir_conversation(pnj: Node, nom: String, donnees: Dictionary) -> void:
 		var etats: Array = []
 		for _theme in donnees["themes"]:
 			etats.append("libre")
-		_memoire[cle] = {"visite": false, "themes": etats, "theme": -1, "tour": ""}
+		_memoire[cle] = {"visite": false, "themes": etats, "theme": -1, "tour": "", "pensees": []}
 	_etat = _memoire[cle]
 	_en_conversation = true
 	var nom_affiche := String(donnees.get("nom", ""))
@@ -155,8 +168,7 @@ func _montrer_tons() -> void:
 		return
 	var options: Array[Dictionary] = []
 	for reponse in reponses:
-		var ton := String(Conversation.NOMS_TONS.get(String(reponse["ton"]), ""))
-		options.append({"libelle": "%s : %s" % [ton, String(reponse["texte"])], "actif": true, "coche": false})
+		options.append({"libelle": String(reponse["texte"]), "actif": true, "coche": false})
 	_afficher_menu(options, _ton_choisi, _texte.text)
 
 
@@ -164,17 +176,47 @@ func _ton_choisi(indice: int) -> void:
 	var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
 	var tour: Dictionary = theme["tours"][String(_etat["tour"])]
 	var reponse: Dictionary = tour["reponses"][indice]
-	match String(reponse["cible"]):
+	var cible := String(reponse["cible"])
+	# Pas de hasard : le ton marche ou non selon le profil du PNJ et les stats du joueur.
+	if cible != "echec" and not _ton_reussit(String(reponse["ton"])):
+		cible = "echec"
+	# Le PNJ réagit à la réponse : une réplique différente si le ton marche ou non (facultative dans le fichier).
+	var reaction := String(reponse.get("echec" if cible == "echec" else "reussite", ""))
+	match cible:
 		"tour":
-			_etat["tour"] = String(reponse["tour"])
-			_montrer_tour()
+			var suivant := String(reponse["tour"])
+			var aller := func() -> void:
+				_etat["tour"] = suivant
+				_montrer_tour()
+			if reaction != "":
+				_afficher_texte(reaction, aller)
+			else:
+				aller.call()
 		"echec":
-			_terminer_theme(false)
+			_terminer_theme(false, reaction)
 		_:
-			_terminer_theme(true)
+			if reaction != "":
+				_afficher_texte(reaction, _terminer_theme.bind(true))
+			else:
+				_terminer_theme(true)
 
 
-func _terminer_theme(reussi: bool) -> void:
+# Total = bonus du statut + de la probité + du trait du PNJ, plus un bonus selon la stat du joueur. Le ton réussit à 0 ou plus.
+func _ton_reussit(ton: String) -> bool:
+	if _profils.is_empty():
+		_profils = Conversation.charger_profils(FICHIER_PROFILS)
+	var total := 0
+	for categorie in ["statut", "probite", "trait"]:
+		var nom := String(_donnees.get(categorie, ""))
+		var table: Dictionary = (_profils[categorie] as Dictionary).get(nom, {})
+		total += int(table.get(ton, 0))
+	if STAT_DU_TON.has(ton):
+		var valeur: Variant = joueur.get(STAT_DU_TON[ton])
+		total += floori(float(valeur if valeur != null else 3) / 3.0) - 1  # 0-2 : -1, 3-5 : 0, 6-8 : +1, 9-10 : +2
+	return total >= 0
+
+
+func _terminer_theme(reussi: bool, reaction: String = "") -> void:
 	var indice := int(_etat["theme"])
 	var theme: Dictionary = _donnees["themes"][indice]
 	_etat["theme"] = -1
@@ -190,7 +232,8 @@ func _terminer_theme(reussi: bool) -> void:
 			_montrer_themes()
 	else:
 		_etat["themes"][indice] = "ferme"
-		var refus := String(theme.get("refus", ""))
+		# Le PNJ réagit à la réponse ratée ; sinon, il dit sa phrase de refus.
+		var refus := reaction if reaction != "" else String(theme.get("refus", ""))
 		_afficher_texte(refus if refus != "" else "Je n'ai plus rien à dire là-dessus.", _montrer_themes)
 
 
@@ -202,12 +245,69 @@ func _donner_recompense(genre: String, texte: String) -> void:
 		etiquette = "Objet"
 	if joueur.has_method(&"notifier"):
 		joueur.call(&"notifier", "%s : %s" % [etiquette, texte])
+	# La récompense entre aussi dans la page « Infos et rumeurs » du journal, pour pouvoir la relire (titre : « Aldric : information »).
+	if joueur.has_method(&"ajouter_info"):
+		joueur.call(&"ajouter_info", "%s : %s" % [_nom.text, etiquette.to_lower()], texte)
 
 
-# Le joueur quitte (en maintenant B, ou avec « Partir ») : le PNJ dit au revoir. L'état est gardé.
+# Lecture de pensées : la pensée dépend de l'endroit de la conversation où se trouve le joueur (un indice sur la bonne réponse).
+# La première lecture de chaque pensée coûte de la magie ; la relire est gratuit. La pensée s'affiche, puis on revient à l'écran d'avant.
+func _lire_pensee() -> void:
+	var cle := "general"
+	var pensee := String(_donnees.get("pensee", ""))
+	if int(_etat["theme"]) >= 0:
+		var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
+		var tour: Dictionary = theme["tours"].get(String(_etat["tour"]), {})
+		var du_tour := String(tour.get("pensee", ""))
+		if du_tour != "":
+			pensee = du_tour
+			cle = "%d:%s" % [int(_etat["theme"]), String(_etat["tour"])]
+	if pensee == "":
+		return
+	var lues: Array = _etat["pensees"]
+	if not lues.has(cle):
+		# Une pensée jamais lue : elle coûte de la magie.
+		if joueur.has_method(&"depenser_magie") and not bool(joueur.call(&"depenser_magie", float(_reglage(&"cout_lecture_pensee", 10.0)))):
+			return
+		lues.append(cle)
+	# On garde l'écran actuel pour y revenir.
+	var etait_menu := _phase == Phase.MENU
+	var texte_avant := _texte.text
+	var texte_visible := _texte.visible
+	var apres_avant := _apres_texte
+	var options_avant := _options
+	var au_choix_avant := _au_choix
+	var choix_avant := _choix
+	var retour := func() -> void:
+		_en_pensee = false
+		if etait_menu:
+			_afficher_menu(options_avant, au_choix_avant, texte_avant if texte_visible else "")
+			_choix = choix_avant
+			_dessiner_menu()
+		else:
+			_afficher_texte(texte_avant, apres_avant)
+			_affichees = float(_texte.get_total_character_count())
+			_texte.visible_characters = -1
+	_en_pensee = true
+	_delai = 0.0
+	_afficher_texte(pensee, retour, true)
+
+
+func _reglage(nom: StringName, defaut: Variant) -> Variant:
+	if joueur == null:
+		return defaut
+	var valeur: Variant = joueur.get(nom)
+	return defaut if valeur == null else valeur
+
+
+# Le joueur quitte (en maintenant B, ou avec « Partir ») : le PNJ dit au revoir.
+# On garde les thèmes réussis ou fermés ; la prochaine fois, la conversation repart de son début (accueil, thèmes).
 func _partir() -> void:
 	_en_conversation = false
 	_temps_quitter = 0.0
+	_etat["theme"] = -1
+	_etat["tour"] = ""
+	_etat["visite"] = false
 	var au_revoir := String(_donnees.get("au_revoir", ""))
 	_afficher_texte(au_revoir if au_revoir != "" else "À bientôt.", _fermer)
 
@@ -220,6 +320,7 @@ func _commencer(pnj: Node, nom: String) -> void:
 	_delai = 0.0
 	_temps = 0.0
 	_temps_quitter = 0.0
+	_en_pensee = false
 	_nom.text = nom
 	_nom.visible = nom != ""
 	_couche.visible = true
@@ -271,6 +372,10 @@ func _construire() -> void:
 	_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(_nom)
 
+	var police := SystemFont.new()
+	police.font_italic = true
+	_police_pensee = police
+
 	_texte = Label.new()
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.add_theme_font_size_override(&"font_size", 26)
@@ -295,7 +400,17 @@ func _construire() -> void:
 	colonne.add_child(_suite)
 
 
-func _afficher_texte(texte: String, suite: Callable) -> void:
+# Le texte d'une pensée a une autre couleur et une police penchée.
+func _style_texte(pensee: bool) -> void:
+	_texte.add_theme_color_override(&"font_color", COULEUR_PENSEE if pensee else COULEUR_TEXTE)
+	if pensee and _police_pensee != null:
+		_texte.add_theme_font_override(&"font", _police_pensee)
+	else:
+		_texte.remove_theme_font_override(&"font")
+
+
+func _afficher_texte(texte: String, suite: Callable, pensee: bool = false) -> void:
+	_style_texte(pensee)
 	_phase = Phase.TEXTE
 	_apres_texte = suite
 	_menu.visible = false
@@ -308,6 +423,7 @@ func _afficher_texte(texte: String, suite: Callable) -> void:
 
 # Les choix s'affichent sous le texte (titre) ; ceux qui sont grisés ne se choisissent pas.
 func _afficher_menu(options: Array[Dictionary], au_choix: Callable, titre: String) -> void:
+	_style_texte(false)
 	_phase = Phase.MENU
 	_options = options
 	_au_choix = au_choix
@@ -380,6 +496,10 @@ func _physics_process(delta: float) -> void:
 		else:
 			_temps_quitter = 0.0
 	if _delai < DELAI_AVANT_VALIDATION:
+		return
+	# Croix haut : lire les pensées du PNJ, à tout moment de la conversation.
+	if _en_conversation and not _en_pensee and Input.is_action_just_pressed(&"vision"):
+		_lire_pensee()
 		return
 	if _phase == Phase.MENU:
 		_gerer_menu()
