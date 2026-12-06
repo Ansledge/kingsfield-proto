@@ -225,6 +225,42 @@ use_collision = true
 size = Vector3(3, 3, 0.3)
 material = SubResource("StandardMaterial3D_atelier")
 
+[node name="MurDeSaut2" type="CSGBox3D" parent="AtelierEscalade" unique_id=212973164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.6, 5.8)
+use_collision = true
+size = Vector3(3, 3, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
+[node name="MurDeSaut3" type="CSGBox3D" parent="AtelierEscalade" unique_id=883576053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 1.6500001, 5.8)
+use_collision = true
+size = Vector3(1, 3.1000001, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
+[node name="MurDeSaut4" type="CSGBox3D" parent="AtelierEscalade" unique_id=975209611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 1.7, 5.8)
+use_collision = true
+size = Vector3(1, 3.2, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
+[node name="MurDeSaut5" type="CSGBox3D" parent="AtelierEscalade" unique_id=890354173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 1.75, 5.8)
+use_collision = true
+size = Vector3(1, 3.3, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
+[node name="MurDeSaut6" type="CSGBox3D" parent="AtelierEscalade" unique_id=393209638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 1.8000001, 5.8)
+use_collision = true
+size = Vector3(1, 3.4, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
+[node name="MurDeSaut7" type="CSGBox3D" parent="AtelierEscalade" unique_id=1531785286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 1.85, 5.8)
+use_collision = true
+size = Vector3(1, 3.5, 0.3)
+material = SubResource("StandardMaterial3D_atelier")
+
 [node name="SalleEscalade" type="Node3D" parent="." unique_id=300795700]
 
 [node name="Sol" type="CSGBox3D" parent="SalleEscalade" unique_id=145524013]

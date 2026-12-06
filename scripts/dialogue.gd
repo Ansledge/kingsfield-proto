@@ -20,6 +20,8 @@ const DELAI_AVANT_VALIDATION := 0.2
 const DUREE_QUITTER := 0.6  # temps de maintien de B pour quitter
 const FICHIER_PROFILS := "res://dialogues/profils.txt"
 const COULEUR_TEXTE := Color(0.97, 0.94, 0.85)
+const SEUIL_STICK_CRAN := 0.6  # le stick doit être poussé à ce point pour faire un cran
+const SEUIL_STICK_RETOUR := 0.3  # et revenir sous ce point pour repartir d'un nouveau cran
 const COULEUR_PENSEE := Color(0.62, 0.8, 1.0)
 # La stat du joueur qui aide chaque ton (le neutre n'en a pas).
 const STAT_DU_TON := {
@@ -56,6 +58,8 @@ var _memoire: Dictionary = {}  # l'état de la conversation de chaque PNJ (pour 
 var _temps_quitter := 0.0
 var _profils: Dictionary = {}
 var _en_pensee := false
+var _sens_menu := 0  # sens du stick dans la liste : -1 haut, 1 bas, 0 au centre, 2 = attendre que le stick revienne au centre
+var _attente_cran := 0.0
 var _police_pensee: Font
 
 
@@ -425,6 +429,7 @@ func _afficher_texte(texte: String, suite: Callable, pensee: bool = false) -> vo
 func _afficher_menu(options: Array[Dictionary], au_choix: Callable, titre: String) -> void:
 	_style_texte(false)
 	_phase = Phase.MENU
+	_sens_menu = 2  # si le stick est déjà poussé à l'ouverture, on attend qu'il revienne au centre
 	_options = options
 	_au_choix = au_choix
 	_choix = 0
@@ -502,7 +507,7 @@ func _physics_process(delta: float) -> void:
 		_lire_pensee()
 		return
 	if _phase == Phase.MENU:
-		_gerer_menu()
+		_gerer_menu(delta)
 		return
 	if not (Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir")):
 		return
@@ -514,17 +519,36 @@ func _physics_process(delta: float) -> void:
 	_apres_texte.call()
 
 
-func _gerer_menu() -> void:
-	var haut := Input.is_action_just_pressed(&"avancer") or Input.is_action_just_pressed(&"ui_up")
-	var bas := Input.is_action_just_pressed(&"reculer") or Input.is_action_just_pressed(&"ui_down")
-	if haut != bas:
-		var sens := 1 if bas else -1
-		for _i in _options.size():
-			_choix = wrapi(_choix + sens, 0, _options.size())
-			if bool(_options[_choix]["actif"]):
-				break
-		_dessiner_menu()
-	elif Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir"):
+# La sélection avance par crans : un cran dès qu'on pousse le stick (ou la croix), puis, si on le maintient,
+# un autre cran après un délai (un peu long, pour pouvoir s'arrêter sur un choix précis). Il faut ramener
+# le stick vers le centre pour repartir d'un nouveau cran.
+func _gerer_menu(delta: float) -> void:
+	var axe := Input.get_axis(&"avancer", &"reculer")
+	var axe_ui := Input.get_axis(&"ui_up", &"ui_down")
+	if absf(axe_ui) > absf(axe):
+		axe = axe_ui
+	if absf(axe) < SEUIL_STICK_RETOUR:
+		_sens_menu = 0
+	elif absf(axe) >= SEUIL_STICK_CRAN:
+		var sens := 1 if axe > 0.0 else -1
+		var faire_un_cran := false
+		if sens != _sens_menu:
+			# Premier cran, ou nouveau sens (sauf juste après l'ouverture de la liste : il faut d'abord lâcher le stick).
+			faire_un_cran = _sens_menu != 2
+			_sens_menu = sens if _sens_menu != 2 else 2
+			_attente_cran = float(_reglage(&"delai_premier_cran_dialogue", 0.5))
+		elif _sens_menu != 2:
+			_attente_cran -= delta
+			if _attente_cran <= 0.0:
+				faire_un_cran = true
+				_attente_cran = float(_reglage(&"delai_cran_dialogue", 0.35))
+		if faire_un_cran:
+			for _i in _options.size():
+				_choix = wrapi(_choix + sens, 0, _options.size())
+				if bool(_options[_choix]["actif"]):
+					break
+			_dessiner_menu()
+	if Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir"):
 		if bool(_options[_choix]["actif"]):
 			_au_choix.call(_choix)
 

@@ -308,6 +308,12 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 ## Dextérité (0 à 10). Aide le ton trompeur en dialogue.
 @export_range(0, 10, 1) var stat_dexterite := 3
 
+@export_group("Dialogue")
+## Choix dans les listes de dialogue, en maintenant le stick ou la croix : temps (secondes) avant que la sélection avance toute seule d'un cran. Plus grand = plus facile de s'arrêter sur un choix précis.
+@export_range(0.1, 2.0, 0.05) var delai_premier_cran_dialogue := 0.5
+## Choix dans les listes de dialogue, stick maintenu : temps (secondes) entre deux crans ensuite.
+@export_range(0.1, 2.0, 0.05) var delai_cran_dialogue := 0.35
+
 @export_group("Vie")
 ## Points de vie maximum du joueur.
 @export_range(1, 500, 1) var points_de_vie_max := 100
@@ -423,6 +429,7 @@ var _hissage_bas := false
 var _plafond_bas_au_rebord := false
 var _haut_rebord := INF  # hauteur du dessus du rebord visé (INF = inconnue)
 var _montee_hissage := 1.6  # de combien on monte pendant ce hissage
+var _y_depart_hissage := 0.0  # hauteur du joueur au début du hissage (pour savoir de combien il est vraiment monté)
 var _temps_glissade := -1.0
 var _temps_bruit_course := 0.0
 var _temps_bruit_marche := 0.0
@@ -714,6 +721,9 @@ func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
 	if dessus.is_empty():
 		return false
 	var haut: float = dessus["position"].y
+	# Le mur continue juste au-dessus (blocs empilés) : ce n'est pas le vrai haut du rebord.
+	if _mur_continue_au_dessus(impact, haut):
+		return false
 	_haut_rebord = haut
 	# Assez de place au-dessus du rebord pour un joueur accroupi, au bord et un peu plus loin.
 	for decalage: float in [0.15, 0.6]:
@@ -745,9 +755,22 @@ func _est_un_rebord_debout(impact: Dictionary) -> bool:
 	requete.exclude = [get_rid()]
 	var dessus := get_world_3d().direct_space_state.intersect_ray(requete)
 	if not dessus.is_empty() and dessus["normal"].y > 0.7:
+		# Le mur continue juste au-dessus (blocs empilés) : ce n'est pas le vrai haut du rebord.
+		if _mur_continue_au_dessus(impact, dessus["position"].y):
+			return false
 		_haut_rebord = dessus["position"].y
 		return true
 	return false
+
+
+# Vrai si, juste au-dessus de ce haut de bloc, la même paroi continue (deux blocs empilés qui forment un seul mur).
+func _mur_continue_au_dessus(impact: Dictionary, haut: float) -> bool:
+	var normale: Vector3 = impact["normal"]
+	var plus_haut := _lancer_rayon_mur(haut + 0.1 - global_position.y, -normale)
+	if plus_haut.is_empty():
+		return false
+	var ecart: float = ((plus_haut["position"] as Vector3) - (impact["position"] as Vector3)).dot(normale)
+	return absf(ecart) < 0.2
 
 
 # Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans couteau.
@@ -815,7 +838,8 @@ func _lancer_hissage(direction: Vector3, impact := {}) -> void:
 	_montee_hissage = hauteur_hissage
 	if _haut_rebord != INF:
 		var pieds := global_position.y - hauteur_debout * 0.5
-		_montee_hissage = clampf(_haut_rebord - pieds + 0.15, 0.3, hauteur_hissage)
+		# Pas de plafond à "Hauteur Hissage" ici : un rebord détecté plus haut que ça doit quand même être atteint d'un seul hissage.
+		_montee_hissage = clampf(_haut_rebord - pieds + 0.15, 0.3, maxf(hauteur_hissage, 2.5))
 	_haut_rebord = INF
 	# Point d'arrivée sur le rebord : un peu au delà du bord, là où le rayon a touché. Le joueur y va tout droit,
 	# même sur un coin ou si le stick est relâché (il ne glisse plus le long des deux faces).
@@ -833,6 +857,7 @@ func _lancer_hissage(direction: Vector3, impact := {}) -> void:
 		_accroupi_manette = true
 	velocity = Vector3.ZERO
 	_direction_hissage = direction
+	_y_depart_hissage = global_position.y
 	_temps_hissage = 0.0
 
 
@@ -1378,8 +1403,15 @@ func _physics_process(delta: float) -> void:
 			_poussee_hissage = DUREE_POUSSEE_HISSAGE
 		else:
 			var avancement := _temps_hissage / duree_hissage
-			velocity.y = _montee_hissage / (duree_hissage * 0.6) if avancement < 0.6 else 0.0
-			var avance := _vitesse_avance_hissage if avancement >= 0.45 else 0.0
+			# On monte jusqu'à avoir vraiment gagné toute la hauteur (même si quelque chose nous retient un instant),
+			# et on n'avance vers le rebord qu'une fois les pieds au niveau de son dessus : pas de poussée contre le mur
+			# pendant qu'on est encore trop bas (sinon la montée peut se bloquer et il faut se hisser une seconde fois).
+			var monte := global_position.y - _y_depart_hissage
+			var reste := _montee_hissage - monte
+			var vitesse_montee := _montee_hissage / (duree_hissage * 0.6)
+			velocity.y = clampf(reste / maxf(delta, 0.001), 0.0, vitesse_montee)
+			var pieds_au_niveau := monte >= _montee_hissage - 0.15
+			var avance := _vitesse_avance_hissage if (avancement >= 0.45 and pieds_au_niveau) else 0.0
 			var direction_avance := _vers_cible_hissage(delta, avance)
 			velocity.x = direction_avance.x
 			velocity.z = direction_avance.z
