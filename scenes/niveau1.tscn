@@ -2013,7 +2013,8 @@ butin = 3
 couleur_repos = Color(0.55, 0.42, 0.3, 1)
 apparence = 3
 nom_pnj = "Serviteur"
-repliques = "Je ne devrais pas vous parler. Les gardes surveillent la cour.\nSi vous cherchez la sortie, elle n'est pas par ici."
+repliques = "Je ne devrais pas vous parler. Les gardes surveillent la cour.
+Si vous cherchez la sortie, elle n'est pas par ici."
 
 [node name="Poste" parent="Ennemis/ArcheCour/CivilCour" index="1" unique_id=884904259]
 heure = 0.0

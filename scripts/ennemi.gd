@@ -94,6 +94,10 @@ const ANGLE_IMPACT := -55.0
 @export_range(0.0, 120.0, 5.0) var limite_tete := 70.0
 ## Vitesse de rotation de la tête (degrés par seconde).
 @export_range(30.0, 720.0, 10.0) var vitesse_tete := 240.0
+## Méfiant, en recherche ou alerté, sa tête se lève ou se baisse aussi pour garder le joueur en face, jusqu'à cet angle (degrés) vers le haut et vers le bas. Les limites de vue en hauteur suivent la tête. 0 = la tête ne s'incline pas.
+@export_range(0.0, 60.0, 5.0) var limite_tete_verticale := 25.0
+## Vitesse à laquelle la tête se lève ou se baisse (degrés par seconde).
+@export_range(30.0, 360.0, 10.0) var vitesse_tete_verticale := 120.0
 ## Avec les lunettes de vision du joueur, la zone de vue s'affiche raccourcie à cette longueur (mètres) et s'estompe en bout, pour ne pas remplir l'écran. L'angle et la direction restent fidèles. La touche L et l'éditeur montrent toujours la vraie portée.
 @export_range(2.0, 30.0, 0.5) var portee_cone_lunettes := 6.0
 ## Multiplicateur de la portée de vue en pleine nuit (1 = la nuit ne change rien, 0.5 = moitié moins loin). La transition suit le coucher et le lever du soleil.
@@ -315,6 +319,7 @@ var _cone2: MeshInstance3D
 var _cone3: MeshInstance3D
 var _tete: Node3D  # la tête (bloc clair + visière), qui peut se tourner seule
 var _tete_yaw := 0.0  # rotation de la tête par rapport au corps (radians)
+var _tete_pitch := 0.0  # inclinaison de la tête, positive = elle regarde vers le haut (radians)
 var _regard_poste := 0.0  # angle que la tête doit prendre à son poste (radians)
 var _regard_poste_actif := false
 var _surprise_restante := 0.0  # civil : temps restant à regarder le joueur après un sursaut
@@ -755,6 +760,8 @@ func _creer_cone() -> void:
 	materiau3.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau3.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_cone3.material_override = materiau3
+	# Placée à hauteur des yeux : elle s'incline avec la tête autour des yeux.
+	_cone3.position = Vector3(0.0, 0.6, 0.0)
 	add_child(_cone3)
 	_mettre_a_jour_cone()
 
@@ -814,7 +821,7 @@ func _limites_hauteur(angle_degres: float, portee: float) -> ArrayMesh:
 	var outil := SurfaceTool.new()
 	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var demi_angle := deg_to_rad(angle_degres)
-	var yeux := Vector3(0.0, 0.6, 0.0)
+	var yeux := Vector3.ZERO
 	var segments := 16
 	for elevation in [deg_to_rad(angle_vision_haut), -deg_to_rad(angle_vision_bas)]:
 		for i in segments:
@@ -1678,7 +1685,8 @@ func _voit_le_joueur(vers: Vector3) -> bool:
 	if not _repere:
 		var ecart := cible - origine
 		var plat := Vector2(ecart.x, ecart.z).length()
-		var elevation := rad_to_deg(atan2(ecart.y, maxf(plat, 0.001)))
+		# La tête inclinée déplace les limites : on compte l'angle par rapport à son regard.
+		var elevation := rad_to_deg(atan2(ecart.y, maxf(plat, 0.001)) - _tete_pitch)
 		if elevation > angle_vision_haut or -elevation > angle_vision_bas:
 			return false
 	var requete := PhysicsRayQueryParameters3D.create(origine, cible)
@@ -2539,6 +2547,21 @@ func _mettre_a_jour_tete(delta: float) -> void:
 			if _est_civil() and _surprise_restante <= 0.0 and absf(angle) > limite:
 				suit_joueur = false
 				cible = 0.0
+	# Inclinaison : seulement s'il s'intéresse au joueur, jamais en routine (les limites de vue en hauteur restent alors celles du réglage).
+	var cible_pitch := 0.0
+	if suit_joueur and limite_tete_verticale > 0.0:
+		var point_haut := _point_vise_joueur() if _repere else _point_regard
+		var ecart_v := point_haut - (global_position + Vector3(0.0, 0.6, 0.0))
+		var plat_v := Vector2(ecart_v.x, ecart_v.z).length()
+		var limite_v := deg_to_rad(limite_tete_verticale)
+		cible_pitch = clampf(atan2(ecart_v.y, maxf(plat_v, 0.001)), -limite_v, limite_v)
+	var avant_pitch := _tete_pitch
+	_tete_pitch = move_toward(_tete_pitch, cible_pitch, deg_to_rad(vitesse_tete_verticale) * delta)
+	if _tete_pitch != avant_pitch:
+		if _tete != null:
+			_tete.rotation.x = _tete_pitch
+		if _cone3 != null:
+			_cone3.rotation.x = _tete_pitch
 	var avant := _tete_yaw
 	if not suit_joueur and _regard_poste_actif and limite_tete > 0.0:
 		# Balayage tranquille de la tête, avec le même adoucissement que le pivot du corps.
