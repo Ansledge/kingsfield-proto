@@ -339,6 +339,51 @@ func _gerer_choix_piece(delta: int) -> void:
         _rafraichir()
 
 
+# « 60 / 100 » : la jauge du palier en cours, ou « maîtrisée » quand tous les paliers sont atteints.
+func _jauge_courte(piece) -> String:
+    if int(_joueur.call(&"palier_atteint", piece)) >= piece.paliers.size():
+        return "maîtrisée"
+    var jauge: Vector2i = _joueur.call(&"jauge_maitrise", piece)
+    return "%d / %d" % [jauge.x, jauge.y]
+
+
+# « Vigueur +1, Force +1 » : les stats d'un bonus.
+func _texte_bonus(bonus) -> String:
+    if bonus == null:
+        return "aucun bonus"
+    var morceaux: Array[String] = []
+    for entree in _STATS:
+        var valeur := int(bonus.get(String(entree[0])))
+        if valeur != 0:
+            morceaux.append("%s %+d" % [entree[1], valeur])
+    return ", ".join(morceaux) if not morceaux.is_empty() else "aucun bonus"
+
+
+# Description, maîtrise (jauge, paliers et leurs bonus permanents) et passive d'une pièce.
+func _texte_cadre_piece(piece) -> String:
+    var lignes: Array[String] = []
+    if str(piece.description) != "":
+        lignes.append(str(piece.description))
+    if not piece.paliers.is_empty():
+        var atteint := int(_joueur.call(&"palier_atteint", piece))
+        lignes.append("")
+        lignes.append("Maîtrise : " + _jauge_courte(piece))
+        for i in piece.paliers.size():
+            var palier = piece.paliers[i]
+            var ligne := "Palier %d (%d pts) : %s" % [i + 1, int(palier.points_requis), _texte_bonus(palier.bonus_permanent)]
+            if i < atteint:
+                ligne += "  (atteint)"
+            lignes.append(ligne)
+        if str(piece.passive_nom) != "":
+            if atteint >= 1:
+                var suite := "permanente" if atteint >= piece.paliers.size() else "active quand portée"
+                lignes.append("Passive : %s (%s)" % [piece.passive_nom, suite])
+                lignes.append(str(piece.passive_description))
+            else:
+                lignes.append("Passive : ??? (palier 1)")
+    return "\n".join(lignes)
+
+
 func _ligne_titre(texte: String, actif: bool) -> Label:
     var ligne := Label.new()
     ligne.text = ("> " if actif else "   ") + texte
@@ -360,6 +405,8 @@ func _rafraichir_equipement() -> void:
         for i in 6:
             var portee = portees[i]
             var texte: String = str(noms[i]) + " : " + (portee.nom if portee != null else "vide")
+            if portee != null and not portee.paliers.is_empty():
+                texte += "   " + _jauge_courte(portee)
             _equip_liste.add_child(_ligne_titre(texte, i == _equip_slot))
     else:
         # La liste des emplacements est remplacée par les pièces disponibles pour l'emplacement choisi.
@@ -380,7 +427,7 @@ func _rafraichir_equipement() -> void:
                 _cadre_texte.text = "Laisser l'emplacement vide. La pièce retourne dans le sac."
             else:
                 _cadre_nom.text = str(survol.nom)
-                _cadre_texte.text = str(survol.description)
+                _cadre_texte.text = _texte_cadre_piece(survol)
     # Colonne de gauche : le niveau, puis seulement les 8 stats, avec l'aperçu du changement quand on survole une pièce.
     var niveau_ligne := _ligne_titre("Niveau %d" % int(_joueur.get(&"niveau")), false)
     niveau_ligne.text = "Niveau %d   (XP %d / %d)" % [int(_joueur.get(&"niveau")), int(_joueur.get(&"xp")), int(_joueur.call(&"xp_pour_niveau_suivant"))]

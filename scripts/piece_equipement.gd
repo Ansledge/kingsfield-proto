@@ -30,6 +30,16 @@ const NOMS_EMPLACEMENTS := ["Arme dominante", "Arme main gauche", "Armure", "Tê
 @export var passive_nom: String = ""
 ## Ce que fait la passive, affiché au joueur.
 @export_multiline var passive_description: String = ""
+## L'effet de la passive en jeu. Active quand le palier 1 est atteint et que la pièce est portée, ou en permanence quand tous les paliers sont atteints. Les effets de plusieurs passives s'additionnent.
+@export_enum("Aucun", "Dégâts du coup d'épée", "Bruit des déplacements", "Efficacité des soins", "Régénération d'endurance") var passive_effet := 0
+## Force de l'effet en pourcentage (par exemple 20 = +20 % de dégâts, ou -20 % de bruit).
+@export_range(0.0, 100.0, 1.0) var passive_valeur := 10.0
+
+# Les numéros des effets de passive (même ordre que la liste ci-dessus).
+const EFFET_DEGATS_EPEE := 1
+const EFFET_BRUIT := 2
+const EFFET_SOINS := 3
+const EFFET_REGEN_ENDURANCE := 4
 
 
 func nombre_paliers() -> int:

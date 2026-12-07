@@ -340,6 +340,9 @@ var pieces_portees: Array[PieceEquipement] = [null, null, null, null, null, null
 ## Pour tester : la touche F9 donne cette quantité d'XP. 0 = désactivé.
 @export_range(0, 1000, 10) var xp_touche_test := 50
 
+## Multiplie les points de maîtrise gagnés (pour tester vite : 5.0 ou 10.0). Les points ont les mêmes sources et les mêmes valeurs que l'XP.
+@export_range(0.1, 20.0, 0.1) var multiplicateur_points := 1.0
+
 ## XP gagnée pour chaque ennemi neutralisé (une fois par ennemi).
 @export_range(0, 500, 5) var xp_neutralisation := 30
 ## XP gagnée en volant un objet dans la poche d'un ennemi debout.
@@ -361,6 +364,8 @@ var pieces_portees: Array[PieceEquipement] = [null, null, null, null, null, null
 
 var niveau := 1
 var xp := 0
+# Maîtrise : les points gagnés par chaque pièce (pièce -> points). Une pièce garde ses points même quand elle est retirée.
+var maitrise: Dictionary = {}
 
 @export_group("Effet des stats")
 ## Valeur de stat pour laquelle les réglages du jeu sont ceux d'aujourd'hui. Au-dessus, le joueur dépasse ces réglages, en dessous il reste en deçà.
@@ -394,7 +399,7 @@ var magie_max_reelle: float:
 		return maxf(10.0, magie_max + float(stat_totale(&"intelligence") - stat_reference) * magie_par_point_intelligence)
 var degats_coup_reels: float:
 	get:
-		return float(degats_coup) * maxf(0.1, 1.0 + float(stat_totale(&"force") - stat_reference) * degats_epee_pourcent_par_force / 100.0)
+		return float(degats_coup) * maxf(0.1, 1.0 + float(stat_totale(&"force") - stat_reference) * degats_epee_pourcent_par_force / 100.0) * (1.0 + _bonus_passive(PieceEquipement.EFFET_DEGATS_EPEE) / 100.0)
 # Les durées des outils, corrigées par la Dextérité (jamais moins de 20 % de la durée de référence).
 var _facteur_duree_dexterite: float:
 	get:
@@ -428,7 +433,7 @@ var vitesse_esquive_reelle: float:
 # Les bruits du déplacement, corrigés par l'Agilité (jamais moins de 20 % du rayon de référence). Plus d'Agilité = plus discret.
 var _facteur_bruit_agilite: float:
 	get:
-		return maxf(0.2, 1.0 - float(stat_totale(&"agilite") - stat_reference) * bruit_pourcent_par_agilite / 100.0)
+		return maxf(0.2, 1.0 - float(stat_totale(&"agilite") - stat_reference) * bruit_pourcent_par_agilite / 100.0) * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT) / 100.0)
 var rayon_bruit_glissade_reel: float:
 	get:
 		return rayon_bruit_glissade * _facteur_bruit_agilite
@@ -809,7 +814,7 @@ func _regenerer_endurance(delta: float) -> void:
 	if _delai_regeneration > 0.0:
 		_delai_regeneration -= delta
 		return
-	endurance = minf(endurance + vitesse_regeneration * delta, endurance_max_reelle)
+	endurance = minf(endurance + vitesse_regeneration * (1.0 + _bonus_passive(PieceEquipement.EFFET_REGEN_ENDURANCE) / 100.0) * delta, endurance_max_reelle)
 	_hud.mettre_a_jour_endurance(endurance, endurance_max_reelle)
 
 
@@ -1355,6 +1360,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Test : F9 donne de l'XP.
 	if xp_touche_test > 0 and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
 		gagner_xp(xp_touche_test)
+		return
+	# Test : F10 donne seulement des points de maîtrise.
+	if xp_touche_test > 0 and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
+		gagner_points(xp_touche_test)
 		return
 	if lecture_active:
 		# Une note est ouverte : le joueur ne regarde plus autour de lui.
@@ -2066,6 +2075,7 @@ func _utiliser_objet(type_objet: int) -> void:
 		return
 	_sac[type_objet] -= 1
 	var soin := soin_petite_potion if type_objet == 0 else soin_grande_potion
+	soin = roundi(soin * (1.0 + _bonus_passive(PieceEquipement.EFFET_SOINS) / 100.0))
 	points_de_vie = mini(points_de_vie + soin, vie_max_reelle)
 	_mettre_a_jour_vie()
 	_hud.flash_soin()
@@ -2896,7 +2906,7 @@ func _poser_epee(delta: float) -> void:
 ## Pour l'instant, c'est la répartition de départ. Plus tard : plus les niveaux, les bonus des pièces portées et les bonus permanents.
 # Stat totale = stat de départ + bonus de base des pièces portées.
 func stat_totale(nom: StringName) -> int:
-	var total := _stat_de_depart(nom) + (niveau - 1)
+	var total := _stat_de_depart(nom) + (niveau - 1) + _bonus_permanent(nom)
 	for piece in pieces_portees:
 		if piece != null and piece.bonus_base != null:
 			total += int(piece.bonus_base.get(String(nom)))
@@ -2905,7 +2915,7 @@ func stat_totale(nom: StringName) -> int:
 
 # Ce que serait la stat si l'emplacement portait cette pièce (null = vide). Sert à l'aperçu avant d'équiper.
 func stat_avec_piece(nom: StringName, emplacement: int, piece: PieceEquipement) -> int:
-	var total := _stat_de_depart(nom) + (niveau - 1)
+	var total := _stat_de_depart(nom) + (niveau - 1) + _bonus_permanent(nom)
 	for i in pieces_portees.size():
 		var p: PieceEquipement = piece if i == emplacement else pieces_portees[i]
 		if p != null and p.bonus_base != null:
@@ -2943,6 +2953,8 @@ func xp_pour_niveau_suivant() -> int:
 
 # Donne de l'XP (multipliée par le réglage). Quand la jauge est pleine : un niveau de plus, donc +1 à toutes les stats.
 func gagner_xp(quantite: int) -> void:
+	# Les mêmes actions donnent aussi des points de maîtrise aux pièces portées.
+	gagner_points(quantite)
 	if niveau >= niveau_max or quantite <= 0:
 		return
 	xp += roundi(quantite * multiplicateur_xp)
@@ -2964,6 +2976,112 @@ func gagner_xp(quantite: int) -> void:
 		endurance = minf(endurance + maxf(endurance_max_reelle - endurance_avant, 0.0), endurance_max_reelle)
 		notifier("Niveau %d atteint : toutes les stats +%d" % [niveau, niveau - niveau_avant], Color(0.55, 0.85, 1.0))
 	_actualiser_barres()
+
+
+# --- Maîtrise des pièces ---
+
+func points_maitrise(piece: PieceEquipement) -> int:
+	return int(maitrise.get(piece, 0))
+
+
+# Nombre de paliers atteints par une pièce.
+func palier_atteint(piece: PieceEquipement) -> int:
+	var points := points_maitrise(piece)
+	var cumul := 0
+	var atteint := 0
+	for palier in piece.paliers:
+		cumul += palier.points_requis
+		if points >= cumul:
+			atteint += 1
+		else:
+			break
+	return atteint
+
+
+# La jauge du palier en cours : (points gagnés dans ce palier, points demandés). (0, 0) si tous les paliers sont atteints.
+func jauge_maitrise(piece: PieceEquipement) -> Vector2i:
+	var points := points_maitrise(piece)
+	var cumul := 0
+	for palier in piece.paliers:
+		if points < cumul + palier.points_requis:
+			return Vector2i(points - cumul, palier.points_requis)
+		cumul += palier.points_requis
+	return Vector2i(0, 0)
+
+
+# Une passive est active si le palier 1 est atteint et que la pièce est portée, ou si tous les paliers sont atteints (permanente).
+func passive_active(piece: PieceEquipement) -> bool:
+	if piece == null or piece.paliers.is_empty():
+		return false
+	var atteint := palier_atteint(piece)
+	if atteint >= piece.paliers.size():
+		return true
+	return atteint >= 1 and pieces_portees.has(piece)
+
+
+# Donne des points de maîtrise à toutes les pièces portées. Un palier atteint débloque son bonus de stats permanent.
+func gagner_points(quantite: int) -> void:
+	if quantite <= 0:
+		return
+	var gain := roundi(quantite * multiplicateur_points)
+	var avant := _maximums()
+	var monte := false
+	for piece in pieces_portees:
+		if piece == null or piece.paliers.is_empty():
+			continue
+		var total := 0
+		for palier in piece.paliers:
+			total += palier.points_requis
+		var anciens := palier_atteint(piece)
+		maitrise[piece] = mini(points_maitrise(piece) + gain, total)
+		var nouveaux := palier_atteint(piece)
+		if nouveaux > anciens:
+			monte = true
+			notifier("Maîtrise : %s, palier %d sur %d" % [piece.nom, nouveaux, piece.paliers.size()], Color(1.0, 0.7, 0.95))
+	if monte:
+		_appliquer_gain_maximums(avant)
+		_actualiser_barres()
+
+
+# Somme (en pourcentage) des passives actives pour un effet donné : pièces portées dont le palier 1 est atteint,
+# et pièces entièrement maîtrisées (même retirées).
+func _bonus_passive(effet: int) -> float:
+	var total := 0.0
+	var vues: Array = []
+	for piece in pieces_portees:
+		if piece != null and not vues.has(piece):
+			vues.append(piece)
+	for cle in maitrise:
+		if not vues.has(cle):
+			vues.append(cle)
+	for piece in vues:
+		if piece.passive_effet == effet and passive_active(piece):
+			total += piece.passive_valeur
+	return total
+
+
+# Total des bonus permanents des paliers atteints, sur toutes les pièces (portées ou non).
+func _bonus_permanent(nom: StringName) -> int:
+	var total := 0
+	for cle in maitrise:
+		var piece: PieceEquipement = cle
+		var atteints := palier_atteint(piece)
+		for i in atteints:
+			var bonus: BonusStats = piece.paliers[i].bonus_permanent
+			if bonus != null:
+				total += int(bonus.get(String(nom)))
+	return total
+
+
+func _maximums() -> Vector3:
+	return Vector3(float(vie_max_reelle), magie_max_reelle, endurance_max_reelle)
+
+
+# Vie, mental et endurance actuels gagnent ce que leur maximum a gagné (sans soin complet).
+func _appliquer_gain_maximums(avant: Vector3) -> void:
+	points_de_vie = mini(points_de_vie + maxi(vie_max_reelle - roundi(avant.x), 0), vie_max_reelle)
+	magie = minf(magie + maxf(magie_max_reelle - avant.y, 0.0), magie_max_reelle)
+	endurance = minf(endurance + maxf(endurance_max_reelle - avant.z, 0.0), endurance_max_reelle)
 
 
 # Redessine les trois barres du HUD (longueur selon le maximum, remplissage selon la valeur actuelle).

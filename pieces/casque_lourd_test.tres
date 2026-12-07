@@ -9,8 +9,21 @@ script = ExtResource("2_bonus")
 force = 2
 vigueur = 1
 
+[sub_resource type="Resource" id="Resource_perm1"]
+script = ExtResource("2_bonus")
+force = 1
+
+[sub_resource type="Resource" id="Resource_palier1"]
+script = ExtResource("2_3mkot")
+bonus_permanent = SubResource("Resource_perm1")
+
 [resource]
 script = ExtResource("1_piece")
 nom = "Casque lourd de test"
 description = "Pièce d'essai : plus de force, moins de vigueur que le casque de test."
 bonus_base = SubResource("Resource_base")
+paliers = Array[ExtResource("2_3mkot")]([SubResource("Resource_palier1")])
+passive_nom = "Coup de massue"
+passive_description = "+15 % de dégâts du coup d'épée."
+passive_effet = 1
+passive_valeur = 15.0
