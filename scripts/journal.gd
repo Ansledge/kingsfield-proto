@@ -351,6 +351,10 @@ func _jauge_courte(piece) -> String:
 
 
 # « Vigueur +1, Force +1 » : les stats d'un bonus.
+# Noms courts des stats, pour les bonus des pièces (le cadre est étroit).
+const _ABREGES := {&"force": "FOR", &"endurance": "END", &"vigueur": "VIG", &"intelligence": "INT", &"dexterite": "DEX", &"agilite": "AGI", &"charisme": "CHA", &"chance": "CHN"}
+
+
 func _texte_bonus(bonus) -> String:
     if bonus == null:
         return "aucun bonus"
@@ -358,7 +362,7 @@ func _texte_bonus(bonus) -> String:
     for entree in _STATS:
         var valeur := int(bonus.get(String(entree[0])))
         if valeur != 0:
-            morceaux.append("%s %+d" % [entree[1], valeur])
+            morceaux.append("%s %+d" % [_ABREGES[entree[0]], valeur])
     return ", ".join(morceaux) if not morceaux.is_empty() else "aucun bonus"
 
 
@@ -431,7 +435,7 @@ func _rafraichir_equipement() -> void:
                 _cadre_nom.text = "Retirer"
                 _cadre_texte.text = "Laisser l'emplacement vide. La pièce retourne dans le sac."
             else:
-                _cadre_nom.text = str(survol.nom)
+                _cadre_nom.text = "%s  (%s)" % [str(survol.nom), _texte_bonus(survol.bonus_base)]
                 _cadre_texte.text = _texte_cadre_piece(survol)
     # Colonne de gauche : le niveau, puis seulement les 8 stats, avec l'aperçu du changement quand on survole une pièce.
     var niveau_ligne := _ligne_titre("Niveau %d" % int(_joueur.get(&"niveau")), false)

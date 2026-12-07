@@ -623,6 +623,9 @@ var _bouche_grappin: Node3D
 var _accroupi_manette := false
 var _penche := Vector2.ZERO  # x : -1 gauche, 1 droite ; y : 0 à 1 vers le haut
 var _penche_actif := false
+var _penche_annule := false  # Y rappuyé pendant la pose gardée : elle est coupée jusqu'à ce qu'on lâche Y
+var _penche_verrou := false  # la pose penchée continue après avoir lâché Y, tant que le stick gauche n'est pas revenu au centre
+var decalage_penche := Vector3.ZERO  # de combien la tête est décalée par la pose penchée (monde) : les ennemis la voient
 var _vision_active := false
 var cache_dans_conduit := false  # invisible au fond d'un conduit (lu par les ennemis)
 var _test_conduit_ms := -100000
@@ -1177,12 +1180,28 @@ func _mettre_a_jour_accroupi(delta: float) -> void:
 # Se pencher : on maintient Y (Alt au clavier) et on pousse le stick gauche vers la gauche, la droite ou le haut.
 # Seule la caméra bouge (le corps reste caché, les ennemis ne te repèrent pas pour ça). Un mur arrête la tête.
 func _mettre_a_jour_penche(delta: float) -> void:
-	_penche_actif = Input.is_action_pressed(&"pencher") and _etat == Etat.REPOS and is_on_floor() \
+	var autorise := _etat == Etat.REPOS and is_on_floor() \
 			and not _accroche and _temps_hissage < 0.0 and not _grappin_actif \
-			and _temps_glissade < 0.0 and _temps_esquive < 0.0 and _tension <= 0.0
+			and _temps_glissade < 0.0 and _temps_esquive < 0.0
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	# Y lance la pose. On peut ensuite lâcher Y : elle dure tant que le stick gauche n'est pas revenu au centre
+	# (on peut alors orienter la caméra au stick droit, bander et tirer penché).
+	# Rappuyer sur Y pendant la pose gardée la coupe : le joueur repart au stick (jusqu'à ce qu'on lâche Y).
+	var y_presse := Input.is_action_pressed(&"pencher")
+	if not y_presse:
+		_penche_annule = false
+	if not autorise:
+		_penche_verrou = false
+	elif Input.is_action_just_pressed(&"pencher") and _penche_verrou:
+		_penche_verrou = false
+		_penche_annule = true
+	elif y_presse and not _penche_annule:
+		_penche_verrou = true
+	elif not y_presse and entree.length() < 0.1:
+		_penche_verrou = false
+	_penche_actif = autorise and not _penche_annule and (y_presse or _penche_verrou)
 	var cible := Vector2.ZERO
 	if _penche_actif:
-		var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
 		cible = Vector2(entree.x, maxf(-entree.y, 0.0))
 	_penche = _penche.lerp(cible, 1.0 - exp(-vitesse_penche * delta))
 	var lateral := _penche.x * penche_distance
@@ -1204,6 +1223,7 @@ func _mettre_a_jour_penche(delta: float) -> void:
 		if not impact_haut.is_empty():
 			haut = minf(haut, maxf(origine.distance_to(impact_haut["position"]) - 0.15, 0.0))
 	camera.position = Vector3(lateral, haut, 0.0)
+	decalage_penche = global_transform.basis * Vector3(lateral, haut, 0.0)
 	camera.rotation.z = -deg_to_rad(penche_angle) * clampf(lateral / maxf(penche_distance, 0.01), -1.0, 1.0)
 
 

@@ -1702,11 +1702,14 @@ func _voit_le_joueur(vers: Vector3) -> bool:
 # (debout comme avant ; accroupi, ça suit la capsule qui raccourcit, donc il ne dépasse pas d'un obstacle).
 func _point_vise_joueur() -> Vector3:
 	var position_joueur := _joueur.global_position
+	# Penché, le joueur sort la tête de sa cachette : le point visé suit sa tête (il peut alors être vu).
+	var decalage = _joueur.get(&"decalage_penche")
+	var tete_penchee: Vector3 = decalage if decalage is Vector3 else Vector3.ZERO
 	var forme_j := _joueur.get(&"forme_joueur") as CollisionShape3D
 	if forme_j != null and forme_j.shape is CapsuleShape3D:
 		var haut := forme_j.global_position.y + (forme_j.shape as CapsuleShape3D).height / 2.0
-		return Vector3(position_joueur.x, haut - 0.5, position_joueur.z)
-	return position_joueur + Vector3(0.0, 0.4, 0.0)
+		return Vector3(position_joueur.x, haut - 0.5, position_joueur.z) + tete_penchee
+	return position_joueur + Vector3(0.0, 0.4, 0.0) + tete_penchee
 
 
 # Les ennemis ne se cachent pas la vue ni le bruit entre eux : leurs corps sont ignorés par les rayons.
