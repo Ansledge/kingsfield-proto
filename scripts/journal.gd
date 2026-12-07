@@ -293,10 +293,13 @@ const _STATS := [
 ]
 
 
-# Les choix possibles pour un emplacement : les pièces du sac qui vont dedans, puis « Retirer » (null) si une pièce est portée.
-# Les armes ne se retirent jamais (on les échange seulement).
+# Les choix possibles pour un emplacement : la pièce portée en premier (pour voir ses bonus et sa passive), puis les pièces du sac
+# qui vont dedans, puis « Retirer » (null) si une pièce est portée. Les armes ne se retirent jamais (on les échange seulement).
 func _options_emplacement(slot: int) -> Array:
     var options: Array = []
+    var portee_ici = _joueur.get(&"pieces_portees")[slot]
+    if portee_ici != null:
+        options.append(portee_ici)
     for piece in _joueur.get(&"pieces_sac"):
         if piece != null and int(piece.emplacement) == slot:
             options.append(piece)
@@ -418,6 +421,8 @@ func _rafraichir_equipement() -> void:
         _equip_liste.add_child(entete)
         for i in options.size():
             var nom_option: String = "Retirer" if options[i] == null else str(options[i].nom)
+            if options[i] != null and options[i] == portees[_equip_slot]:
+                nom_option += " (portée)"
             _equip_liste.add_child(_ligne_titre(nom_option, i == _equip_option))
         if not options.is_empty():
             survol = options[_equip_option]

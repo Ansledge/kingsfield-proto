@@ -321,6 +321,10 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export var pieces_de_depart: Array[PieceEquipement] = []
 ## Pièces possédées au début mais pas portées (le « sac »). On les équipe depuis la page Équipement du journal.
 @export var pieces_sac_depart: Array[PieceEquipement] = []
+## Pièce d'arme dominante portée quand le joueur a l'épée mais aucune pièce dans cet emplacement (case « Possédé » cochée, ou épée ramassée).
+@export var piece_epee_defaut: PieceEquipement = preload("res://pieces/epee_base.tres")
+## Pièce d'arme main gauche portée quand le joueur a le couteau mais aucune pièce dans cet emplacement.
+@export var piece_couteau_defaut: PieceEquipement = preload("res://pieces/couteau_base.tres")
 
 # Le sac : les pièces possédées mais pas portées.
 var pieces_sac: Array[PieceEquipement] = []
@@ -696,6 +700,7 @@ func _ready() -> void:
 	_afficher_objet()
 	_hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
 	_equiper_pieces_de_depart()
+	_equiper_armes_possedees()
 	for piece in pieces_sac_depart:
 		if piece != null:
 			pieces_sac.append(piece)
@@ -1783,7 +1788,7 @@ func _veut_couteau() -> bool:
 
 
 # Appelé par un équipement ramassé (0 épée, 1 couteau, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes).
-func recuperer_equipement(type_equipement: int) -> bool:
+func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -> bool:
 	var deja := false
 	match type_equipement:
 		0:
@@ -1805,7 +1810,18 @@ func recuperer_equipement(type_equipement: int) -> bool:
 			deja = possede_bottes
 			possede_bottes = true
 	var nom: String = NOMS_EQUIPEMENTS[type_equipement]
-	if deja:
+	# Épée et couteau : la pièce d'arme est livrée avec la compétence (la pièce de l'objet si elle est réglée, sinon la pièce de base).
+	if type_equipement == 0 or type_equipement == 1:
+		var livree := piece
+		if livree == null and not deja:
+			livree = piece_epee_defaut if type_equipement == 0 else piece_couteau_defaut
+		var avant := livree != null and not (pieces_sac.has(livree) or pieces_portees.has(livree))
+		_livrer_piece_arme(livree)
+		if avant and pieces_portees.has(livree):
+			nom += " (équipé)"
+		elif avant:
+			nom += " (dans le sac)"
+	if deja and piece == null:
 		annoncer("%s : tu l'as déjà" % nom)
 	else:
 		notifier("Obtenu : %s" % nom)
@@ -3121,9 +3137,38 @@ func retirer_piece(emplacement: int) -> void:
 func ramasser_piece(piece: PieceEquipement) -> bool:
 	if piece == null:
 		return false
+	# Une arme ramassée s'équipe toute seule si l'emplacement d'arme est vide (les autres pièces vont toujours dans le sac).
+	if _est_emplacement_arme(piece.emplacement) and pieces_portees[piece.emplacement] == null:
+		equiper_piece(piece)
+		_recadrer_jauges()
+		notifier("Obtenu : %s (équipée)" % piece.nom)
+		return true
 	pieces_sac.append(piece)
 	notifier("Obtenu : %s (dans le sac)" % piece.nom)
 	return true
+
+
+func _est_emplacement_arme(emplacement: int) -> bool:
+	return emplacement == PieceEquipement.Emplacement.ARME_DOMINANTE or emplacement == PieceEquipement.Emplacement.ARME_GAUCHE
+
+
+# Au départ : si le joueur possède l'épée ou le couteau sans pièce dans l'emplacement, il porte la pièce de base.
+func _equiper_armes_possedees() -> void:
+	if possede_epee and pieces_portees[PieceEquipement.Emplacement.ARME_DOMINANTE] == null and piece_epee_defaut != null:
+		equiper_piece(piece_epee_defaut)
+	if possede_couteau and pieces_portees[PieceEquipement.Emplacement.ARME_GAUCHE] == null and piece_couteau_defaut != null:
+		equiper_piece(piece_couteau_defaut)
+
+
+# Livre la pièce d'arme liée à l'épée ou au couteau ramassé : équipée si l'emplacement est vide, sinon dans le sac.
+func _livrer_piece_arme(piece: PieceEquipement) -> void:
+	if piece == null or pieces_sac.has(piece) or pieces_portees.has(piece):
+		return
+	if pieces_portees[piece.emplacement] == null:
+		equiper_piece(piece)
+		_recadrer_jauges()
+	else:
+		pieces_sac.append(piece)
 
 
 # Si les maximums baissent, vie, endurance et magie ne dépassent pas le nouveau maximum. Ils ne montent pas tout seuls.

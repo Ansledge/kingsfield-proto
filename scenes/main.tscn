@@ -21,6 +21,8 @@
 [ext_resource type="Resource" path="res://pieces/casque_lourd_test.tres" id="31_casque_lourd"]
 [ext_resource type="Resource" path="res://pieces/armure_legere_test.tres" id="32_armure_legere"]
 [ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="33_bracelet"]
+[ext_resource type="Resource" path="res://pieces/epee_lourde_test.tres" id="34_epee_lourde"]
+[ext_resource type="Resource" path="res://pieces/couteau_leger_test.tres" id="35_couteau_leger"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mannequin"]
 radius = 0.45
@@ -420,6 +422,16 @@ identifiant_cle = "bleu"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.9, -8)
 script = ExtResource("30_piecesol")
 piece = ExtResource("31_casque_lourd")
+
+[node name="PieceSolEpeeLourde" type="Area3D" parent="." unique_id=493254701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.9, -8)
+script = ExtResource("30_piecesol")
+piece = ExtResource("34_epee_lourde")
+
+[node name="PieceSolCouteauLeger" type="Area3D" parent="." unique_id=493254702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.9, -8)
+script = ExtResource("30_piecesol")
+piece = ExtResource("35_couteau_leger")
 
 [node name="CoffrePiece" type="StaticBody3D" parent="." unique_id=296600237]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.32, -2)

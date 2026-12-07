@@ -14,6 +14,9 @@ const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision"
         type_equipement = valeur
         _construire_visuel()
 
+## Épée et couteau seulement : la pièce d'arme donnée avec la compétence. Vide = la pièce de base du joueur. Elle s'équipe toute seule si l'emplacement d'arme est vide.
+@export var piece: PieceEquipement = null
+
 ## Une note de tutoriel peut s'afficher juste après avoir ramassé l'équipement, sans que le joueur reprenne la main entre les deux. Vide = pas de note.
 @export_group("Note liée")
 @export var note_titre := ""
@@ -162,7 +165,7 @@ func creer_visuel_focus() -> Node3D:
 
 
 func confirmer_focus(joueur: Node) -> void:
-    if joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", int(type_equipement)):
+    if joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", int(type_equipement), piece):
         # Une note est liée : elle s'ouvre tout de suite, le joueur ne reprend pas la main entre les deux.
         if note_texte.strip_edges() != "":
             var note = load("res://scripts/note.gd").new()
