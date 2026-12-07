@@ -6,6 +6,10 @@
 [ext_resource type="Resource" uid="uid://lrxrf7w5vppp" path="res://pieces/armure_test.tres" id="4_3dhft"]
 [ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="5_we84t"]
 [ext_resource type="Resource" uid="uid://cwc8fhltr4teu" path="res://pieces/casque_test.tres" id="6_eua5o"]
+[ext_resource type="Resource" path="res://pieces/haillons_prisonnier.tres" id="7_haillons"]
+[ext_resource type="Resource" path="res://pieces/bandeau_crasseux.tres" id="8_bandeau"]
+[ext_resource type="Resource" path="res://pieces/fers_brises.tres" id="9_fers"]
+[ext_resource type="Resource" path="res://pieces/plaque_cellule.tres" id="10_plaque"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_joueur"]
 radius = 0.4
@@ -50,7 +54,8 @@ rayon_bruit_tir = 3.5
 rayon_bruit_course = 20.0
 rayon_bruit_marche = 12.0
 rayon_bruit_chute = 20.0
-pieces_de_depart = Array[ExtResource("2_qqscv")]([ExtResource("3_4gral"), ExtResource("4_3dhft"), ExtResource("5_we84t"), ExtResource("6_eua5o")])
+pieces_de_depart = Array[ExtResource("2_qqscv")]([ExtResource("7_haillons"), ExtResource("8_bandeau"), ExtResource("9_fers"), ExtResource("10_plaque")])
+pieces_sac_depart = Array[ExtResource("2_qqscv")]([ExtResource("3_4gral"), ExtResource("4_3dhft"), ExtResource("5_we84t"), ExtResource("6_eua5o")])
 points_de_vie_max = 20
 duree_noir_reapparition = 1.5
 endurance_max = 25.0

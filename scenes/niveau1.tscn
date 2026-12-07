@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://j5d8u6yuipp1"]
 
+[ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="4_3pa2w"]
 [ext_resource type="Script" uid="uid://berybh6o6xagj" path="res://scripts/porte.gd" id="5_porte"]
 [ext_resource type="Script" uid="uid://dbtc50fsu62cm" path="res://scripts/objet_soin.gd" id="9_objet"]
 [ext_resource type="Script" uid="uid://dxfobg36i6ft4" path="res://scripts/interrupteur.gd" id="12_interrupteur"]
@@ -55,6 +56,7 @@ script = ExtResource("15_horloge")
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.099990845, 5.5999994, 4.8999724)
 portee_lunettes = 30.0
+pieces_sac_depart = Array[ExtResource("4_3pa2w")]([])
 
 [node name="ZoneObstacleExemple" type="Area3D" parent="." unique_id=362968226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 9, -91.200005)

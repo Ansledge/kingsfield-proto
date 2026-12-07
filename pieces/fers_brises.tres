@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://cnvo0aro1bxir"]
+
+[ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
+[ext_resource type="Script" uid="uid://dgalkdfwrore7" path="res://scripts/bonus_stats.gd" id="2_bonus"]
+[ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="3_palier"]
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_bonus")
+
+[sub_resource type="Resource" id="Resource_perm1"]
+script = ExtResource("2_bonus")
+force = 1
+
+[sub_resource type="Resource" id="Resource_palier1"]
+script = ExtResource("3_palier")
+points_requis = 50
+bonus_permanent = SubResource("Resource_perm1")
+
+[resource]
+script = ExtResource("1_piece")
+nom = "Fers brisés"
+description = "Des menottes ouvertes qui pendent encore à ton poignet."
+emplacement = 4
+bonus_base = SubResource("Resource_base")
+paliers = Array[ExtResource("3_palier")]([SubResource("Resource_palier1")])
+passive_nom = "Poids des chaînes"
+passive_description = "+5 % de dégâts du coup d'épée."
+passive_effet = 1
+passive_valeur = 5.0
