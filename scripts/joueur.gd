@@ -319,9 +319,48 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_group("Pièces de départ")
 ## Pièces portées au début de la partie (une par emplacement : armure, tête, poignet, accessoire). Si deux pièces visent le même emplacement, la première est gardée. Leurs bonus s'ajoutent aux stats tout de suite.
 @export var pieces_de_depart: Array[PieceEquipement] = []
+## Pièces possédées au début mais pas portées (le « sac »). On les équipe depuis la page Équipement du journal.
+@export var pieces_sac_depart: Array[PieceEquipement] = []
+
+# Le sac : les pièces possédées mais pas portées.
+var pieces_sac: Array[PieceEquipement] = []
 
 # Pièces portées en ce moment : une case par emplacement (dans l'ordre de PieceEquipement.Emplacement), null si vide.
 var pieces_portees: Array[PieceEquipement] = [null, null, null, null, null, null]
+
+@export_group("Niveaux")
+## XP nécessaire pour passer du niveau 1 au niveau 2. Chaque niveau gagné donne +1 à toutes les stats.
+@export_range(10, 2000, 10) var xp_niveau_2 := 100
+## Chaque niveau demande cette fois plus d'XP que le précédent (1.0 = toujours pareil, 1.3 = 30 % de plus à chaque niveau).
+@export_range(1.0, 3.0, 0.05) var croissance_xp_par_niveau := 1.3
+## Niveau maximum. Au maximum, l'XP n'est plus gagnée.
+@export_range(2, 99, 1) var niveau_max := 20
+## Multiplie toute l'XP gagnée (pour tester vite : 5.0 ou 10.0).
+@export_range(0.1, 20.0, 0.1) var multiplicateur_xp := 1.0
+## Pour tester : la touche F9 donne cette quantité d'XP. 0 = désactivé.
+@export_range(0, 1000, 10) var xp_touche_test := 50
+
+## XP gagnée pour chaque ennemi neutralisé (une fois par ennemi).
+@export_range(0, 500, 5) var xp_neutralisation := 30
+## XP gagnée en volant un objet dans la poche d'un ennemi debout.
+@export_range(0, 500, 5) var xp_vol := 20
+## XP gagnée en fouillant un corps.
+@export_range(0, 500, 5) var xp_fouille := 10
+## XP gagnée en lisant une note pour la première fois.
+@export_range(0, 500, 5) var xp_note := 10
+## XP gagnée en obtenant une info ou une rumeur en dialogue.
+@export_range(0, 500, 5) var xp_info := 15
+## XP gagnée en ouvrant un coffre.
+@export_range(0, 500, 5) var xp_coffre := 10
+## XP gagnée en ouvrant une porte à clé.
+@export_range(0, 500, 5) var xp_porte := 10
+## XP gagnée en activant un mécanisme (levier) pour la première fois.
+@export_range(0, 500, 5) var xp_mecanisme := 15
+## XP gagnée en ouvrant une porte secrète pour la première fois.
+@export_range(0, 500, 5) var xp_porte_secrete := 25
+
+var niveau := 1
+var xp := 0
 
 @export_group("Effet des stats")
 ## Valeur de stat pour laquelle les réglages du jeu sont ceux d'aujourd'hui. Au-dessus, le joueur dépasse ces réglages, en dessous il reste en deçà.
@@ -597,11 +636,13 @@ var _journal: CanvasLayer
 ## Appelé par une note lue pour la première fois : elle entre dans le journal.
 func ajouter_note(titre: String, texte: String) -> void:
 	_journal.call(&"ajouter_note", titre, texte)
+	gagner_xp(xp_note)
 
 
 ## Appelé par une conversation : une information ou une rumeur obtenue entre dans la page « Infos et rumeurs » du journal.
 func ajouter_info(titre: String, texte: String) -> void:
 	_journal.call(&"ajouter_info", titre, texte)
+	gagner_xp(xp_info)
 var _direction_esquive := Vector3.ZERO
 
 
@@ -650,6 +691,9 @@ func _ready() -> void:
 	_afficher_objet()
 	_hud.mettre_a_jour_fleches(_fleches, fleches_max, 0.0)
 	_equiper_pieces_de_depart()
+	for piece in pieces_sac_depart:
+		if piece != null:
+			pieces_sac.append(piece)
 	points_de_vie = vie_max_reelle
 	endurance = endurance_max_reelle
 	magie = magie_max_reelle
@@ -1308,6 +1352,10 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Test : F9 donne de l'XP.
+	if xp_touche_test > 0 and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+		gagner_xp(xp_touche_test)
+		return
 	if lecture_active:
 		# Une note est ouverte : le joueur ne regarde plus autour de lui.
 		return
@@ -1781,8 +1829,8 @@ func _actualiser_arme_en_main() -> void:
 
 # Message court au centre de l'écran (utilisé par les coffres).
 # Notification d'objet obtenu, en bas à gauche de l'écran, au dessus de la croix directionnelle.
-func notifier(texte: String) -> void:
-	_hud.afficher_notification(texte)
+func notifier(texte: String, couleur := Color(1.0, 0.9, 0.55)) -> void:
+	_hud.afficher_notification(texte, couleur)
 
 
 func annoncer(texte: String) -> void:
@@ -2848,11 +2896,124 @@ func _poser_epee(delta: float) -> void:
 ## Pour l'instant, c'est la répartition de départ. Plus tard : plus les niveaux, les bonus des pièces portées et les bonus permanents.
 # Stat totale = stat de départ + bonus de base des pièces portées.
 func stat_totale(nom: StringName) -> int:
-	var total := _stat_de_depart(nom)
+	var total := _stat_de_depart(nom) + (niveau - 1)
 	for piece in pieces_portees:
 		if piece != null and piece.bonus_base != null:
 			total += int(piece.bonus_base.get(String(nom)))
 	return total
+
+
+# Ce que serait la stat si l'emplacement portait cette pièce (null = vide). Sert à l'aperçu avant d'équiper.
+func stat_avec_piece(nom: StringName, emplacement: int, piece: PieceEquipement) -> int:
+	var total := _stat_de_depart(nom) + (niveau - 1)
+	for i in pieces_portees.size():
+		var p: PieceEquipement = piece if i == emplacement else pieces_portees[i]
+		if p != null and p.bonus_base != null:
+			total += int(p.bonus_base.get(String(nom)))
+	return total
+
+
+# Ce que fait la stat en ce moment, en clair (affiché dans le journal).
+func effet_stat_texte(nom: StringName) -> String:
+	match nom:
+		&"force":
+			return "Coup d'épée : %d dégâts" % roundi(degats_coup_reels)
+		&"endurance":
+			return "Endurance max : %d" % roundi(endurance_max_reelle)
+		&"vigueur":
+			return "Vie max : %d" % vie_max_reelle
+		&"intelligence":
+			return "Mental max : %d" % roundi(magie_max_reelle)
+		&"dexterite":
+			return "Charge de l'épée : %.2f s" % duree_charge_pleine_reelle
+		&"agilite":
+			return "Marche : %.2f m/s, dash : %.1f" % [vitesse_marche_reelle, vitesse_esquive_reelle]
+	return "Pas encore d'effet"
+
+
+# Donne l'XP d'une action, d'après son réglage (par exemple &"xp_coffre").
+func gagner_xp_action(reglage: StringName) -> void:
+	gagner_xp(int(get(reglage)))
+
+
+# XP nécessaire pour passer au niveau suivant.
+func xp_pour_niveau_suivant() -> int:
+	return roundi(xp_niveau_2 * pow(croissance_xp_par_niveau, niveau - 1))
+
+
+# Donne de l'XP (multipliée par le réglage). Quand la jauge est pleine : un niveau de plus, donc +1 à toutes les stats.
+func gagner_xp(quantite: int) -> void:
+	if niveau >= niveau_max or quantite <= 0:
+		return
+	xp += roundi(quantite * multiplicateur_xp)
+	var monte := false
+	var niveau_avant := niveau
+	var vie_avant := vie_max_reelle
+	var magie_avant := magie_max_reelle
+	var endurance_avant := endurance_max_reelle
+	while niveau < niveau_max and xp >= xp_pour_niveau_suivant():
+		xp -= xp_pour_niveau_suivant()
+		niveau += 1
+		monte = true
+	if niveau >= niveau_max:
+		xp = 0
+	if monte:
+		# Un niveau gagné remplit d'autant la vie, l'endurance et le mental (seulement le gain de maximum, pas un soin complet).
+		points_de_vie = mini(points_de_vie + maxi(vie_max_reelle - vie_avant, 0), vie_max_reelle)
+		magie = minf(magie + maxf(magie_max_reelle - magie_avant, 0.0), magie_max_reelle)
+		endurance = minf(endurance + maxf(endurance_max_reelle - endurance_avant, 0.0), endurance_max_reelle)
+		notifier("Niveau %d atteint : toutes les stats +%d" % [niveau, niveau - niveau_avant], Color(0.55, 0.85, 1.0))
+	_actualiser_barres()
+
+
+# Redessine les trois barres du HUD (longueur selon le maximum, remplissage selon la valeur actuelle).
+func _actualiser_barres() -> void:
+	if _hud == null:
+		return
+	_mettre_a_jour_vie()
+	_hud.mettre_a_jour_endurance(endurance, endurance_max_reelle)
+	_actualiser_barre_magie()
+
+
+# Équipe une pièce du sac. L'ancienne pièce de cet emplacement retourne dans le sac.
+func equiper_depuis_sac(piece: PieceEquipement) -> void:
+	if piece == null or not pieces_sac.has(piece):
+		return
+	pieces_sac.erase(piece)
+	var ancienne := pieces_portees[piece.emplacement]
+	if ancienne != null:
+		pieces_sac.append(ancienne)
+	pieces_portees[piece.emplacement] = piece
+	_recadrer_jauges()
+
+
+# Retire la pièce d'un emplacement (elle retourne dans le sac). Les armes ne se retirent jamais : on les échange seulement.
+func retirer_piece(emplacement: int) -> void:
+	if emplacement == PieceEquipement.Emplacement.ARME_DOMINANTE or emplacement == PieceEquipement.Emplacement.ARME_GAUCHE:
+		return
+	var ancienne := pieces_portees[emplacement]
+	if ancienne == null:
+		return
+	pieces_sac.append(ancienne)
+	pieces_portees[emplacement] = null
+	_recadrer_jauges()
+
+
+# Une pièce ramassée dans le monde entre dans le sac (elle n'est pas équipée toute seule).
+func ramasser_piece(piece: PieceEquipement) -> bool:
+	if piece == null:
+		return false
+	pieces_sac.append(piece)
+	notifier("Obtenu : %s (dans le sac)" % piece.nom)
+	return true
+
+
+# Si les maximums baissent, vie, endurance et magie ne dépassent pas le nouveau maximum. Ils ne montent pas tout seuls.
+func _recadrer_jauges() -> void:
+	points_de_vie = mini(points_de_vie, vie_max_reelle)
+	endurance = minf(endurance, endurance_max_reelle)
+	magie = minf(magie, magie_max_reelle)
+	_actualiser_barres()
 
 
 # Équipe une pièce dans son emplacement. Remplace la pièce déjà portée à cet emplacement.

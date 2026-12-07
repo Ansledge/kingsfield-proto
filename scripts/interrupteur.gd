@@ -93,6 +93,10 @@ func interagir(joueur: Node) -> void:
             ouvertes += 1
     if joueur.has_method(&"annoncer"):
         joueur.call(&"annoncer", "Un mécanisme s'est enclenché" if ouvertes > 0 else "Rien ne se passe")
+    # Première activation : le joueur gagne de l'XP (même si le mécanisme est actionné à distance, au carreau).
+    var joueur_xp := get_tree().get_first_node_in_group(&"joueur")
+    if joueur_xp != null and joueur_xp.has_method(&"gagner_xp_action"):
+        joueur_xp.call(&"gagner_xp_action", &"xp_mecanisme")
 
 
 # Un carreau d'arbalète qui touche le mécanisme l'actionne à distance, comme si on appuyait dessus.

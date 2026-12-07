@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://cyj3lfywy5gxw"]
+
+[ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
+[ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="2_35s5e"]
+[ext_resource type="Script" uid="uid://dgalkdfwrore7" path="res://scripts/bonus_stats.gd" id="2_bonus"]
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_bonus")
+dexterite = 1
+agilite = 2
+
+[resource]
+script = ExtResource("1_piece")
+nom = "Armure légère de test"
+description = "Pièce d'essai : plus agile, moins robuste que l'armure de test."
+emplacement = 2
+bonus_base = SubResource("Resource_base")

@@ -49,6 +49,9 @@ var _croix_donnees := {}
 var _croix_roue := false
 var _message := Label.new()
 var _cles := Label.new()
+var _niveau := Label.new()
+var _fond_xp := ColorRect.new()
+var _barre_xp := ColorRect.new()
 var _heure := Label.new()
 var _tween_message: Tween
 var _conteneur_fleches := Control.new()
@@ -598,6 +601,28 @@ func afficher_heure(texte: String) -> void:
     _heure.position = Vector2(get_viewport().get_visible_rect().size.x - 144.0, 20.0)
 
 
+# Niveau du joueur et petite jauge d'XP sous les barres.
+func mettre_a_jour_xp(niveau: int, xp: int, requis: int, maximum: bool) -> void:
+    if _niveau.get_parent() == null:
+        _fond_xp.color = Color(0.08, 0.06, 0.06, 0.8)
+        _fond_xp.position = Vector2(24.0, 94.0)
+        _fond_xp.size = Vector2(320.0, 5.0)
+        _fond_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        add_child(_fond_xp)
+        _barre_xp.color = Color(0.85, 0.75, 0.35)
+        _barre_xp.position = Vector2(24.0, 94.0)
+        _barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        add_child(_barre_xp)
+        _niveau.position = Vector2(24.0, 100.0)
+        _niveau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _niveau.add_theme_font_size_override(&"font_size", 16)
+        _niveau.add_theme_color_override(&"font_color", Color(0.85, 0.75, 0.35))
+        add_child(_niveau)
+    _niveau.text = "Niveau %d" % niveau if maximum else "Niveau %d   %d / %d" % [niveau, xp, requis]
+    var proportion := 1.0 if maximum else clampf(float(xp) / float(maxi(requis, 1)), 0.0, 1.0)
+    _barre_xp.size = Vector2(320.0 * proportion, 5.0)
+
+
 func afficher_cles(texte: String) -> void:
     if _cles.get_parent() == null:
         _cles.position = Vector2(24.0, 120.0)
@@ -760,7 +785,7 @@ func fermer_focus() -> void:
 var _notifications: VBoxContainer
 
 
-func afficher_notification(texte: String) -> void:
+func afficher_notification(texte: String, couleur := Color(1.0, 0.9, 0.55)) -> void:
     if _notifications == null:
         _notifications = VBoxContainer.new()
         _notifications.anchor_left = 0.0
@@ -778,7 +803,7 @@ func afficher_notification(texte: String) -> void:
     var etiquette := Label.new()
     etiquette.text = texte
     etiquette.add_theme_font_size_override(&"font_size", 22)
-    etiquette.add_theme_color_override(&"font_color", Color(1.0, 0.9, 0.55))
+    etiquette.add_theme_color_override(&"font_color", couleur)
     etiquette.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 1))
     etiquette.add_theme_constant_override(&"outline_size", 6)
     etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE

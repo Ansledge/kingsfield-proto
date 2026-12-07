@@ -124,9 +124,12 @@ func position_focus() -> Vector3:
 
 
 func confirmer_focus(joueur: Node) -> void:
+	var etait_vivant := _vivant()
 	_objet.call(&"confirmer_focus", joueur)
 	# Pris : l'objet s'est supprimé, le corps n'a plus rien à donner.
 	if _objet.is_queued_for_deletion():
+		if joueur.has_method(&"gagner_xp_action"):
+			joueur.call(&"gagner_xp_action", &"xp_vol" if etait_vivant else &"xp_fouille")
 		if _vivant():
 			proprietaire.call(&"butin_pris")
 		queue_free()

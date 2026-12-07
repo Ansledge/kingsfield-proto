@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://c685kdsosv6cs" path="res://scripts/ascenseur.gd" id="24_ascenseur"]
 [ext_resource type="Script" uid="uid://cyipde0sre42a" path="res://scripts/bouton_ascenseur.gd" id="25_bouton"]
 [ext_resource type="Script" uid="uid://c5uvjij3gudrg" path="res://scripts/etape_patrouille.gd" id="30_etape"]
+[ext_resource type="Script" uid="uid://5vn20dq8df0t" path="res://scripts/zone_xp.gd" id="40_zonexp"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -54,6 +55,10 @@ script = ExtResource("15_horloge")
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.099990845, 5.5999994, 4.8999724)
 portee_lunettes = 30.0
+
+[node name="ZoneObstacleExemple" type="Area3D" parent="." unique_id=362968226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 9, -91.200005)
+script = ExtResource("40_zonexp")
 
 [node name="Decor" type="Node3D" parent="." unique_id=800000001]
 

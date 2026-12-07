@@ -4,14 +4,21 @@ const Touches := preload("res://scripts/touches.gd")
 
 # Le journal du joueur : les notes ramassées, à relire quand on veut. Il s'ouvre avec la touche
 # « journal » (J au clavier, Select sur la manette). Le jeu est en pause pendant qu'il est ouvert.
-# Deux pages : « Notes » et « Infos et rumeurs » (ce que les PNJ ont appris au joueur). On change de page
+# Trois pages : « Notes », « Infos et rumeurs » (ce que les PNJ ont appris au joueur) et « Équipement ». On change de page
 # avec gauche / droite ; d'autres pages (objectifs, pouvoirs...) pourront s'ajouter plus tard.
 
 var _joueur: Node
 var _notes: Array = []  # chaque note : {"titre": String, "texte": String}
 var _infos: Array = []  # même format : les informations et rumeurs obtenues en conversation
-var _page := 0  # 0 = Notes, 1 = Infos et rumeurs
-var _choix_pages := [0, 0]
+var _page := 0  # 0 = Notes, 1 = Infos et rumeurs, 2 = Équipement
+var _choix_pages := [0, 0, 0]
+var _equip_mode := 0  # page Équipement : 0 = on choisit un emplacement, 1 = on choisit une pièce pour cet emplacement
+var _equip_slot := 0
+var _equip_option := 0
+var _sens_cran := [0, 0]  # sens du stick (vertical, horizontal) : -1, 1, 0 au centre, 2 = attendre que le stick revienne au centre
+var _attente_cran := [0.0, 0.0]
+const SEUIL_CRAN := 0.6  # le stick doit être poussé à ce point pour faire un cran
+const SEUIL_RETOUR := 0.3  # et revenir sous ce point pour repartir d'un nouveau cran
 var _onglets: Array[Label] = []
 var _ouvert := false
 var _choix := 0
@@ -21,6 +28,11 @@ var _liste: VBoxContainer
 var _titre: Label
 var _texte: Label
 var _vide: Label
+var _equip_liste: VBoxContainer  # page Équipement, colonne de droite : emplacements, ou pièces disponibles
+var _equip_cadre: PanelContainer  # cadre sous la liste des pièces : nom et description de la pièce survolée
+var _cadre_nom: Label
+var _cadre_texte: Label
+var _equip_aide: Label
 
 
 func _init() -> void:
@@ -51,7 +63,7 @@ func est_ouvert() -> bool:
     return _ouvert
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
     if _joueur == null:
         return
     if Input.is_action_just_pressed(&"journal"):
@@ -65,28 +77,74 @@ func _process(_delta: float) -> void:
     # Les touches indiquées dans les textes suivent le périphérique utilisé (clavier ou manette).
     if Touches.manette != _manette_vue:
         _rafraichir()
+    var crans := _lire_crans(delta)
+    # Page Équipement, choix d'une pièce : gauche / droite ne changent pas de page.
+    if _page == 2 and _equip_mode == 1:
+        _gerer_choix_piece(crans.y)
+        return
     # Gauche / droite : changer de page.
-    var delta_page := 0
-    if Input.is_action_just_pressed(&"ui_right") or Input.is_action_just_pressed(&"droite"):
-        delta_page += 1
-    if Input.is_action_just_pressed(&"ui_left") or Input.is_action_just_pressed(&"gauche"):
-        delta_page -= 1
+    var delta_page := crans.x
     if delta_page != 0:
-        var nouvelle := clampi(_page + delta_page, 0, 1)
+        var nouvelle := clampi(_page + delta_page, 0, 2)
         if nouvelle != _page:
             _choix_pages[_page] = _choix
             _page = nouvelle
             _choix = int(_choix_pages[_page])
             _rafraichir()
         return
-    var delta_choix := 0
-    if Input.is_action_just_pressed(&"ui_down") or Input.is_action_just_pressed(&"reculer"):
-        delta_choix += 1
-    if Input.is_action_just_pressed(&"ui_up") or Input.is_action_just_pressed(&"avancer"):
-        delta_choix -= 1
+    if _page == 2:
+        _gerer_emplacements(crans.y)
+        return
+    var delta_choix := crans.y
     if delta_choix != 0 and not _entrees().is_empty():
         _choix = clampi(_choix + delta_choix, 0, _entrees().size() - 1)
         _rafraichir()
+
+
+# La navigation avance par crans, comme dans les dialogues : un cran dès qu'on pousse le stick (ou la croix),
+# puis, si on le maintient, un autre cran après un délai. Il faut ramener le stick vers le centre pour repartir
+# d'un nouveau cran. Retourne (cran horizontal, cran vertical), chacun -1, 0 ou 1. Un seul axe à la fois (le plus poussé).
+func _lire_crans(delta: float) -> Vector2i:
+    var vertical := Input.get_axis(&"avancer", &"reculer")
+    var axe_ui := Input.get_axis(&"ui_up", &"ui_down")
+    if absf(axe_ui) > absf(vertical):
+        vertical = axe_ui
+    var horizontal := Input.get_axis(&"gauche", &"droite")
+    axe_ui = Input.get_axis(&"ui_left", &"ui_right")
+    if absf(axe_ui) > absf(horizontal):
+        horizontal = axe_ui
+    if absf(horizontal) > absf(vertical):
+        vertical = 0.0
+    else:
+        horizontal = 0.0
+    return Vector2i(_cran(1, horizontal, delta), _cran(0, vertical, delta))
+
+
+func _cran(i: int, axe: float, delta: float) -> int:
+    if absf(axe) < SEUIL_RETOUR:
+        _sens_cran[i] = 0
+        return 0
+    if absf(axe) < SEUIL_CRAN:
+        return 0
+    var sens := 1 if axe > 0.0 else -1
+    if sens != int(_sens_cran[i]):
+        # Premier cran, ou nouveau sens (sauf juste après l'ouverture : il faut d'abord lâcher le stick).
+        var attendre := int(_sens_cran[i]) == 2
+        if not attendre:
+            _sens_cran[i] = sens
+            _attente_cran[i] = float(_reglage(&"delai_premier_cran_dialogue", 0.5))
+        return 0 if attendre else sens
+    if int(_sens_cran[i]) != 2:
+        _attente_cran[i] = float(_attente_cran[i]) - delta
+        if float(_attente_cran[i]) <= 0.0:
+            _attente_cran[i] = float(_reglage(&"delai_cran_dialogue", 0.35))
+            return sens
+    return 0
+
+
+func _reglage(nom: StringName, defaut: Variant) -> Variant:
+    var valeur: Variant = _joueur.get(nom)
+    return defaut if valeur == null else valeur
 
 
 # Pas de journal pendant une lecture de note, un focus sur un objet ou la roue de sélection.
@@ -100,6 +158,7 @@ func _peut_ouvrir() -> bool:
 
 func _ouvrir() -> void:
     _ouvert = true
+    _sens_cran = [2, 2]  # si le stick est déjà poussé à l'ouverture, on attend qu'il revienne au centre
     _choix = clampi(_choix, 0, maxi(_entrees().size() - 1, 0))
     _rafraichir()
     _fond.visible = true
@@ -109,6 +168,7 @@ func _ouvrir() -> void:
 
 func _fermer() -> void:
     _ouvert = false
+    _equip_mode = 0
     _fond.visible = false
     get_tree().paused = false
     _joueur.set(&"lecture_active", false)
@@ -119,8 +179,17 @@ func _rafraichir() -> void:
     for enfant in _liste.get_children():
         enfant.queue_free()
     var entrees := _entrees()
+    var page_equipement := _page == 2
+    _titre.visible = not page_equipement
+    _texte.visible = not page_equipement
+    _equip_liste.visible = page_equipement
+    _equip_aide.visible = page_equipement
+    _equip_cadre.visible = page_equipement and _equip_mode == 1
     for i in _onglets.size():
         _onglets[i].add_theme_color_override(&"font_color", Color(1, 0.95, 0.75) if i == _page else Color(0.45, 0.45, 0.48))
+    if _page == 2:
+        _rafraichir_equipement()
+        return
     _vide.text = "Aucune information pour l'instant." if _page == 1 else "Aucune note pour l'instant."
     for i in entrees.size():
         var ligne := Label.new()
@@ -153,7 +222,7 @@ func _construire() -> void:
     var entete := HBoxContainer.new()
     entete.add_theme_constant_override(&"separation", 50)
     colonne.add_child(entete)
-    for nom_page in ["NOTES", "INFOS ET RUMEURS"]:
+    for nom_page in ["NOTES", "INFOS ET RUMEURS", "ÉQUIPEMENT"]:
         var onglet := Label.new()
         onglet.text = nom_page
         onglet.add_theme_font_size_override(&"font_size", 40)
@@ -187,3 +256,155 @@ func _construire() -> void:
     _texte.add_theme_font_size_override(&"font_size", 24)
     _texte.add_theme_color_override(&"font_color", Color(0.92, 0.92, 0.88))
     droite.add_child(_texte)
+    # Page Équipement (colonne de droite) : la liste, le cadre de la pièce survolée, l'aide des touches.
+    _equip_liste = VBoxContainer.new()
+    droite.add_child(_equip_liste)
+    _equip_cadre = PanelContainer.new()
+    _equip_cadre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    droite.add_child(_equip_cadre)
+    var marge_cadre := MarginContainer.new()
+    for cote in ["left", "right", "top", "bottom"]:
+        marge_cadre.add_theme_constant_override("margin_" + cote, 16)
+    _equip_cadre.add_child(marge_cadre)
+    var contenu_cadre := VBoxContainer.new()
+    contenu_cadre.add_theme_constant_override(&"separation", 10)
+    marge_cadre.add_child(contenu_cadre)
+    _cadre_nom = Label.new()
+    _cadre_nom.add_theme_font_size_override(&"font_size", 28)
+    _cadre_nom.add_theme_color_override(&"font_color", Color(1, 0.95, 0.75))
+    contenu_cadre.add_child(_cadre_nom)
+    _cadre_texte = Label.new()
+    _cadre_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    _cadre_texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _cadre_texte.add_theme_font_size_override(&"font_size", 22)
+    _cadre_texte.add_theme_color_override(&"font_color", Color(0.92, 0.92, 0.88))
+    contenu_cadre.add_child(_cadre_texte)
+    _equip_aide = Label.new()
+    _equip_aide.add_theme_font_size_override(&"font_size", 20)
+    _equip_aide.add_theme_color_override(&"font_color", Color(0.6, 0.6, 0.62))
+    droite.add_child(_equip_aide)
+
+
+# ---- Page Équipement ----
+
+const _STATS := [
+    [&"force", "Force"], [&"endurance", "Endurance"], [&"vigueur", "Vigueur"], [&"intelligence", "Intelligence"],
+    [&"dexterite", "Dextérité"], [&"agilite", "Agilité"], [&"charisme", "Charisme"], [&"chance", "Chance"],
+]
+
+
+# Les choix possibles pour un emplacement : les pièces du sac qui vont dedans, puis « Retirer » (null) si une pièce est portée.
+# Les armes ne se retirent jamais (on les échange seulement).
+func _options_emplacement(slot: int) -> Array:
+    var options: Array = []
+    for piece in _joueur.get(&"pieces_sac"):
+        if piece != null and int(piece.emplacement) == slot:
+            options.append(piece)
+    var portee = _joueur.get(&"pieces_portees")[slot]
+    if portee != null and slot >= 2:
+        options.append(null)
+    return options
+
+
+func _valider_presse() -> bool:
+    return Input.is_action_just_pressed(&"sauter") or Input.is_action_just_pressed(&"interagir")
+
+
+func _gerer_emplacements(delta: int) -> void:
+    if delta != 0:
+        _equip_slot = clampi(_equip_slot + delta, 0, 5)
+        _rafraichir()
+    elif _valider_presse():
+        if not _options_emplacement(_equip_slot).is_empty():
+            _equip_mode = 1
+            _equip_option = 0
+            _rafraichir()
+
+
+func _gerer_choix_piece(delta: int) -> void:
+    var options := _options_emplacement(_equip_slot)
+    if delta != 0 and not options.is_empty():
+        _equip_option = clampi(_equip_option + delta, 0, options.size() - 1)
+        _rafraichir()
+    elif Input.is_action_just_pressed(&"ui_cancel") or Input.is_action_just_pressed(&"esquiver"):
+        _equip_mode = 0
+        _rafraichir()
+    elif _valider_presse() and not options.is_empty():
+        var choix = options[clampi(_equip_option, 0, options.size() - 1)]
+        if choix == null:
+            _joueur.call(&"retirer_piece", _equip_slot)
+        else:
+            _joueur.call(&"equiper_depuis_sac", choix)
+        _equip_mode = 0
+        _rafraichir()
+
+
+func _ligne_titre(texte: String, actif: bool) -> Label:
+    var ligne := Label.new()
+    ligne.text = ("> " if actif else "   ") + texte
+    ligne.add_theme_font_size_override(&"font_size", 24)
+    ligne.add_theme_color_override(&"font_color", Color(1, 0.95, 0.75) if actif else Color(0.6, 0.6, 0.62))
+    return ligne
+
+
+func _rafraichir_equipement() -> void:
+    _vide.visible = false
+    var portees: Array = _joueur.get(&"pieces_portees")
+    var noms: Array = PieceEquipement.NOMS_EMPLACEMENTS
+    for enfant in _equip_liste.get_children():
+        enfant.queue_free()
+    var survol = null  # la pièce survolée dans la liste de choix (null = « Retirer »)
+    var apercu := false
+    if _equip_mode == 0:
+        # Colonne de droite : les 6 emplacements et ce qui est porté.
+        for i in 6:
+            var portee = portees[i]
+            var texte: String = str(noms[i]) + " : " + (portee.nom if portee != null else "vide")
+            _equip_liste.add_child(_ligne_titre(texte, i == _equip_slot))
+    else:
+        # La liste des emplacements est remplacée par les pièces disponibles pour l'emplacement choisi.
+        var options := _options_emplacement(_equip_slot)
+        _equip_option = clampi(_equip_option, 0, maxi(options.size() - 1, 0))
+        var entete := Label.new()
+        entete.text = str(noms[_equip_slot])
+        entete.add_theme_font_size_override(&"font_size", 28)
+        _equip_liste.add_child(entete)
+        for i in options.size():
+            var nom_option: String = "Retirer" if options[i] == null else str(options[i].nom)
+            _equip_liste.add_child(_ligne_titre(nom_option, i == _equip_option))
+        if not options.is_empty():
+            survol = options[_equip_option]
+            apercu = true
+            if survol == null:
+                _cadre_nom.text = "Retirer"
+                _cadre_texte.text = "Laisser l'emplacement vide. La pièce retourne dans le sac."
+            else:
+                _cadre_nom.text = str(survol.nom)
+                _cadre_texte.text = str(survol.description)
+    # Colonne de gauche : le niveau, puis seulement les 8 stats, avec l'aperçu du changement quand on survole une pièce.
+    var niveau_ligne := _ligne_titre("Niveau %d" % int(_joueur.get(&"niveau")), false)
+    niveau_ligne.text = "Niveau %d   (XP %d / %d)" % [int(_joueur.get(&"niveau")), int(_joueur.get(&"xp")), int(_joueur.call(&"xp_pour_niveau_suivant"))]
+    niveau_ligne.add_theme_color_override(&"font_color", Color(0.85, 0.75, 0.35))
+    _liste.add_child(niveau_ligne)
+    for entree in _STATS:
+        var nom_stat: StringName = entree[0]
+        var actuelle: int = int(_joueur.call(&"stat_totale", nom_stat))
+        var ligne: String = str(entree[1]) + " : " + str(actuelle)
+        var apres := actuelle
+        if apercu:
+            apres = int(_joueur.call(&"stat_avec_piece", nom_stat, _equip_slot, survol))
+            if apres != actuelle:
+                ligne += "  >  " + str(apres)
+        var etiquette := _ligne_titre(ligne, false)
+        etiquette.text = ligne
+        var couleur := Color(0.92, 0.92, 0.88)
+        if apres > actuelle:
+            couleur = Color(0.55, 0.9, 0.55)
+        elif apres < actuelle:
+            couleur = Color(0.95, 0.5, 0.45)
+        etiquette.add_theme_color_override(&"font_color", couleur)
+        _liste.add_child(etiquette)
+    if _equip_mode == 0:
+        _equip_aide.text = Touches.remplacer("Choisir : {sauter}")
+    else:
+        _equip_aide.text = Touches.remplacer("Équiper : {sauter}   Retour : ") + ("B" if Touches.manette else "Échap")

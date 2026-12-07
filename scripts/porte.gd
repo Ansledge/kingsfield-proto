@@ -186,11 +186,15 @@ func interagir(joueur: Node) -> void:
             if joueur.has_method(&"utiliser_cle") and joueur.call(&"utiliser_cle", identifiant):
                 _dire(joueur, "Clé %s utilisée" % identifiant)
                 _ouvrir()
+                if joueur.has_method(&"gagner_xp_action"):
+                    joueur.call(&"gagner_xp_action", &"xp_porte")
             else:
                 _dire(joueur, "Verrouillée. Il faut la clé %s." % identifiant)
         TypePorte.SECRETE:
             _dire(joueur, "Un passage s'ouvre...")
             _ouvrir()
+            if joueur.has_method(&"gagner_xp_action"):
+                joueur.call(&"gagner_xp_action", &"xp_porte_secrete")
 
 
 # Appelée par l'interrupteur de même identifiant.

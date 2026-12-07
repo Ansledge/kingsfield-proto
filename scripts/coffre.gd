@@ -8,7 +8,7 @@ extends StaticBody3D
 
 # Doit rester dans le même ordre que dans objet_soin.gd et joueur.gd.
 enum TypeObjet { PETITE_POTION, GRANDE_POTION, POTION_MAGIE }
-enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE }
+enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
 
 ## Ce que contient le coffre : une potion, un équipement (débloque une compétence), un paquet de carreaux ou une clé.
 @export var contenu: Contenu = Contenu.POTION:
@@ -30,6 +30,12 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE }
 @export var identifiant_cle := "rouge":
     set(valeur):
         identifiant_cle = valeur
+        _mettre_a_jour_etiquette()
+
+## La pièce d'équipement que contient le coffre (si le contenu est une pièce). Elle entre dans le sac du joueur.
+@export var piece: PieceEquipement:
+    set(valeur):
+        piece = valeur
         _mettre_a_jour_etiquette()
 
 @export var type_objet: TypeObjet = TypeObjet.PETITE_POTION:
@@ -106,6 +112,8 @@ func _validate_property(propriete: Dictionary) -> void:
             visible_ = contenu == Contenu.CARREAUX
         &"identifiant_cle":
             visible_ = contenu == Contenu.CLE
+        &"piece":
+            visible_ = contenu == Contenu.PIECE
     if not visible_:
         propriete.usage = PROPERTY_USAGE_NO_EDITOR
 
@@ -118,6 +126,8 @@ func _nom_contenu() -> String:
             return "carreaux"
         Contenu.CLE:
             return "clé %s" % identifiant_cle
+        Contenu.PIECE:
+            return "pièce" if piece == null else piece.nom
     return NOMS[type_objet]
 
 
@@ -161,6 +171,8 @@ func texte_interaction() -> String:
 func interagir(joueur: Node) -> void:
     if not _ouvert:
         _ouvrir()
+        if joueur.has_method(&"gagner_xp_action"):
+            joueur.call(&"gagner_xp_action", &"xp_coffre")
     elif _pret and _restant > 0:
         if joueur.has_method(&"ouvrir_focus"):
             joueur.call(&"ouvrir_focus", self)
@@ -206,6 +218,9 @@ func _creer_objet_visuel() -> Node3D:
         Contenu.CLE:
             objet = load("res://scripts/cle.gd").new()
             objet.identifiant = identifiant_cle
+        Contenu.PIECE:
+            objet = load("res://scripts/piece_au_sol.gd").new()
+            objet.piece = piece
         _:
             var script_objet: GDScript = load("res://scripts/objet_soin.gd")
             objet = script_objet.new()
@@ -234,6 +249,8 @@ func taille_focus() -> float:
         Contenu.CARREAUX:
             return 0.42
         Contenu.CLE:
+            return 0.4
+        Contenu.PIECE:
             return 0.4
     return [0.38, 0.55, 0.44][type_objet]
 
@@ -293,6 +310,8 @@ func _prendre_autre(joueur: Node) -> void:
             pris = joueur.has_method(&"recuperer_equipement") and joueur.call(&"recuperer_equipement", type_equipement)
         Contenu.CARREAUX:
             pris = joueur.has_method(&"agrandir_carquois") and joueur.call(&"agrandir_carquois", places_carquois)
+        Contenu.PIECE:
+            pris = joueur.has_method(&"ramasser_piece") and joueur.call(&"ramasser_piece", piece)
         Contenu.CLE:
             pris = joueur.has_method(&"ramasser_cle") and joueur.call(&"ramasser_cle", identifiant_cle)
             if not pris and joueur.has_method(&"annoncer"):

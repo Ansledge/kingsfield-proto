@@ -23,7 +23,7 @@ const ANGLE_IMPACT := -55.0
 
 @export_group("Butin")
 ## Objet que porte l'ennemi. À sa mort, on peut fouiller son corps pour le prendre (une seule fois).
-@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux", "Note") var butin := 0:
+@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux", "Note", "Pièce") var butin := 0:
 	set(valeur):
 		butin = valeur
 		notify_property_list_changed()
@@ -37,6 +37,8 @@ const ANGLE_IMPACT := -55.0
 @export var butin_note_titre := ""
 ## Note lâchée : son texte.
 @export_multiline var butin_note_texte := ""
+## Pièce d'équipement lâchée : laquelle. Elle entre dans le sac du joueur.
+@export var butin_piece: PieceEquipement
 
 @export_group("Déplacement")
 ## Vitesse de marche normale (m/s) : routine, patrouille. Sert aussi de vitesse de fin de ralentissement quand il arrive sur le joueur.
@@ -366,6 +368,7 @@ var _alerte_sans_voir := false
 var _arrive_au_point := false
 var _arrivee_signalee := false
 var _butin_lache := false
+var _xp_donnee := false
 var _depouille: Area3D
 var _poche_visuel: CSGBox3D
 var _attente_attaque := 0.0
@@ -2911,6 +2914,8 @@ func _validate_property(propriete: Dictionary) -> void:
 			visible_ = butin == 6
 		&"butin_note_titre", &"butin_note_texte":
 			visible_ = butin == 7
+		&"butin_piece":
+			visible_ = butin == 8
 	if not visible_:
 		propriete.usage = PROPERTY_USAGE_NO_EDITOR
 
@@ -2953,6 +2958,9 @@ func _creer_depouille(vivant: bool) -> void:
 		6:
 			objet = load("res://scripts/carreaux.gd").new()
 			objet.places_carquois = butin_places_carquois
+		8:
+			objet = load("res://scripts/piece_au_sol.gd").new()
+			objet.piece = butin_piece
 	if objet == null:
 		return
 	# L'objet reste dans le corps : un faux objet invisible, sans collision, dans une zone qu'on peut fouiller.
@@ -2968,6 +2976,12 @@ func _creer_depouille(vivant: bool) -> void:
 
 func _mourir(direction: Vector3) -> void:
 	_etat = Etat.MORT
+	# Le joueur gagne de l'XP la première fois que cet ennemi est neutralisé.
+	if not _xp_donnee:
+		_xp_donnee = true
+		var joueur_xp := get_tree().get_first_node_in_group(&"joueur")
+		if joueur_xp != null and joueur_xp.has_method(&"gagner_xp_action"):
+			joueur_xp.call(&"gagner_xp_action", &"xp_neutralisation")
 	_lacher_butin()
 	velocity = Vector3.ZERO
 	forme.set_deferred("disabled", true)

@@ -17,6 +17,10 @@
 [ext_resource type="Script" uid="uid://53wb6j5f0cqi" path="res://scripts/carreaux.gd" id="20_carreaux"]
 [ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="21_joueur"]
 [ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="22_garde"]
+[ext_resource type="Script" uid="uid://bxo2fl53n4y87" path="res://scripts/piece_au_sol.gd" id="30_piecesol"]
+[ext_resource type="Resource" path="res://pieces/casque_lourd_test.tres" id="31_casque_lourd"]
+[ext_resource type="Resource" path="res://pieces/armure_legere_test.tres" id="32_armure_legere"]
+[ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="33_bracelet"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mannequin"]
 radius = 0.45
@@ -412,6 +416,17 @@ script = ExtResource("10_coffre")
 contenu = 3
 identifiant_cle = "bleu"
 
+[node name="PieceSolCasque" type="Area3D" parent="." unique_id=493254651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.9, -8)
+script = ExtResource("30_piecesol")
+piece = ExtResource("31_casque_lourd")
+
+[node name="CoffrePiece" type="StaticBody3D" parent="." unique_id=296600237]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.32, -2)
+script = ExtResource("10_coffre")
+contenu = 4
+piece = ExtResource("32_armure_legere")
+
 [node name="CoffreTour" type="StaticBody3D" parent="." unique_id=513225427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 10.4, 24)
 script = ExtResource("10_coffre")
@@ -629,8 +644,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.1, 20)
 script = ExtResource("3_ennemi")
 portee_vision = 30.0
 angle_vision = 80.0
-limite_tete_verticale = null
-vitesse_tete_verticale = null
 afficher_cone_vision = false
 reperage_lointain = 0.35
 delai_perte_joueur = 2.0
@@ -650,10 +663,10 @@ script = ExtResource("17_etape")
 [node name="GardePoste" type="CharacterBody3D" parent="SalleEnnemis" unique_id=137370877]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.0314474, 1.1000019, -17.135979)
 script = ExtResource("3_ennemi")
+butin = 8
+butin_piece = ExtResource("33_bracelet")
 portee_vision = 30.0
 angle_vision = 80.0
-limite_tete_verticale = null
-vitesse_tete_verticale = null
 afficher_cone_vision = false
 reperage_lointain = 0.35
 courbe_reperage = 3.0
@@ -712,8 +725,6 @@ material = SubResource("StandardMaterial3D_salle_mur")
 [node name="CivilArene" parent="." unique_id=2100000001 instance=ExtResource("22_garde")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.1, 5)
 butin = 3
-limite_tete_verticale = null
-vitesse_tete_verticale = null
 couleur_repos = Color(0.55, 0.42, 0.3, 1)
 apparence = 3
 nom_pnj = "Aldric"

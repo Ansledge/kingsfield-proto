@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://bduj8oospve83"]
+
+[ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
+[ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="2_3mkot"]
+[ext_resource type="Script" uid="uid://dgalkdfwrore7" path="res://scripts/bonus_stats.gd" id="2_bonus"]
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_bonus")
+force = 2
+vigueur = 1
+
+[resource]
+script = ExtResource("1_piece")
+nom = "Casque lourd de test"
+description = "Pièce d'essai : plus de force, moins de vigueur que le casque de test."
+bonus_base = SubResource("Resource_base")

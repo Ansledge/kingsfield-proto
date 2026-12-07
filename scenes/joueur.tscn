@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://c4gqpp1e206f3"]
 
 [ext_resource type="Script" uid="uid://c5ci17x2stji5" path="res://scripts/joueur.gd" id="1_joueur"]
+[ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="2_qqscv"]
+[ext_resource type="Resource" uid="uid://cbbp5pnxqh6m4" path="res://pieces/accessoire_test.tres" id="3_4gral"]
+[ext_resource type="Resource" uid="uid://lrxrf7w5vppp" path="res://pieces/armure_test.tres" id="4_3dhft"]
+[ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="5_we84t"]
+[ext_resource type="Resource" uid="uid://cwc8fhltr4teu" path="res://pieces/casque_test.tres" id="6_eua5o"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_joueur"]
 radius = 0.4
@@ -45,7 +50,8 @@ rayon_bruit_tir = 3.5
 rayon_bruit_course = 20.0
 rayon_bruit_marche = 12.0
 rayon_bruit_chute = 20.0
-points_de_vie_max = 50
+pieces_de_depart = Array[ExtResource("2_qqscv")]([ExtResource("3_4gral"), ExtResource("4_3dhft"), ExtResource("5_we84t"), ExtResource("6_eua5o")])
+points_de_vie_max = 20
 duree_noir_reapparition = 1.5
 endurance_max = 25.0
 cout_coup = 10.0
