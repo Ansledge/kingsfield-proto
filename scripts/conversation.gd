@@ -121,7 +121,10 @@ static func charger(chemin: String) -> Dictionary:
 				push_warning("%s, ligne %d : REUSSITE et ECHEC doivent venir sous une réponse." % [chemin, numero_ligne])
 				continue
 			((tour["reponses"] as Array).back() as Dictionary)[cle] = reste
-		elif TONS.has(cle):
+		elif TONS.has(cle.trim_suffix("+")):
+			# Un « + » après le ton (« coercitif+: ... ») = réponse réservée : elle n'apparaît que si une pièce débloque ce ton.
+			var reservee := cle.ends_with("+")
+			cle = cle.trim_suffix("+")
 			if tour.is_empty():
 				push_warning("%s, ligne %d : une réponse doit venir après un TOUR." % [chemin, numero_ligne])
 				continue
@@ -140,7 +143,7 @@ static func charger(chemin: String) -> Dictionary:
 			elif cible != "fin" and cible != "echec":
 				push_warning("%s, ligne %d : la suite doit être TOUR n, FIN ou ECHEC." % [chemin, numero_ligne])
 				cible = "fin"
-			(tour["reponses"] as Array).append({"ton": TONS[cle], "texte": texte_reponse, "cible": cible, "tour": numero_cible, "reussite": "", "echec": ""})
+			(tour["reponses"] as Array).append({"ton": TONS[cle], "texte": texte_reponse, "cible": cible, "tour": numero_cible, "reussite": "", "echec": "", "reservee": reservee})
 		elif theme.is_empty():
 			match cle.replace(" ", ""):
 				"nom":

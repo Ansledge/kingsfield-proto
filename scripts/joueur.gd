@@ -25,6 +25,8 @@ const DUREE_POUSSEE_HISSAGE := 0.3
 const DISTANCE_AU_DELA_REBORD := 0.125
 const VITESSE_MAX_HISSAGE := 3.0
 const VITESSE_GLISSADE_ENNEMI := 4.0
+# Planeur : vitesse (m/s par seconde) à laquelle on entre dans un courant ascendant, ou on en sort.
+const ACCELERATION_COURANT := 8.0
 
 @export_group("Équipements")
 ## Si coché, le joueur a l'épée dès le départ. Sinon, le coup d'épée n'est débloqué qu'en ramassant l'épée dans le niveau.
@@ -39,15 +41,21 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export var possede_lunettes := true
 ## Si coché, le joueur a les bottes de sept lieues dès le départ. Sinon, pas d'esquive (au sol comme en l'air) avant de les ramasser.
 @export var possede_bottes := true
+## Si coché, le joueur a le planeur dès le départ. Sinon, il ne peut pas planer avant de l'obtenir.
+@export var possede_planeur := true
+## Si coché, le joueur a le double saut dès le départ. Sinon, il ne l'a qu'après avoir ramassé l'équipement « Double saut ». En l'air, un deuxième appui sur saut donne un second saut (même force que le premier), une seule fois par envol. Il coûte de l'endurance (groupe Endurance) et revient au sol ou en s'accrochant à un mur.
+@export var double_saut := false
+## Si coché, le joueur sait voler à la tire dès le départ (maintenir la touche d'interaction près d'un ennemi qui ne l'a pas repéré). Sinon, il ne le peut qu'après avoir ramassé l'équipement « Pickpocket ». Fouiller un cadavre reste toujours possible.
+@export var possede_pickpocket := true
 
 @export_group("Focus objet")
 ## Taille (mètres) de l'objet ramassé quand il est montré au centre de l'écran. Plus petit = l'objet paraît plus petit et plus loin. 0,5 prend environ 45 % de la hauteur de l'écran.
 @export_range(0.1, 1.2, 0.05) var focus_taille_objet := 0.5
 
 @export_group("Marche")
-## Vitesse de marche normale (m/s). Valeur à l'Agilité de référence : l'Agilité la change (voir le groupe Effet des stats).
+## Vitesse de marche normale (m/s).
 @export_range(0.5, 10.0, 0.1) var vitesse_marche := 3.0
-## Vitesse de course (m/s). Maj à maintenir au clavier, un appui sur le joystick gauche à la manette. Elle coûte de l'endurance en continu. Valeur à l'Agilité de référence : l'Agilité la change (voir le groupe Effet des stats).
+## Vitesse de course (m/s). Maj à maintenir au clavier, un appui sur le joystick gauche à la manette. Elle coûte de l'endurance en continu.
 @export_range(0.5, 15.0, 0.1) var vitesse_course := 5.5
 ## Vitesse de mise en mouvement quand on avance. Plus grand = démarrage plus vif, plus petit = plus lourd.
 @export_range(1.0, 50.0, 0.5) var acceleration := 10.0
@@ -65,7 +73,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_group("Esquive")
 ## Durée totale du déplacement de l'esquive (secondes).
 @export_range(0.1, 1.5, 0.05) var duree_esquive := 0.35
-## Vitesse de départ de l'esquive (m/s). Elle retombe ensuite jusqu'à la vitesse de fin. Valeur à l'Agilité de référence : l'Agilité change la distance du dash (voir le groupe Effet des stats).
+## Vitesse de départ de l'esquive (m/s). Elle retombe ensuite jusqu'à la vitesse de fin.
 @export_range(1.0, 30.0, 0.5) var vitesse_esquive := 10.0
 ## Part de la vitesse gardée à la fin de l'esquive. 0 = arrêt complet, 0.3 = on repart presque à vitesse de marche, ce qui évite un temps mort.
 @export_range(0.0, 1.0, 0.05) var vitesse_fin_esquive := 0.3
@@ -93,6 +101,12 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.8, 1.6, 0.05) var hauteur_accroupie := 1.0
 ## Vitesse de marche accroupi, en part de la marche normale (0.5 = moitié moins vite).
 @export_range(0.1, 1.0, 0.05) var facteur_vitesse_accroupi := 0.5
+## Si coché, on peut courir accroupi dès le départ (maintenir la touche de course en restant accroupi). Sinon, il faut une pièce portée avec la passive « Sprint accroupi ».
+@export var sprint_accroupi := false
+## Vitesse du sprint accroupi, en part de la course normale (0.6 = 40 % moins vite). Il coûte autant d'endurance que la course.
+@export_range(0.1, 1.0, 0.05) var facteur_vitesse_sprint_accroupi := 0.6
+## Bruit du sprint accroupi, en part du bruit de la course normale (0.5 = moitié moins loin).
+@export_range(0.0, 1.0, 0.05) var facteur_bruit_sprint_accroupi := 0.5
 ## Vitesse à laquelle on s'abaisse et on se relève (mètres par seconde).
 @export_range(1.0, 30.0, 0.5) var vitesse_accroupissement := 6.0
 ## Au fond d'un conduit, le joueur est invisible pour les ennemis : il faut être à plus de cette distance (mètres) de tout endroit où un ennemi peut marcher, et sous un plafond. Aux entrées, il reste visible. 0 = pas de protection.
@@ -138,6 +152,24 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 ## Temps de grâce (secondes) : on peut encore sauter juste après avoir quitté un bord. 0 = pas de temps de grâce.
 @export_range(0.0, 0.4, 0.01) var delai_coyote := 0.12
 
+@export_group("Planeur")
+## Vitesse de descente (m/s) quand le planeur est ouvert. Elle est constante : on descend lentement en permanence. Plus petit = on tient plus longtemps en l'air.
+@export_range(0.1, 10.0, 0.1) var vitesse_descente_planeur := 1.5
+## Endurance minimale pour ouvrir le planeur (Y en l'air). 10 = une charge. Une fois ouvert, il se ferme quand l'endurance est vide.
+@export_range(1.0, 100.0, 1.0) var endurance_min_planeur := 10.0
+## Vitesse maximale (m/s) du planeur. L'élan qu'on a en l'ouvrant est limité à cette valeur, puis le planeur accélère jusqu'à elle.
+@export_range(1.0, 30.0, 0.5) var vitesse_max_planeur := 9.0
+## Accélération (m/s par seconde) du planeur quand on pousse le stick gauche vers l'avant (à fond), jusqu'à la vitesse maximale. Sans stick, la vitesse ne change pas.
+@export_range(0.0, 20.0, 0.1) var acceleration_planeur := 3.0
+## Freinage (m/s par seconde) du planeur quand on pousse le stick gauche vers l'arrière (à fond). On peut aller jusqu'à l'arrêt, et on descend toujours lentement.
+@export_range(0.0, 20.0, 0.1) var freinage_planeur := 4.0
+## Vitesse de virage (degrés par seconde) du planeur : la direction tourne vers celle du stick gauche. Sans stick, la direction ne change pas.
+@export_range(10.0, 360.0, 5.0) var virage_planeur := 90.0
+## Planeur : quand on sort d'un courant ascendant, la montée ne s'arrête pas d'un coup. Ce nombre (m/s par seconde) dit à quelle vitesse elle s'éteint. Petit = on monte encore longtemps après la sortie. Grand = ça s'arrête vite.
+@export_range(0.5, 20.0, 0.5) var inertie_courant := 2.0
+## Planeur : vitesse maximale (m/s) en marche arrière, quand on garde le stick gauche vers l'arrière. Comme en marche avant, la vitesse monte petit à petit, et le stick gauche/droite permet de tourner. 0 = on s'arrête seulement, sans reculer.
+@export_range(0.0, 15.0, 0.5) var vitesse_recul_planeur := 4.5
+
 @export_group("Interaction")
 ## Distance (mètres) à laquelle on peut interagir avec l'objet que le viseur pointe (porte, coffre, potion...).
 @export_range(1.0, 6.0, 0.1) var portee_interaction := 2.5
@@ -161,13 +193,13 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.02, 1.0, 0.01) var duree_impact := 0.12
 ## Temps (secondes) de récupération après le coup. Un nouveau coup est mémorisé et part à la fin. Plus long = enchaînement plus lent.
 @export_range(0.05, 2.0, 0.01) var duree_recuperation := 0.5
-## Dégâts d'un coup d'épée sans charge, quand la Force vaut la stat de référence (les vrais dégâts dépendent de la Force, voir le groupe Effet des stats). La charge les multiplie.
+## Dégâts d'un coup d'épée sans charge (les passives des pièces les augmentent). La charge les multiplie.
 @export_range(1, 200, 1) var degats_coup := 10
 ## Vitesse de marche pendant le coup. 1 = normale, 0 = immobile.
 @export_range(0.0, 1.0, 0.05) var marche_pendant_coup := 1.0
 
 @export_group("Charge")
-## Durée (secondes) d'une charge complète quand toute l'endurance est vide. La charge dure cette durée multipliée par la part d'endurance qui manque (après le coût du coup) : avec 1 s, il manque la moitié de la barre = 0,5 s. Ne dépend pas de la taille de la barre : un grand maximum d'endurance rend donc la charge plus rapide. Valeur à la Dextérité de référence : la Dextérité la change (voir le groupe Effet des stats).
+## Durée (secondes) d'une charge complète quand toute l'endurance est vide. La charge dure cette durée multipliée par la part d'endurance qui manque (après le coût du coup) : avec 1 s, il manque la moitié de la barre = 0,5 s. Ne dépend pas de la taille de la barre : un grand maximum d'endurance rend donc la charge plus rapide.
 @export_range(0.1, 5.0, 0.05) var duree_charge_pleine := 1.0
 ## Dégâts à charge pleine = dégâts de base x ce nombre.
 @export_range(1.0, 6.0, 0.1) var multiplicateur_charge := 2.5
@@ -182,8 +214,8 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 ## Durée (secondes) du flash blanc sur l'arme quand la charge de l'épée ou le bandage de l'arbalète arrive au maximum. 0 = pas de flash.
 @export_range(0.0, 1.0, 0.05) var duree_flash_charge := 0.25
 
-@export_group("Arc")
-## Durée (secondes) d'un bandage complet quand toute l'endurance est vide, comme la charge de l'épée : plus on est fatigué (en proportion de la barre), plus c'est long. Valeur à la Dextérité de référence : la Dextérité la change (voir le groupe Effet des stats).
+@export_group("Arbalète")
+## Durée (secondes) d'un bandage complet quand toute l'endurance est vide, comme la charge de l'épée : plus on est fatigué (en proportion de la barre), plus c'est long.
 @export_range(0.1, 5.0, 0.05) var duree_bandage_plein := 1.0
 ## Temps minimum de bandage (secondes), même si on relâche tout de suite.
 @export_range(0.0, 1.5, 0.05) var duree_bandage_min := 0.3
@@ -195,7 +227,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1, 100, 1) var degats_fleche := 10
 ## Nombre de flèches en réserve. Sans flèche, on ne peut pas bander.
 @export_range(1, 20, 1) var fleches_max := 5
-## Temps (secondes) pour récupérer une flèche, même pendant qu'on bande. Valeur à la Dextérité de référence : la Dextérité la change (voir le groupe Effet des stats).
+## Temps (secondes) pour récupérer une flèche, même pendant qu'on bande.
 @export_range(0.5, 30.0, 0.5) var delai_recharge_fleche := 4.0
 ## Vitesse de marche quand l'arbalète est bandée. 1 = normale, 0 = immobile.
 @export_range(0.0, 1.0, 0.05) var marche_pendant_bandage := 0.4
@@ -203,10 +235,14 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 2.0, 0.05) var delai_entre_tirs := 0.3
 ## Vitesse du temps pendant le ralenti de visée (quand on bande ou qu'on vise le grappin en l'air). 1 = pas de ralenti, 0.25 = quatre fois plus lent. La visée reste à vitesse normale.
 @export_range(0.05, 1.0, 0.05) var ralenti_vitesse := 0.25
+## Si coché, le ralenti en l'air marche dès le départ quand on bande l'arbalète. Sinon, il faut une pièce portée avec la passive « Ralenti en l'air à l'arbalète ».
+@export var ralenti_arbalete := false
 ## Durée maximale du ralenti de visée (secondes réelles). 0 = pas de ralenti.
 @export_range(0.0, 5.0, 0.1) var ralenti_duree := 1.5
 ## Bond de tir : quand on tire en l'air, impulsion vers le haut. 1 = aussi fort qu'un saut normal, 0 = pas de bond. Limité par les flèches et l'endurance.
 @export_range(0.0, 1.5, 0.05) var force_bond_tir := 1.0
+## Si coché, le bond de tir en l'air marche dès le départ. Sinon, il faut une pièce portée avec la passive « Propulsion de l'arbalète en l'air ».
+@export var bond_tir_arbalete := false
 ## Gravité du carreau. Plus grand = il tombe plus vite en vol.
 @export_range(0.0, 30.0, 0.5) var gravite_fleche := 9.0
 ## Hauteur (mètres) de la zone de tête, en haut du corps de l'ennemi : un carreau qui la touche multiplie ses dégâts. 0 = pas de point faible.
@@ -217,13 +253,17 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1.0, 10.0, 0.1) var multiplicateur_discretion_arc := 2.0
 
 @export_group("Grappin")
+## Si coché, le ralenti en l'air marche dès le départ quand on vise le grappin. Sinon, il faut une pièce portée avec la passive « Ralenti en l'air au grappin ».
+@export var ralenti_grappin := false
+## Si coché, l'élan du grappin sur un rebord marche dès le départ. Sinon, il faut une pièce portée avec la passive « Propulsion du grappin sur un rebord ».
+@export var elan_grappin := false
 ## Distance maximale (mètres) à laquelle le grappin peut s'accrocher.
 @export_range(3.0, 40.0, 0.5) var portee_grappin := 12.0
 ## Vitesse de traction du joueur vers le mur (m/s). Plus grand = traction plus brutale.
 @export_range(5.0, 80.0, 1.0) var vitesse_grappin := 30.0
 ## Nombre de charges du grappin. Une charge est dépensée à chaque tir.
 @export_range(1, 5, 1) var charges_grappin_max := 1
-## Temps (secondes) pour récupérer une charge. La recharge se fait seulement au sol. Valeur à la Dextérité de référence : la Dextérité la change (voir le groupe Effet des stats).
+## Temps (secondes) pour récupérer une charge. La recharge se fait seulement au sol.
 @export_range(0.0, 20.0, 0.5) var delai_recharge_grappin := 3.0
 ## Vitesse de la pointe quand elle part (m/s). On la voit voler jusqu'au mur.
 @export_range(20.0, 200.0, 5.0) var vitesse_pointe_grappin := 90.0
@@ -243,7 +283,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(1, 50, 1) var stock_max_objets := 5
 
 @export_group("Magie")
-## Magie au départ et maximum de la jauge, quand l'Intelligence vaut la stat de référence (le vrai maximum dépend de l'Intelligence, voir le groupe Effet des stats). La magie ne se recharge pas toute seule : il faut des potions de magie.
+## Magie au départ et maximum de la jauge (les passives des pièces peuvent l'augmenter). La magie ne se recharge pas toute seule : il faut des potions de magie.
 @export_range(10.0, 500.0, 5.0) var magie_max := 100.0
 ## Magie rendue par une potion de magie.
 @export_range(1.0, 500.0, 1.0) var magie_potion := 50.0
@@ -273,11 +313,11 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_tir := 14.0
 ## Distance (mètres) à laquelle un ennemi calme entend un coup d'épée. 0 = silencieux.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_epee := 10.0
-## Distance (mètres) à laquelle un ennemi calme entend la course. 0 = silencieux. Valeur à l'Agilité de référence : l'Agilité la réduit ou l'augmente (voir le groupe Effet des stats).
+## Distance (mètres) à laquelle un ennemi calme entend la course. 0 = silencieux.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_course := 8.0
-## Distance (mètres) à laquelle un ennemi calme entend la marche. Ça dépend de la vitesse : accroupi ou très lent, c'est silencieux. 0 = silencieux. Valeur à l'Agilité de référence : l'Agilité la réduit ou l'augmente (voir le groupe Effet des stats).
+## Distance (mètres) à laquelle un ennemi calme entend la marche. Ça dépend de la vitesse : accroupi ou très lent, c'est silencieux. 0 = silencieux.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_marche := 3.5
-## Distance (mètres) à laquelle un ennemi calme entend un atterrissage, pour une chute à la vitesse « Vitesse Chute Maximale » ou plus. Plus la chute est courte, plus le bruit diminue. 0 = silencieux. Valeur à l'Agilité de référence : l'Agilité la réduit ou l'augmente (voir le groupe Effet des stats).
+## Distance (mètres) à laquelle un ennemi calme entend un atterrissage, pour une chute à la vitesse « Vitesse Chute Maximale » ou plus. Plus la chute est courte, plus le bruit diminue. 0 = silencieux.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_chute := 8.0
 ## Part du rayon d'atterrissage gardée pour une petite chute (juste à la vitesse « Vitesse Chute Bruyante »). 0,3 = 30 % du rayon maximal. 1 = tous les atterrissages font le même bruit.
 @export_range(0.0, 1.0, 0.05) var part_bruit_chute_min := 0.3
@@ -285,7 +325,7 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(5.0, 40.0, 0.5) var vitesse_chute_maximale := 20.0
 ## Multiplicateur du bruit d'atterrissage quand on est accroupi (on amortit la chute). 0,5 = deux fois moins loin. 1 = pas de différence.
 @export_range(0.0, 1.0, 0.05) var facteur_bruit_chute_accroupi := 0.5
-## Distance (mètres) à laquelle un ennemi calme entend la glissade. 0 = silencieux. Valeur à l'Agilité de référence : l'Agilité la réduit ou l'augmente (voir le groupe Effet des stats).
+## Distance (mètres) à laquelle un ennemi calme entend la glissade. 0 = silencieux.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_glissade := 6.0
 ## Distance (mètres) à laquelle un ennemi calme entend le grappin. 0 = silencieux. Les ennemis alertés dans ce rayon devinent aussi où tu atterris.
 @export_range(0.0, 40.0, 0.5) var rayon_bruit_grappin := 6.0
@@ -297,24 +337,6 @@ const VITESSE_GLISSADE_ENNEMI := 4.0
 @export_range(0.2, 3.0, 0.1) var intervalle_bruit_marche := 0.9
 ## Vitesse de chute (m/s) à partir de laquelle l'atterrissage fait du bruit.
 @export_range(2.0, 20.0, 0.5) var vitesse_chute_bruyante := 8.0
-
-@export_group("Stats")
-## Charisme de départ. Aide le ton coopératif en dialogue. Plus tard : déguisement et choix de dialogues disponibles.
-@export_range(1, 6, 1, "or_greater") var base_charisme := 3
-## Force de départ. Dégâts du coup d'épée (pas encore branché). Aide le ton coercitif en dialogue.
-@export_range(1, 6, 1, "or_greater") var base_force := 3
-## Endurance de départ. Taille de la barre d'endurance (pas encore branché).
-@export_range(1, 6, 1, "or_greater") var base_endurance := 3
-## Vigueur de départ. Taille de la barre de santé (pas encore branché).
-@export_range(1, 6, 1, "or_greater") var base_vigueur := 3
-## Intelligence de départ. Taille de la barre de mental (pas encore branché). Aide le ton transactionnel en dialogue.
-@export_range(1, 6, 1, "or_greater") var base_intelligence := 3
-## Dextérité de départ. Vitesse de charge, de bandage et de recharge des outils (pas encore branché). Aide le ton trompeur en dialogue.
-@export_range(1, 6, 1, "or_greater") var base_dexterite := 3
-## Agilité de départ. Vitesse de déplacement, distance de dash et discrétion (pas encore branché).
-@export_range(1, 6, 1, "or_greater") var base_agilite := 3
-## Chance de départ. Taux de drop des objets (pas encore branché).
-@export_range(1, 6, 1, "or_greater") var base_chance := 3
 
 @export_group("Pièces de départ")
 ## Pièces portées au début de la partie (une par emplacement : armure, tête, poignet, accessoire). Si deux pièces visent le même emplacement, la première est gardée. Leurs bonus s'ajoutent aux stats tout de suite.
@@ -333,7 +355,7 @@ var pieces_sac: Array[PieceEquipement] = []
 var pieces_portees: Array[PieceEquipement] = [null, null, null, null, null, null]
 
 @export_group("Niveaux")
-## XP nécessaire pour passer du niveau 1 au niveau 2. Chaque niveau gagné donne +1 à toutes les stats.
+## XP nécessaire pour passer du niveau 1 au niveau 2. Chaque niveau gagné donne 1 point de compétence (les stats ne montent plus avec le niveau).
 @export_range(10, 2000, 10) var xp_niveau_2 := 100
 ## Chaque niveau demande cette fois plus d'XP que le précédent (1.0 = toujours pareil, 1.3 = 30 % de plus à chaque niveau).
 @export_range(1.0, 3.0, 0.05) var croissance_xp_par_niveau := 1.3
@@ -367,103 +389,114 @@ var pieces_portees: Array[PieceEquipement] = [null, null, null, null, null, null
 @export_range(0, 500, 5) var xp_porte_secrete := 25
 
 var niveau := 1
+## Points de compétence gagnés (1 par niveau). Ils se dépenseront plus tard pour débloquer les passives des pièces.
+var points_competence := 0
 var xp := 0
 # Maîtrise : les points gagnés par chaque pièce (pièce -> points). Une pièce garde ses points même quand elle est retirée.
 var maitrise: Dictionary = {}
+## Niveaux de maîtrise débloqués (avec un point de compétence), par pièce. Un niveau débloqué rend la passive permanente et ouvre la jauge du niveau suivant.
+var debloque: Dictionary = {}
 
-@export_group("Effet des stats")
-## Valeur de stat pour laquelle les réglages du jeu sont ceux d'aujourd'hui. Au-dessus, le joueur dépasse ces réglages, en dessous il reste en deçà.
-@export_range(1, 10, 1) var stat_reference := 3
-## Points de vie gagnés (ou perdus) pour chaque point de Vigueur au-dessus (ou en dessous) de la stat de référence.
-@export_range(0, 50, 1) var vie_par_point_vigueur := 10
-## Endurance maximale gagnée (ou perdue) pour chaque point d'Endurance au-dessus (ou en dessous) de la stat de référence.
-@export_range(0.0, 50.0, 1.0) var endurance_par_point_endurance := 10.0
-## Magie maximale gagnée (ou perdue) pour chaque point d'Intelligence au-dessus (ou en dessous) de la stat de référence.
-@export_range(0.0, 50.0, 1.0) var magie_par_point_intelligence := 10.0
-## Pourcentage de dégâts du coup d'épée gagné (ou perdu) pour chaque point de Force au-dessus (ou en dessous) de la stat de référence. Ne touche pas la neutralisation au couteau.
-@export_range(0.0, 50.0, 1.0) var degats_epee_pourcent_par_force := 10.0
-## Pourcentage de temps gagné (ou perdu) pour chaque point de Dextérité au-dessus (ou en dessous) de la stat de référence, sur la charge de l'épée, le bandage de l'arbalète et la recharge des flèches et du grappin. Plus de Dextérité = plus rapide.
-@export_range(0.0, 20.0, 1.0) var duree_outils_pourcent_par_dexterite := 10.0
-## Pourcentage de vitesse de déplacement (marche et course) gagné (ou perdu) pour chaque point d'Agilité au-dessus (ou en dessous) de la stat de référence.
-@export_range(0.0, 20.0, 1.0) var vitesse_pourcent_par_agilite := 5.0
-## Pourcentage de distance de dash (esquive) gagné (ou perdu) pour chaque point d'Agilité au-dessus (ou en dessous) de la stat de référence. La durée de l'esquive ne change pas : c'est sa vitesse, donc sa distance, qui change.
-@export_range(0.0, 20.0, 1.0) var dash_pourcent_par_agilite := 5.0
-## Pourcentage de bruit en moins (ou en plus) pour chaque point d'Agilité au-dessus (ou en dessous) de la stat de référence, sur les bruits du déplacement : marche, course, glissade et atterrissage. Les bruits des armes, du grappin et des flèches ne changent pas.
-@export_range(0.0, 20.0, 1.0) var bruit_pourcent_par_agilite := 5.0
-
-# Maximums réels : le réglage de référence, corrigé par la stat. À la stat de référence, c'est exactement le réglage.
+# Maximums et valeurs réelles : le réglage de base, plus les passives des pièces.
 var vie_max_reelle: int:
 	get:
-		return maxi(1, points_de_vie_max + (stat_totale(&"vigueur") - stat_reference) * vie_par_point_vigueur)
+		return maxi(1, points_de_vie_max + roundi(_bonus_passive(PieceEquipement.EFFET_VIE_MAX)))
 var endurance_max_reelle: float:
 	get:
-		return maxf(10.0, endurance_max + float(stat_totale(&"endurance") - stat_reference) * endurance_par_point_endurance)
+		return maxf(10.0, endurance_max + _bonus_passive(PieceEquipement.EFFET_ENDURANCE_MAX))
 var magie_max_reelle: float:
 	get:
-		return maxf(10.0, magie_max + float(stat_totale(&"intelligence") - stat_reference) * magie_par_point_intelligence)
+		return maxf(10.0, magie_max + _bonus_passive(PieceEquipement.EFFET_MAGIE_MAX))
 var degats_coup_reels: float:
 	get:
-		return float(degats_coup) * maxf(0.1, 1.0 + float(stat_totale(&"force") - stat_reference) * degats_epee_pourcent_par_force / 100.0) * (1.0 + _bonus_passive(PieceEquipement.EFFET_DEGATS_EPEE) / 100.0)
-# Les durées des outils, corrigées par la Dextérité (jamais moins de 20 % de la durée de référence).
-var _facteur_duree_dexterite: float:
+		return float(degats_coup) * (1.0 + _bonus_passive(PieceEquipement.EFFET_DEGATS_EPEE) / 100.0)
+# Vitesse de charge (coup d'épée et bandage de l'arbalète) : +50 % = la charge est 50 % plus rapide.
+var _facteur_charge: float:
 	get:
-		return maxf(0.2, 1.0 - float(stat_totale(&"dexterite") - stat_reference) * duree_outils_pourcent_par_dexterite / 100.0)
+		return 1.0 + _bonus_passive(PieceEquipement.EFFET_CHARGE) / 100.0
 var duree_charge_pleine_reelle: float:
 	get:
-		return duree_charge_pleine * _facteur_duree_dexterite
+		return duree_charge_pleine / _facteur_charge
 var duree_bandage_plein_reelle: float:
 	get:
-		return duree_bandage_plein * _facteur_duree_dexterite
+		return duree_bandage_plein / _facteur_charge
+# Dégâts de base du carreau, avec les passives.
+var degats_fleche_reels: float:
+	get:
+		return float(degats_fleche) * (1.0 + _bonus_passive(PieceEquipement.EFFET_DEGATS_ARBALETE) / 100.0)
 var delai_recharge_fleche_reel: float:
 	get:
-		return delai_recharge_fleche * _facteur_duree_dexterite
+		return delai_recharge_fleche
 var delai_recharge_grappin_reel: float:
 	get:
-		return delai_recharge_grappin * _facteur_duree_dexterite
-# La vitesse de déplacement, corrigée par l'Agilité (jamais moins de 30 % de la vitesse de référence).
-var _facteur_vitesse_agilite: float:
-	get:
-		return maxf(0.3, 1.0 + float(stat_totale(&"agilite") - stat_reference) * vitesse_pourcent_par_agilite / 100.0)
+		return delai_recharge_grappin
+# Vitesse de déplacement (marche, course, accroupi) et distance du dash : en pourcentage, avec les passives.
 var vitesse_marche_reelle: float:
 	get:
-		return vitesse_marche * _facteur_vitesse_agilite
+		return vitesse_marche * (1.0 + (_bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_MARCHE)) / 100.0)
 var vitesse_course_reelle: float:
 	get:
-		return vitesse_course * _facteur_vitesse_agilite
-# La vitesse du dash, donc sa distance, corrigée par l'Agilité (jamais moins de 30 % de la référence).
+		return vitesse_course * (1.0 + (_bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_COURSE)) / 100.0)
+# Temps de maintien pour voler une poche, raccourci par la passive « Vitesse du vol à la tire » (+100 = deux fois plus vite).
+var duree_vol_reelle: float:
+	get:
+		return duree_vol / (1.0 + _bonus_passive(PieceEquipement.EFFET_VITESSE_VOL) / 100.0)
+# Part des dégâts de chute qu'on subit vraiment (1 = tous, 0 = aucun), avec la passive.
+var degats_chute_reduits: float:
+	get:
+		return maxf(0.0, 1.0 - _bonus_passive(PieceEquipement.EFFET_DEGATS_CHUTE) / 100.0)
+# Courir accroupi : autorisé par la case du groupe Accroupi ou par une pièce.
+var _sprint_accroupi_autorise: bool:
+	get:
+		return sprint_accroupi or _bonus_passive(PieceEquipement.EFFET_SPRINT_ACCROUPI) > 0.0
+# Bruit fait quand on est accroupi (sprint, atterrissage) : réduit par la passive « Bruit accroupi ».
+var _facteur_bruit_accroupi: float:
+	get:
+		return maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT_ACCROUPI) / 100.0)
+# Coût du sprint en endurance par seconde, réduit par la passive (jamais moins de 10 % du coût de base).
+var cout_course_reel: float:
+	get:
+		return cout_course * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_COUT_SPRINT) / 100.0)
+# Vitesse accroupi : la vitesse de marche de base réduite, avec la passive générale et celle de l'accroupi (pas celle de la marche).
+var vitesse_accroupie_reelle: float:
+	get:
+		return vitesse_marche * facteur_vitesse_accroupi * (1.0 + (_bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_ACCROUPI)) / 100.0)
 var vitesse_esquive_reelle: float:
 	get:
-		return vitesse_esquive * maxf(0.3, 1.0 + float(stat_totale(&"agilite") - stat_reference) * dash_pourcent_par_agilite / 100.0)
-# Les bruits du déplacement, corrigés par l'Agilité (jamais moins de 20 % du rayon de référence). Plus d'Agilité = plus discret.
-var _facteur_bruit_agilite: float:
+		return vitesse_esquive * (1.0 + _bonus_passive(PieceEquipement.EFFET_DASH) / 100.0)
+# Hauteur des sauts : la passive est en pourcentage de hauteur (la hauteur dépend du carré de la vitesse du saut).
+var vitesse_saut_reelle: float:
 	get:
-		return maxf(0.2, 1.0 - float(stat_totale(&"agilite") - stat_reference) * bruit_pourcent_par_agilite / 100.0) * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT) / 100.0)
+		return vitesse_saut * sqrt(1.0 + _bonus_passive(PieceEquipement.EFFET_SAUT) / 100.0)
+# Les ennemis te repèrent plus lentement avec la passive de discrétion (jamais moins de 10 % de la vitesse de base). Lu par les ennemis.
+var facteur_reperage_ennemis: float:
+	get:
+		# La passive générale, puis celle de la posture (debout ou accroupi).
+		var effet_posture: int = PieceEquipement.EFFET_REPERAGE_ACCROUPI if _accroupi else PieceEquipement.EFFET_REPERAGE_DEBOUT
+		return maxf(0.1, 1.0 - (_bonus_passive(PieceEquipement.EFFET_REPERAGE) + _bonus_passive(effet_posture)) / 100.0)
+# Les bruits du déplacement, corrigés par les passives de bruit (jamais moins de 10 % du rayon de base).
+var _facteur_bruit: float:
+	get:
+		return maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT) / 100.0)
+# Bruit de la marche et bruit de la course (la glissade compte comme de la course) : en plus de la passive « Bruit des déplacements ».
+var _facteur_bruit_marche: float:
+	get:
+		return _facteur_bruit * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT_MARCHE) / 100.0)
+var _facteur_bruit_course: float:
+	get:
+		return _facteur_bruit * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT_COURSE) / 100.0)
 var rayon_bruit_glissade_reel: float:
 	get:
-		return rayon_bruit_glissade * _facteur_bruit_agilite
+		return rayon_bruit_glissade * _facteur_bruit_course
 var rayon_bruit_course_reel: float:
 	get:
-		return rayon_bruit_course * _facteur_bruit_agilite
+		return rayon_bruit_course * _facteur_bruit_course
 var rayon_bruit_marche_reel: float:
 	get:
-		return rayon_bruit_marche * _facteur_bruit_agilite
+		return rayon_bruit_marche * _facteur_bruit_marche
 var rayon_bruit_chute_reel: float:
 	get:
-		return rayon_bruit_chute * _facteur_bruit_agilite
-
-# Les dialogues lisent ces quatre totaux par leur nom. Pour l'instant, total = répartition de départ.
-var stat_charisme: int:
-	get:
-		return stat_totale(&"charisme")
-var stat_force: int:
-	get:
-		return stat_totale(&"force")
-var stat_intelligence: int:
-	get:
-		return stat_totale(&"intelligence")
-var stat_dexterite: int:
-	get:
-		return stat_totale(&"dexterite")
+		return rayon_bruit_chute * _facteur_bruit * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT_CHUTE) / 100.0)
 
 @export_group("Dialogue")
 ## Choix dans les listes de dialogue, en maintenant le stick ou la croix : temps (secondes) avant que la sélection avance toute seule d'un cran. Plus grand = plus facile de s'arrêter sur un choix précis.
@@ -472,10 +505,16 @@ var stat_dexterite: int:
 @export_range(0.1, 2.0, 0.05) var delai_cran_dialogue := 0.35
 
 @export_group("Vie")
-## Points de vie maximum du joueur quand la Vigueur vaut la stat de référence (le vrai maximum dépend de la Vigueur, voir le groupe Effet des stats).
+## Points de vie maximum du joueur (les passives des pièces peuvent l'augmenter).
 @export_range(1, 500, 1) var points_de_vie_max := 100
 ## Vie perdue quand on est écrasé (ascenseur) ou qu'on tombe hors de la carte.
 @export_range(0, 200, 1) var degats_reapparition := 30
+## Dégâts de chute : hauteur de chute (mètres) à partir de laquelle on perd de la vie à l'atterrissage. En dessous, aucun dégât. Les passives peuvent réduire les dégâts.
+@export_range(1.0, 60.0, 0.5) var hauteur_chute_sans_degats := 12.0
+## Dégâts de chute : hauteur de chute (mètres) à partir de laquelle l'atterrissage enlève toute la vie (mortel). Entre les deux hauteurs, les dégâts montent progressivement.
+@export_range(2.0, 100.0, 0.5) var hauteur_chute_mortelle := 30.0
+## Dégâts de chute : vie perdue (points) quand on tombe juste à la hauteur sans dégâts.
+@export_range(0, 200, 1) var degats_chute_minimum := 10
 ## Fondu au noir à la réapparition : temps (secondes) pour devenir noir. Le joueur est figé pendant ce temps.
 @export_range(0.0, 3.0, 0.05) var duree_entree_noir_reapparition := 0.3
 ## Fondu au noir à la réapparition : temps (secondes) où l'écran reste noir.
@@ -484,7 +523,7 @@ var stat_dexterite: int:
 @export_range(0.0, 3.0, 0.05) var duree_fondu_reapparition := 0.45
 
 @export_group("Endurance")
-## Endurance maximale du joueur quand l'Endurance vaut la stat de référence (le vrai maximum dépend de l'Endurance, voir le groupe Effet des stats).
+## Endurance maximale du joueur (les passives des pièces peuvent l'augmenter). 10 d'endurance = 1 charge.
 @export_range(10.0, 500.0, 1.0) var endurance_max := 100.0
 ## Endurance perdue à chaque coup d'épée, au début du coup. La charge ne coûte rien de plus.
 @export_range(0.0, 200.0, 1.0) var cout_coup := 25.0
@@ -494,6 +533,10 @@ var stat_dexterite: int:
 @export_range(0.0, 200.0, 1.0) var cout_esquive := 20.0
 ## Endurance perdue à chaque saut depuis le mur (rester accroché ne coûte rien).
 @export_range(0.0, 100.0, 0.5) var cout_saut_mur := 20.0
+## Endurance perdue à chaque double saut (le deuxième saut en l'air, voir la case Double saut du groupe Saut). Il faut avoir un peu d'endurance pour le faire.
+@export_range(0.0, 100.0, 0.5) var cout_double_saut := 10.0
+## Endurance perdue par seconde de planeur ouvert, comme la course. Quand l'endurance est vide, le planeur se ferme.
+@export_range(0.0, 100.0, 0.5) var cout_planeur := 10.0
 ## Endurance perdue à chaque tir d'arbalète, payée dès qu'on commence à bander.
 @export_range(0.0, 200.0, 1.0) var cout_tir := 25.0
 ## Temps d'attente (secondes) sans rien dépenser avant que l'endurance revienne.
@@ -528,6 +571,13 @@ var _rayon_interaction := RayCast3D.new()
 var _course_manette := false
 var _attaque_memorisee := false
 var _accroche := false
+var _double_saut_fait := false
+var _planeur_actif := false
+var _vitesse_planeur := 0.0
+var _direction_planeur := Vector3.FORWARD
+var _image_courant := -100
+var _vitesse_courant := 0.0
+var _etait_dans_courant := false
 var _exige_relache := false
 var _image_hissage_au_saut := -1
 var _cible_maintien: Object
@@ -1039,6 +1089,7 @@ func _vers_cible_hissage(delta: float, vitesse: float) -> Vector3:
 
 func _lacher_mur() -> void:
 	_accroche = false
+	_double_saut_fait = false
 	_delai_accroche = delai_reaccroche
 
 
@@ -1452,6 +1503,7 @@ func _physics_process(delta: float) -> void:
 	_gerer_interaction(delta)
 	_mettre_a_jour_accroupi(delta)
 	_mettre_a_jour_penche(delta)
+	_mettre_a_jour_planeur(delta)
 
 	# Regarder à la manette
 	var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
@@ -1486,7 +1538,8 @@ func _physics_process(delta: float) -> void:
 	var bouge := entree.length() > 0.01
 	if Input.is_action_just_pressed(&"courir_manette") and bouge:
 		_course_manette = true
-	if not bouge or _etat != Etat.REPOS or _accroupi or _tension > 0.0:
+	# (accroupi, la course à la manette ne s'arrête que si le sprint accroupi n'est pas autorisé)
+	if not bouge or _etat != Etat.REPOS or (_accroupi and not _sprint_accroupi_autorise) or _tension > 0.0:
 		_course_manette = false
 	# Esquive : possible au repos ou pendant la récupération d'un coup (elle l'annule),
 	# au sol comme en l'air. Sans direction, on recule.
@@ -1501,6 +1554,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = vitesse_saut * force_bond_esquive_aerienne
 		_direction_esquive = direction.normalized() if bouge else transform.basis.z
 		_temps_esquive = 0.0
+		_planeur_actif = false
 		_course_manette = false
 		_depenser_endurance(cout_esquive)
 	# Glissade : appui sur accroupi pendant qu'on court, au sol.
@@ -1525,15 +1579,23 @@ func _physics_process(delta: float) -> void:
 	# Courir coûte de l'endurance en continu. À vide, on peut continuer de courir à la même vitesse,
 	# mais l'endurance ne revient pas tant qu'on court (le coût remet le délai de récupération à zéro).
 	var veut_courir := Input.is_action_pressed(&"courir") or _course_manette
-	if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and not _accroupi and veut_courir and bouge:
+	var court_accroupi := _accroupi and _temps_glissade < 0.0 and _sprint_accroupi_autorise
+	var sprint_accroupi_en_cours := false
+	if _etat == Etat.REPOS and _temps_esquive < 0.0 and _tension <= 0.0 and (not _accroupi or court_accroupi) and veut_courir and bouge:
 		vitesse = vitesse_course_reelle
-		_depenser_endurance(cout_course * delta)
+		if _accroupi:
+			sprint_accroupi_en_cours = true
+			vitesse *= facteur_vitesse_sprint_accroupi
+		_depenser_endurance(cout_course_reel * delta)
 		_delai_regeneration = delai_regeneration
 		_temps_bruit_course += delta
 		if _temps_bruit_course >= intervalle_bruit_course and is_on_floor() \
-				and Vector2(velocity.x, velocity.z).length() > vitesse_marche_reelle:
+				and Vector2(velocity.x, velocity.z).length() > (vitesse_accroupie_reelle if _accroupi else vitesse_marche_reelle):
 			_temps_bruit_course = 0.0
-			_faire_du_bruit(rayon_bruit_course_reel, "course")
+			if _accroupi:
+				_faire_du_bruit(rayon_bruit_course_reel * facteur_bruit_sprint_accroupi * _facteur_bruit_accroupi, "course accroupi")
+			else:
+				_faire_du_bruit(rayon_bruit_course_reel, "course")
 	elif bouge and not _accroupi and is_on_floor() and _temps_esquive < 0.0 and _temps_glissade < 0.0 \
 			and Vector2(velocity.x, velocity.z).length() > vitesse_marche_reelle * 0.3:
 		_temps_bruit_marche += delta
@@ -1543,8 +1605,8 @@ func _physics_process(delta: float) -> void:
 			var allure := clampf(Vector2(velocity.x, velocity.z).length() / vitesse_marche_reelle, 0.0, 1.0)
 			_faire_du_bruit(rayon_bruit_marche_reel * allure, "marche")
 	# Accroupi : on avance lentement, et on ne court pas.
-	if _accroupi:
-		vitesse = vitesse_marche_reelle * facteur_vitesse_accroupi
+	if _accroupi and not sprint_accroupi_en_cours:
+		vitesse = vitesse_accroupie_reelle
 	var cible := direction * vitesse * coefficient
 	var taux := freinage
 	if bouge:
@@ -1555,6 +1617,9 @@ func _physics_process(delta: float) -> void:
 			var accord := vitesse_actuelle.normalized().dot(Vector2(cible.x, cible.z).normalized())
 			taux = lerpf(acceleration_virage, acceleration, clampf((accord + 1.0) / 2.0, 0.0, 1.0))
 	var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(cible.x, cible.z), taux * delta)
+	# Planeur ouvert : la vitesse et la direction viennent du planeur (voir _mettre_a_jour_planeur).
+	if _planeur_actif:
+		horizontal = Vector2(_direction_planeur.x, _direction_planeur.z) * _vitesse_planeur
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 
@@ -1629,13 +1694,41 @@ func _physics_process(delta: float) -> void:
 			and Input.is_action_just_pressed(&"sauter") and Engine.get_physics_frames() != _image_hissage_au_saut
 	var saut_coyote := not au_sol and _temps_coyote > 0.0 and not saut_hissage \
 			and _temps_hissage < 0.0 and velocity.y <= 0.1 and saut_possible
+	# Double saut : un deuxième saut en l'air, une seule fois par envol.
+	if au_sol:
+		_double_saut_fait = false
+	var saut_double := double_saut and saut_possible and not au_sol and not saut_coyote and not saut_hissage \
+			and _temps_hissage < 0.0 and not _accroche and not _grappin_actif and not _double_saut_fait \
+			and endurance > 0.0
 	if saut_coyote:
-		velocity.y = vitesse_saut
+		velocity.y = vitesse_saut_reelle
 		_temps_coyote = 0.0
 	elif au_sol and not saut_hissage:
 		if saut_possible:
-			velocity.y = vitesse_saut
+			velocity.y = vitesse_saut_reelle
 			_temps_coyote = 0.0
+	elif saut_double:
+		_depenser_endurance(cout_double_saut)
+		velocity.y = vitesse_saut_reelle
+		_double_saut_fait = true
+		# Sauter pendant qu'on plane ferme le planeur : c'est le deuxième saut du double saut.
+		_planeur_actif = false
+	elif _planeur_actif:
+		# Planeur ouvert : on descend lentement, à vitesse constante. Dans un courant ascendant, on monte.
+		# Tout en douceur à l'entrée et à la sortie du courant.
+		var dans_courant := Engine.get_physics_frames() - _image_courant <= 2
+		if dans_courant:
+			# Plus le courant est fort, plus on le sent vite : la montée en vitesse suit la force du courant.
+			velocity.y = move_toward(velocity.y, _vitesse_courant, ACCELERATION_COURANT * maxf(1.0, _vitesse_courant / 3.0) * delta)
+		elif _etait_dans_courant and velocity.y > -vitesse_descente_planeur:
+			velocity.y = move_toward(velocity.y, -vitesse_descente_planeur, inertie_courant * delta)
+		else:
+			velocity.y = -vitesse_descente_planeur
+		# On se souvient du courant jusqu'à ce que la montée soit éteinte.
+		if dans_courant:
+			_etait_dans_courant = true
+		elif velocity.y <= -vitesse_descente_planeur:
+			_etait_dans_courant = false
 	elif _temps_hissage < 0.0:
 		velocity.y -= gravite * delta
 
@@ -1648,8 +1741,84 @@ func _physics_process(delta: float) -> void:
 		var force := inverse_lerp(vitesse_chute_bruyante, maxf(vitesse_chute_maximale, vitesse_chute_bruyante + 0.1), -vitesse_verticale_avant)
 		var rayon_chute := rayon_bruit_chute_reel * lerpf(part_bruit_chute_min, 1.0, clampf(force, 0.0, 1.0))
 		if _accroupi:
-			rayon_chute *= facteur_bruit_chute_accroupi
+			rayon_chute *= facteur_bruit_chute_accroupi * _facteur_bruit_accroupi
 		_faire_du_bruit(rayon_chute, "atterrissage (vitesse %.1f)" % -vitesse_verticale_avant)
+	# Dégâts de chute : selon la hauteur dont on est tombé (déduite de la vitesse à l'impact).
+	if not au_sol and is_on_floor() and vitesse_verticale_avant < 0.0 and not _reapparition_en_cours:
+		var hauteur_chute: float = vitesse_verticale_avant * vitesse_verticale_avant / (2.0 * maxf(gravite, 0.1))
+		if hauteur_chute > hauteur_chute_sans_degats:
+			var part: float = clampf((hauteur_chute - hauteur_chute_sans_degats) / maxf(hauteur_chute_mortelle - hauteur_chute_sans_degats, 0.1), 0.0, 1.0)
+			var degats_chute: float = lerpf(float(degats_chute_minimum), float(vie_max_reelle), part) * degats_chute_reduits
+			var degats_entiers: int = roundi(degats_chute)
+			if degats_entiers > 0:
+				annoncer("Chute -%d PV" % degats_entiers)
+				_perdre_vie(degats_entiers)
+
+
+# Planeur : en l'air, Y l'ouvre ou le ferme. Ouvert, on descend lentement et il consomme de l'endurance en continu.
+# Il garde l'élan qu'on avait. Stick gauche vers l'avant : on accélère (jusqu'à une vitesse maximale). Vers l'arrière : on ralentit.
+# Sur les côtés ou vers l'avant, le stick fait tourner la direction.
+# Il se ferme au sol, quand l'endurance est vide, en s'accrochant à un mur, en se hissant, à l'esquive, en sautant
+# (le saut est le deuxième saut du double saut), et quand on utilise l'arbalète, le grappin ou le couteau.
+func _mettre_a_jour_planeur(delta: float) -> void:
+	var au_sol := is_on_floor()
+	var y_appuye := Input.is_action_just_pressed(&"pencher")
+	var utilise_un_outil := _tension > 0.0 or _vise_grappin or _grappin_vol or _grappin_actif \
+			or (possede_couteau and Input.is_action_pressed(&"accrocher"))
+	if _planeur_actif:
+		if au_sol or endurance <= 0.0 or _accroche or _temps_hissage >= 0.0 or _temps_esquive >= 0.0 or utilise_un_outil or y_appuye:
+			_planeur_actif = false
+			return
+		_depenser_endurance(cout_planeur * delta)
+		# Un obstacle nous ralentit : on reprend la vitesse et la direction réelles.
+		var reel := Vector2(velocity.x, velocity.z)
+		if is_on_wall():
+			_vitesse_planeur = clampf(_vitesse_planeur, -reel.length(), reel.length())
+			if reel.length() > 0.3 and _vitesse_planeur > 0.0:
+				_direction_planeur = Vector3(reel.x, 0.0, reel.y).normalized()
+		var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+		# Stick vers l'avant : on prend de la vitesse. Vers l'arrière : on ralentit. Sans stick : la vitesse ne change pas.
+		if entree.y < -0.1:
+			_vitesse_planeur = move_toward(_vitesse_planeur, vitesse_max_planeur, acceleration_planeur * -entree.y * delta)
+		elif entree.y > 0.1:
+			if _vitesse_planeur > 0.0:
+				_vitesse_planeur = move_toward(_vitesse_planeur, 0.0, freinage_planeur * entree.y * delta)
+			else:
+				_vitesse_planeur = move_toward(_vitesse_planeur, -vitesse_recul_planeur, acceleration_planeur * entree.y * delta)
+		# Le stick (sans sa partie arrière) fait tourner la direction, avec un virage limité.
+		var virage := Vector2(entree.x, minf(entree.y, 0.0))
+		var en_recul := _vitesse_planeur < 0.0
+		if en_recul:
+			# En marche arrière, on va à l'opposé de la direction du planeur : le stick garde son sens naturel.
+			virage = entree
+		if virage.length() > 0.1:
+			var voulue := transform.basis * Vector3(virage.x, 0.0, virage.y)
+			if en_recul:
+				voulue = -voulue
+			voulue.y = 0.0
+			if voulue.length() > 0.01:
+				var ecart := _direction_planeur.signed_angle_to(voulue.normalized(), Vector3.UP)
+				var pas := deg_to_rad(virage_planeur) * delta
+				_direction_planeur = _direction_planeur.rotated(Vector3.UP, clampf(ecart, -pas, pas))
+	elif possede_planeur and y_appuye and not au_sol and _etat == Etat.REPOS and _temps_esquive < 0.0 \
+			and not _accroche and _temps_hissage < 0.0 and not utilise_un_outil and endurance >= endurance_min_planeur:
+		_planeur_actif = true
+		_etait_dans_courant = false
+		# On garde l'élan qu'on avait (limité à la vitesse maximale). À l'arrêt, on part droit devant.
+		var horizontale := Vector2(velocity.x, velocity.z)
+		_vitesse_planeur = minf(horizontale.length(), vitesse_max_planeur)
+		if horizontale.length() > 0.5:
+			_direction_planeur = Vector3(horizontale.x, 0.0, horizontale.y).normalized()
+		else:
+			var devant := -global_transform.basis.z
+			devant.y = 0.0
+			_direction_planeur = devant.normalized()
+
+
+# Appelé par un courant ascendant à chaque image où le joueur est dans sa zone. Il ne fait monter que si le planeur est ouvert.
+func dans_courant_ascendant(vitesse_montee: float) -> void:
+	_image_courant = Engine.get_physics_frames()
+	_vitesse_courant = vitesse_montee
 
 
 # On ne peut pas se poser sur la tête d'un ennemi ou du mannequin : on glisse sur le côté.
@@ -1713,6 +1882,24 @@ func ramasser_objet(type_objet: int) -> bool:
 		_actualiser_barre_magie()
 	_afficher_objet()
 	return true
+
+
+# Dialogue : vrai si une pièce débloque les réponses réservées de ce ton (cooperatif, transactionnel, coercitif, trompeur, neutre).
+func options_dialogue_debloquees(ton: String) -> bool:
+	var effets := {
+		"cooperatif": PieceEquipement.EFFET_OPTIONS_COOPERATIF, "transactionnel": PieceEquipement.EFFET_OPTIONS_TRANSACTIONNEL,
+		"coercitif": PieceEquipement.EFFET_OPTIONS_COERCITIF, "trompeur": PieceEquipement.EFFET_OPTIONS_TROMPEUR,
+		"neutre": PieceEquipement.EFFET_OPTIONS_NEUTRE}
+	return effets.has(ton) and _bonus_passive(int(effets[ton])) > 0.0
+
+
+# Appelé quand on prend le butin d'un ennemi (vol à la tire ou fouille d'un cadavre) : la passive « Chance de butin en plus » donne une chance (en %) de recevoir une petite potion en plus.
+func tenter_butin_bonus() -> void:
+	var chance := clampf(_bonus_passive(PieceEquipement.EFFET_CHANCE_BUTIN), 0.0, 100.0)
+	if chance <= 0.0 or randf() * 100.0 >= chance:
+		return
+	if ramasser_objet(0):
+		notifier("Butin en plus : petite potion")
 
 
 # --- Focus sur un objet ramassé (façon Queen's Domain) : l'objet vient au centre de l'écran avec son
@@ -1799,7 +1986,7 @@ func _gerer_focus(delta: float) -> bool:
 
 # --- Équipements : chaque compétence se débloque en ramassant l'objet correspondant. ---
 
-const NOMS_EQUIPEMENTS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues"]
+const NOMS_EQUIPEMENTS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
 
 
 # Le bouton du couteau est maintenu ET le joueur a le couteau.
@@ -1807,7 +1994,7 @@ func _veut_couteau() -> bool:
 	return possede_couteau and Input.is_action_pressed(&"accrocher")
 
 
-# Appelé par un équipement ramassé (0 épée, 1 couteau, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes).
+# Appelé par un équipement ramassé (0 épée, 1 couteau, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes, 6 planeur).
 func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -> bool:
 	var deja := false
 	match type_equipement:
@@ -1829,6 +2016,15 @@ func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -
 		5:
 			deja = possede_bottes
 			possede_bottes = true
+		6:
+			deja = possede_planeur
+			possede_planeur = true
+		7:
+			deja = double_saut
+			double_saut = true
+		8:
+			deja = possede_pickpocket
+			possede_pickpocket = true
 	var nom: String = NOMS_EQUIPEMENTS[type_equipement]
 	# Épée et couteau : la pièce d'arme est livrée avec la compétence (la pièce de l'objet si elle est réglée, sinon la pièce de base).
 	if type_equipement == 0 or type_equipement == 1:
@@ -2101,7 +2297,7 @@ func _utiliser_objet(type_objet: int) -> void:
 		if _sac[2] <= 0 or magie >= magie_max_reelle:
 			return
 		_sac[2] -= 1
-		magie = minf(magie + magie_potion, magie_max_reelle)
+		magie = minf(magie + magie_potion * (1.0 + _bonus_passive(PieceEquipement.EFFET_POTION_MAGIE) / 100.0), magie_max_reelle)
 		_actualiser_barre_magie()
 		_hud.afficher_message("Magie rechargée")
 		_afficher_objet()
@@ -2333,7 +2529,10 @@ func _mettre_a_jour_ralenti(delta: float) -> void:
 	var vise := _tension > 0.0 or _vise_grappin
 	if not vise:
 		_ralenti_epuise = false
-	var veut := ralenti_duree > 0.0 and vise and not is_on_floor() \
+	# Le ralenti n'existe que si une pièce l'active : une pour l'arbalète bandée, une pour la visée du grappin.
+	var autorise := (_tension > 0.0 and (ralenti_arbalete or _bonus_passive(PieceEquipement.EFFET_RALENTI_ARBALETE) > 0.0)) \
+			or (_vise_grappin and (ralenti_grappin or _bonus_passive(PieceEquipement.EFFET_RALENTI_GRAPPIN) > 0.0))
+	var veut := ralenti_duree > 0.0 and vise and autorise and not is_on_floor() \
 			and not _accroche and _temps_hissage < 0.0
 	if veut and not _ralenti_actif and not _ralenti_epuise:
 		_ralenti_actif = true
@@ -2540,7 +2739,8 @@ func _lancer_grappin() -> void:
 			var sommet: Vector3 = dessus["position"]
 			var degage := PhysicsRayQueryParameters3D.create(sommet + Vector3.UP * 0.1, sommet + Vector3.UP * hauteur_debout)
 			degage.exclude = [get_rid()]
-			if get_world_3d().direct_space_state.intersect_ray(degage).is_empty():
+			# (l'élan sur un rebord n'existe qu'avec une pièce qui donne la propulsion du grappin)
+			if get_world_3d().direct_space_state.intersect_ray(degage).is_empty() and (elan_grappin or _bonus_passive(PieceEquipement.EFFET_ELAN_GRAPPIN) > 0.0):
 				_point_elan = sommet - _normale_impact * 0.4 + Vector3.UP * (hauteur_debout * 0.5 + 0.1)
 				_elan_possible = true
 	_duree_vol = maxf(origine.distance_to(_point_impact) / vitesse_pointe_grappin, 0.04)
@@ -2637,7 +2837,8 @@ func _tirer() -> void:
 	_delai_tir = delai_entre_tirs
 	_faire_du_bruit(rayon_bruit_tir, "tir")
 	# Tir en l'air : petit saut gratuit vers le haut (la vitesse horizontale ne change pas).
-	if not is_on_floor() and not _accroche and force_bond_tir > 0.0:
+	# (seulement si une pièce donne la propulsion de l'arbalète)
+	if not is_on_floor() and not _accroche and force_bond_tir > 0.0 and (bond_tir_arbalete or _bonus_passive(PieceEquipement.EFFET_BOND_ARBALETE) > 0.0):
 		velocity.y = vitesse_saut * force_bond_tir
 	_fleches = maxi(_fleches - 1, 0)
 	var direction := -camera.global_transform.basis.z
@@ -2651,7 +2852,7 @@ func _tirer() -> void:
 	get_tree().current_scene.add_child(fleche)
 	fleche.global_position = camera.global_position + direction * 0.6
 	var vitesse := lerpf(vitesse_fleche_min, vitesse_fleche_max, _tension)
-	var degats := roundi(degats_fleche * lerpf(1.0, multiplicateur_charge, pow(_tension, courbe_charge)))
+	var degats := roundi(degats_fleche_reels * lerpf(1.0, multiplicateur_charge, pow(_tension, courbe_charge)))
 	fleche.lancer(direction, vitesse, degats, self)
 
 
@@ -2938,43 +3139,77 @@ func _poser_epee(delta: float) -> void:
 		_hud.mettre_a_jour_charge(_charge if (_etat == Etat.ELAN or _etat == Etat.CHARGE) else 0.0)
 	_poser_arc()
 
-## Total d'une stat du joueur : charisme, force, endurance, vigueur, intelligence, dexterite, agilite ou chance.
-## Pour l'instant, c'est la répartition de départ. Plus tard : plus les niveaux, les bonus des pièces portées et les bonus permanents.
-# Stat totale = stat de départ + bonus de base des pièces portées.
-func stat_totale(nom: StringName) -> int:
-	var total := _stat_de_depart(nom) + (niveau - 1) + _bonus_permanent(nom)
+# Les passives du joueur, pour la page « Passives » du journal : celles des pièces portées et celles débloquées pour toujours.
+# Chaque entrée : {"titre": nom de la passive, "texte": ce qu'elle fait et d'où elle vient}.
+func passives_actives() -> Array:
+	var noms_effets := ["", "dégâts du coup d'épée", "bruit des déplacements", "efficacité des soins", "régénération d'endurance", "vie maximale", "endurance maximale", "magie maximale", "vitesse de déplacement", "distance du dash", "hauteur des sauts", "vitesse de charge", "dégâts de l'arbalète", "bruit des chutes", "vitesse de repérage par les ennemis", "bruit de la marche", "bruit de la course", "vitesse de repérage quand tu es debout", "vitesse de repérage quand tu es accroupi", "vitesse de marche", "vitesse de course", "vitesse accroupi", "coût du sprint en endurance", "efficacité des potions de magie", "dégâts de chute", "ralenti en l'air à l'arbalète", "ralenti en l'air au grappin", "propulsion de l'arbalète en l'air", "propulsion du grappin sur un rebord", "sprint accroupi", "bruit quand tu es accroupi", "vitesse du vol à la tire", "chance de butin en plus", "options de dialogue coopératives", "options de dialogue rationnelles", "options de dialogue coercitives", "options de dialogue trompeuses", "options de dialogue neutres"]
+	var pieces: Array = []
 	for piece in pieces_portees:
-		if piece != null and piece.bonus_base != null:
-			total += int(piece.bonus_base.get(String(nom)))
-	return total
+		if piece != null and not pieces.has(piece):
+			pieces.append(piece)
+	for cle in debloque:
+		if not pieces.has(cle):
+			pieces.append(cle)
+	var liste: Array = []
+	for piece in pieces:
+		if str(piece.passive_nom) == "" or not passive_active(piece):
+			continue
+		var niveau_maitrise := palier_atteint(piece)
+		var force: float = piece.passive_valeur * float(maxi(1, niveau_maitrise))
+		var lignes: Array[String] = [str(piece.passive_description)]
+		if piece.passive_effet > 0 and piece.passive_effet < noms_effets.size():
+			if piece.passive_effet == PieceEquipement.EFFET_RALENTI_ARBALETE or piece.passive_effet == PieceEquipement.EFFET_RALENTI_GRAPPIN or piece.passive_effet == PieceEquipement.EFFET_BOND_ARBALETE or piece.passive_effet == PieceEquipement.EFFET_ELAN_GRAPPIN or piece.passive_effet == PieceEquipement.EFFET_SPRINT_ACCROUPI or (piece.passive_effet >= PieceEquipement.EFFET_OPTIONS_COOPERATIF and piece.passive_effet <= PieceEquipement.EFFET_OPTIONS_NEUTRE):
+				lignes.append("Effet : %s (activé)" % noms_effets[piece.passive_effet])
+			elif piece.passive_effet >= PieceEquipement.EFFET_VIE_MAX and piece.passive_effet <= PieceEquipement.EFFET_MAGIE_MAX:
+				lignes.append("Effet : +%d de %s" % [roundi(force), noms_effets[piece.passive_effet]])
+			else:
+				var effets_moins: Array = [PieceEquipement.EFFET_BRUIT, PieceEquipement.EFFET_BRUIT_CHUTE, PieceEquipement.EFFET_REPERAGE, PieceEquipement.EFFET_BRUIT_MARCHE, PieceEquipement.EFFET_BRUIT_COURSE, PieceEquipement.EFFET_REPERAGE_DEBOUT, PieceEquipement.EFFET_REPERAGE_ACCROUPI, PieceEquipement.EFFET_COUT_SPRINT, PieceEquipement.EFFET_DEGATS_CHUTE, PieceEquipement.EFFET_BRUIT_ACCROUPI]
+				var signe := "-" if effets_moins.has(piece.passive_effet) else "+"
+				lignes.append("Effet : %s%d %% de %s" % [signe, roundi(force), noms_effets[piece.passive_effet]])
+		lignes.append("")
+		lignes.append("Pièce : %s (%s)" % [piece.nom, "portée" if pieces_portees.has(piece) else "dans le sac"])
+		if niveau_maitrise >= 1:
+			lignes.append("Permanente : débloquée, niveau de maîtrise %d" % niveau_maitrise)
+		else:
+			lignes.append("Active tant que la pièce est portée")
+		liste.append({"titre": str(piece.passive_nom), "texte": "\n".join(lignes)})
+	return liste
 
 
-# Ce que serait la stat si l'emplacement portait cette pièce (null = vide). Sert à l'aperçu avant d'équiper.
-func stat_avec_piece(nom: StringName, emplacement: int, piece: PieceEquipement) -> int:
-	var total := _stat_de_depart(nom) + (niveau - 1) + _bonus_permanent(nom)
-	for i in pieces_portees.size():
-		var p: PieceEquipement = piece if i == emplacement else pieces_portees[i]
-		if p != null and p.bonus_base != null:
-			total += int(p.bonus_base.get(String(nom)))
-	return total
-
-
-# Ce que fait la stat en ce moment, en clair (affiché dans le journal).
-func effet_stat_texte(nom: StringName) -> String:
-	match nom:
-		&"force":
-			return "Coup d'épée : %d dégâts" % roundi(degats_coup_reels)
-		&"endurance":
-			return "Endurance max : %d" % roundi(endurance_max_reelle)
-		&"vigueur":
-			return "Vie max : %d" % vie_max_reelle
-		&"intelligence":
-			return "Mental max : %d" % roundi(magie_max_reelle)
-		&"dexterite":
-			return "Charge de l'épée : %.2f s" % duree_charge_pleine_reelle
-		&"agilite":
-			return "Marche : %.2f m/s, dash : %.1f" % [vitesse_marche_reelle, vitesse_esquive_reelle]
-	return "Pas encore d'effet"
+# Les caractéristiques du joueur, pour le journal : [nom, valeur, unité, "plus haut = mieux"].
+# Avec apercu = vrai, on calcule comme si l'emplacement portait cette pièce (null = vide), sans rien changer.
+func valeurs_stats(apercu := false, emplacement := 0, piece: PieceEquipement = null) -> Array:
+	var ancienne: PieceEquipement = null
+	if apercu:
+		ancienne = pieces_portees[emplacement]
+		pieces_portees[emplacement] = piece
+	var resultat: Array = [
+		["Vie", float(vie_max_reelle), "", true],
+		["Endurance", endurance_max_reelle, "", true],
+		["Magie", magie_max_reelle, "", true],
+		["Dégâts d'épée", degats_coup_reels, "", true],
+		["Vitesse de charge", 100.0 * _facteur_charge, " %", true],
+		["Dégâts de l'arbalète", 100.0 + _bonus_passive(PieceEquipement.EFFET_DEGATS_ARBALETE), " %", true],
+		["Bruit des déplacements", 100.0 * _facteur_bruit, " %", false],
+		["Efficacité des potions de magie", 100.0 + _bonus_passive(PieceEquipement.EFFET_POTION_MAGIE), " %", true],
+		["Dégâts de chute", 100.0 * degats_chute_reduits, " %", false],
+		["Efficacité des soins", 100.0 + _bonus_passive(PieceEquipement.EFFET_SOINS), " %", true],
+		["Régénération d'endurance", 100.0 + _bonus_passive(PieceEquipement.EFFET_REGEN_ENDURANCE), " %", true],
+		["Vitesse de déplacement", 100.0 + _bonus_passive(PieceEquipement.EFFET_VITESSE), " %", true],
+		["Vitesse de marche", 100.0 + _bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_MARCHE), " %", true],
+		["Vitesse de course", 100.0 + _bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_COURSE), " %", true],
+		["Vitesse accroupi", 100.0 + _bonus_passive(PieceEquipement.EFFET_VITESSE) + _bonus_passive(PieceEquipement.EFFET_VITESSE_ACCROUPI), " %", true],
+		["Coût du sprint en endurance", 100.0 * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_COUT_SPRINT) / 100.0), " %", false],
+		["Distance du dash", 100.0 + _bonus_passive(PieceEquipement.EFFET_DASH), " %", true],
+		["Hauteur des sauts", 100.0 + _bonus_passive(PieceEquipement.EFFET_SAUT), " %", true],
+		["Bruit des chutes", 100.0 * maxf(0.1, 1.0 - _bonus_passive(PieceEquipement.EFFET_BRUIT_CHUTE) / 100.0), " %", false],
+		["Bruit de la marche", 100.0 * _facteur_bruit_marche, " %", false],
+		["Bruit de la course", 100.0 * _facteur_bruit_course, " %", false],
+		["Vitesse de repérage par les ennemis", 100.0 * facteur_reperage_ennemis, " %", false],
+	]
+	if apercu:
+		pieces_portees[emplacement] = ancienne
+	return resultat
 
 
 # Donne l'XP d'une action, d'après son réglage (par exemple &"xp_coffre").
@@ -2987,7 +3222,7 @@ func xp_pour_niveau_suivant() -> int:
 	return roundi(xp_niveau_2 * pow(croissance_xp_par_niveau, niveau - 1))
 
 
-# Donne de l'XP (multipliée par le réglage). Quand la jauge est pleine : un niveau de plus, donc +1 à toutes les stats.
+# Donne de l'XP (multipliée par le réglage). Quand la jauge est pleine : un niveau de plus, donc 1 point de compétence.
 func gagner_xp(quantite: int) -> void:
 	# Les mêmes actions donnent aussi des points de maîtrise aux pièces portées.
 	gagner_points(quantite)
@@ -3002,6 +3237,7 @@ func gagner_xp(quantite: int) -> void:
 	while niveau < niveau_max and xp >= xp_pour_niveau_suivant():
 		xp -= xp_pour_niveau_suivant()
 		niveau += 1
+		points_competence += 1
 		monte = true
 	if niveau >= niveau_max:
 		xp = 0
@@ -3010,7 +3246,7 @@ func gagner_xp(quantite: int) -> void:
 		points_de_vie = mini(points_de_vie + maxi(vie_max_reelle - vie_avant, 0), vie_max_reelle)
 		magie = minf(magie + maxf(magie_max_reelle - magie_avant, 0.0), magie_max_reelle)
 		endurance = minf(endurance + maxf(endurance_max_reelle - endurance_avant, 0.0), endurance_max_reelle)
-		notifier("Niveau %d atteint : toutes les stats +%d" % [niveau, niveau - niveau_avant], Color(0.55, 0.85, 1.0))
+		notifier("Niveau %d atteint : +%d point de compétence" % [niveau, niveau - niveau_avant], Color(0.55, 0.85, 1.0))
 	_actualiser_barres()
 
 
@@ -3020,66 +3256,78 @@ func points_maitrise(piece: PieceEquipement) -> int:
 	return int(maitrise.get(piece, 0))
 
 
-# Nombre de paliers atteints par une pièce.
+# Nombre de niveaux de maîtrise débloqués (avec un point de compétence) pour une pièce.
 func palier_atteint(piece: PieceEquipement) -> int:
-	var points := points_maitrise(piece)
-	var cumul := 0
-	var atteint := 0
-	for palier in piece.paliers:
-		cumul += palier.points_requis
-		if points >= cumul:
-			atteint += 1
-		else:
-			break
-	return atteint
+	return int(debloque.get(piece, 0))
+
+
+# Points de maîtrise qu'on peut atteindre pour l'instant : la jauge du niveau en cours (niveaux débloqués + 1).
+func _plafond_points(piece: PieceEquipement) -> int:
+	var total := 0
+	for i in mini(palier_atteint(piece) + 1, piece.paliers.size()):
+		total += piece.paliers[i].points_requis
+	return total
+
+
+# Vrai quand la jauge du niveau en cours est pleine : on peut dépenser un point de compétence pour la débloquer.
+func jauge_pleine(piece: PieceEquipement) -> bool:
+	if piece == null or piece.paliers.is_empty() or palier_atteint(piece) >= piece.paliers.size():
+		return false
+	return points_maitrise(piece) >= _plafond_points(piece)
+
+
+# Dépense 1 point de compétence sur une jauge pleine : la passive devient permanente et le niveau de maîtrise suivant s'ouvre.
+func debloquer_maitrise(piece: PieceEquipement) -> bool:
+	if not jauge_pleine(piece):
+		return false
+	if points_competence <= 0:
+		notifier("Il te faut 1 point de compétence", Color(1.0, 0.6, 0.5))
+		return false
+	points_competence -= 1
+	debloque[piece] = palier_atteint(piece) + 1
+	_actualiser_barres()
+	var n := palier_atteint(piece)
+	if n >= piece.paliers.size():
+		notifier("Maîtrise complète : %s" % piece.nom, Color(1.0, 0.7, 0.95))
+	else:
+		notifier("Maîtrise débloquée : %s (niveau %d)" % [piece.nom, n], Color(1.0, 0.7, 0.95))
+	return true
 
 
 # La jauge du palier en cours : (points gagnés dans ce palier, points demandés). (0, 0) si tous les paliers sont atteints.
 func jauge_maitrise(piece: PieceEquipement) -> Vector2i:
-	var points := points_maitrise(piece)
+	var n := palier_atteint(piece)
+	if n >= piece.paliers.size():
+		return Vector2i(0, 0)
 	var cumul := 0
-	for palier in piece.paliers:
-		if points < cumul + palier.points_requis:
-			return Vector2i(points - cumul, palier.points_requis)
-		cumul += palier.points_requis
-	return Vector2i(0, 0)
+	for i in n:
+		cumul += piece.paliers[i].points_requis
+	return Vector2i(mini(points_maitrise(piece) - cumul, piece.paliers[n].points_requis), piece.paliers[n].points_requis)
 
 
-# Une passive est active si le palier 1 est atteint et que la pièce est portée, ou si tous les paliers sont atteints (permanente).
+# Une passive est active dès que la pièce est portée, ou dès qu'un niveau de maîtrise est débloqué (permanente).
 func passive_active(piece: PieceEquipement) -> bool:
-	if piece == null or piece.paliers.is_empty():
+	if piece == null:
 		return false
-	var atteint := palier_atteint(piece)
-	if atteint >= piece.paliers.size():
-		return true
-	return atteint >= 1 and pieces_portees.has(piece)
+	return pieces_portees.has(piece) or palier_atteint(piece) >= 1
 
 
-# Donne des points de maîtrise à toutes les pièces portées. Un palier atteint débloque son bonus de stats permanent.
+# Donne des points de maîtrise à toutes les pièces portées. La jauge s'arrête quand elle est pleine : il faut alors dépenser un point de compétence pour la débloquer.
 func gagner_points(quantite: int) -> void:
 	if quantite <= 0:
 		return
 	var gain := roundi(quantite * multiplicateur_points)
-	var avant := _maximums()
-	var monte := false
 	for piece in pieces_portees:
-		if piece == null or piece.paliers.is_empty():
+		if piece == null or piece.paliers.is_empty() or palier_atteint(piece) >= piece.paliers.size():
 			continue
-		var total := 0
-		for palier in piece.paliers:
-			total += palier.points_requis
-		var anciens := palier_atteint(piece)
-		maitrise[piece] = mini(points_maitrise(piece) + gain, total)
-		var nouveaux := palier_atteint(piece)
-		if nouveaux > anciens:
-			monte = true
-			notifier("Maîtrise : %s, palier %d sur %d" % [piece.nom, nouveaux, piece.paliers.size()], Color(1.0, 0.7, 0.95))
-	if monte:
-		_appliquer_gain_maximums(avant)
-		_actualiser_barres()
+		var plafond := _plafond_points(piece)
+		var avant := points_maitrise(piece)
+		maitrise[piece] = mini(avant + gain, plafond)
+		if avant < plafond and points_maitrise(piece) >= plafond:
+			notifier("Maîtrise : %s, jauge pleine (journal : débloquer)" % piece.nom, Color(1.0, 0.7, 0.95))
 
 
-# Somme (en pourcentage) des passives actives pour un effet donné : pièces portées dont le palier 1 est atteint,
+# Somme (en pourcentage) des passives actives pour un effet donné : pièces portées,
 # et pièces entièrement maîtrisées (même retirées).
 func _bonus_passive(effet: int) -> float:
 	var total := 0.0
@@ -3092,32 +3340,9 @@ func _bonus_passive(effet: int) -> float:
 			vues.append(cle)
 	for piece in vues:
 		if piece.passive_effet == effet and passive_active(piece):
-			total += piece.passive_valeur
+			# Chaque niveau de maîtrise débloqué renforce la passive : niveau 1 = valeur, niveau 2 = le double, etc.
+			total += piece.passive_valeur * float(maxi(1, palier_atteint(piece)))
 	return total
-
-
-# Total des bonus permanents des paliers atteints, sur toutes les pièces (portées ou non).
-func _bonus_permanent(nom: StringName) -> int:
-	var total := 0
-	for cle in maitrise:
-		var piece: PieceEquipement = cle
-		var atteints := palier_atteint(piece)
-		for i in atteints:
-			var bonus: BonusStats = piece.paliers[i].bonus_permanent
-			if bonus != null:
-				total += int(bonus.get(String(nom)))
-	return total
-
-
-func _maximums() -> Vector3:
-	return Vector3(float(vie_max_reelle), magie_max_reelle, endurance_max_reelle)
-
-
-# Vie, mental et endurance actuels gagnent ce que leur maximum a gagné (sans soin complet).
-func _appliquer_gain_maximums(avant: Vector3) -> void:
-	points_de_vie = mini(points_de_vie + maxi(vie_max_reelle - roundi(avant.x), 0), vie_max_reelle)
-	magie = minf(magie + maxf(magie_max_reelle - avant.y, 0.0), magie_max_reelle)
-	endurance = minf(endurance + maxf(endurance_max_reelle - avant.z, 0.0), endurance_max_reelle)
 
 
 # Redessine les trois barres du HUD (longueur selon le maximum, remplissage selon la valeur actuelle).
@@ -3210,24 +3435,3 @@ func _equiper_pieces_de_depart() -> void:
 	for piece in pieces_de_depart:
 		if piece != null and pieces_portees[piece.emplacement] == null:
 			equiper_piece(piece)
-
-
-func _stat_de_depart(nom: StringName) -> int:
-	match nom:
-		&"charisme":
-			return base_charisme
-		&"force":
-			return base_force
-		&"endurance":
-			return base_endurance
-		&"vigueur":
-			return base_vigueur
-		&"intelligence":
-			return base_intelligence
-		&"dexterite":
-			return base_dexterite
-		&"agilite":
-			return base_agilite
-		&"chance":
-			return base_chance
-	return 0

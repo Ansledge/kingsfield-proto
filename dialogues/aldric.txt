@@ -56,4 +56,7 @@ THEME: Les rumeurs du quartier
 	coercitif: Dis-moi tout, tout de suite. -> FIN
 	  REUSSITE: Pas besoin de crier ! Tenez, je vous dis tout.
 	  ECHEC: Crier ne vous mènera nulle part ici.
+	trompeur+: On m'a dit que tu en sais bien plus que tu ne le laisses croire. -> FIN
+	  REUSSITE: Qui vous a dit ça ?! Bon... puisque vous savez déjà, autant tout dire.
+	  ECHEC: Je ne sais rien de plus. Cessez de me tourner autour.
   RECOMPENSE: rumeur: On dit qu'un passage mène sous les cuisines du château.

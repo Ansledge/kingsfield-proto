@@ -12,7 +12,7 @@ const Conversation := preload("res://scripts/conversation.gd")
 # - ouvrir() : une suite de répliques, sans choix.
 # - ouvrir_conversation() : un PNJ qui a des thèmes (fichier de conversation) : accueil, thèmes, tons, récompense.
 #   Maintenir B quitte la conversation sans pénalité ; la conversation repart de son début, mais l'état des thèmes est gardé.
-#   Pas de hasard : un ton réussit ou non selon le profil du PNJ (dialogues/profils.txt) et les stats du joueur.
+#   Pas de hasard : un ton réussit ou non selon le profil du PNJ (dialogues/profils.txt).
 #   Croix haut (touche V) : lire les pensées du PNJ. Elles dépendent de l'endroit de la conversation (indice sur la bonne réponse) et coûtent de la magie.
 
 const VITESSE_TEXTE := 45.0  # lettres par seconde
@@ -23,11 +23,6 @@ const COULEUR_TEXTE := Color(0.97, 0.94, 0.85)
 const SEUIL_STICK_CRAN := 0.6  # le stick doit être poussé à ce point pour faire un cran
 const SEUIL_STICK_RETOUR := 0.3  # et revenir sous ce point pour repartir d'un nouveau cran
 const COULEUR_PENSEE := Color(0.62, 0.8, 1.0)
-# La stat du joueur qui aide chaque ton (le neutre n'en a pas).
-const STAT_DU_TON := {
-	"cooperatif": &"stat_charisme", "coercitif": &"stat_force",
-	"transactionnel": &"stat_intelligence", "trompeur": &"stat_dexterite",
-}
 
 enum Phase { TEXTE, MENU }
 
@@ -48,6 +43,7 @@ var _temps := 0.0
 var _phase := Phase.TEXTE
 var _apres_texte: Callable
 var _options: Array[Dictionary] = []
+var _reponses_visibles: Array[int] = []  # indices (dans le fichier) des réponses affichées à ce tour
 var _choix := 0
 var _au_choix: Callable
 # Conversation à thèmes.
@@ -170,18 +166,27 @@ func _montrer_tons() -> void:
 	if reponses.is_empty():
 		_terminer_theme(true)
 		return
+	# Les réponses réservées (« ton+ » dans le fichier) sont cachées tant qu'aucune pièce ne débloque leur ton.
+	_reponses_visibles.clear()
 	var options: Array[Dictionary] = []
-	for reponse in reponses:
+	for i in reponses.size():
+		var reponse: Dictionary = reponses[i]
+		if bool(reponse.get("reservee", false)) and not (joueur.has_method(&"options_dialogue_debloquees") and bool(joueur.call(&"options_dialogue_debloquees", String(reponse["ton"])))):
+			continue
+		_reponses_visibles.append(i)
 		options.append({"libelle": String(reponse["texte"]), "actif": true, "coche": false})
+	if options.is_empty():
+		_terminer_theme(false)
+		return
 	_afficher_menu(options, _ton_choisi, _texte.text)
 
 
 func _ton_choisi(indice: int) -> void:
 	var theme: Dictionary = _donnees["themes"][int(_etat["theme"])]
 	var tour: Dictionary = theme["tours"][String(_etat["tour"])]
-	var reponse: Dictionary = tour["reponses"][indice]
+	var reponse: Dictionary = tour["reponses"][int(_reponses_visibles[indice])]
 	var cible := String(reponse["cible"])
-	# Pas de hasard : le ton marche ou non selon le profil du PNJ et les stats du joueur.
+	# Pas de hasard : le ton marche ou non selon le profil du PNJ.
 	if cible != "echec" and not _ton_reussit(String(reponse["ton"])):
 		cible = "echec"
 	# Le PNJ réagit à la réponse : une réplique différente si le ton marche ou non (facultative dans le fichier).
@@ -205,7 +210,7 @@ func _ton_choisi(indice: int) -> void:
 				_terminer_theme(true)
 
 
-# Total = bonus du statut + de la probité + du trait du PNJ, plus un bonus selon la stat du joueur. Le ton réussit à 0 ou plus.
+# Total = bonus du statut + de la probité + du trait du PNJ. Le ton réussit à 0 ou plus.
 func _ton_reussit(ton: String) -> bool:
 	if _profils.is_empty():
 		_profils = Conversation.charger_profils(FICHIER_PROFILS)
@@ -214,9 +219,6 @@ func _ton_reussit(ton: String) -> bool:
 		var nom := String(_donnees.get(categorie, ""))
 		var table: Dictionary = (_profils[categorie] as Dictionary).get(nom, {})
 		total += int(table.get(ton, 0))
-	if STAT_DU_TON.has(ton):
-		var valeur: Variant = joueur.get(STAT_DU_TON[ton])
-		total += floori(float(valeur if valeur != null else 3) / 3.0) - 1  # 0-2 : -1, 3-5 : 0, 6-8 : +1, 9-10 : +2
 	return total >= 0
 
 

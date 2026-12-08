@@ -1,36 +1,19 @@
 [gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://cwc8fhltr4teu"]
 
 [ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
-[ext_resource type="Script" uid="uid://dgalkdfwrore7" path="res://scripts/bonus_stats.gd" id="2_bonus"]
 [ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="3_palier"]
-
-[sub_resource type="Resource" id="Resource_base"]
-script = ExtResource("2_bonus")
-vigueur = 2
-intelligence = 1
-
-[sub_resource type="Resource" id="Resource_perm1"]
-script = ExtResource("2_bonus")
-vigueur = 1
 
 [sub_resource type="Resource" id="Resource_palier1"]
 script = ExtResource("3_palier")
-bonus_permanent = SubResource("Resource_perm1")
-
-[sub_resource type="Resource" id="Resource_perm2"]
-script = ExtResource("2_bonus")
-intelligence = 1
 
 [sub_resource type="Resource" id="Resource_palier2"]
 script = ExtResource("3_palier")
 points_requis = 150
-bonus_permanent = SubResource("Resource_perm2")
 
 [resource]
 script = ExtResource("1_piece")
 nom = "Casque de test"
 description = "Pièce d'essai pour vérifier le modèle."
-bonus_base = SubResource("Resource_base")
 paliers = Array[ExtResource("3_palier")]([SubResource("Resource_palier1"), SubResource("Resource_palier2")])
 passive_nom = "Frappe assurée"
 passive_description = "+20 % de dégâts du coup d'épée."

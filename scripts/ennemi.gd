@@ -30,7 +30,7 @@ const ANGLE_IMPACT := -55.0
 ## Clé lâchée : son identifiant (la porte à clé de même identifiant s'ouvre avec).
 @export var butin_identifiant_cle := "rouge"
 ## Équipement lâché : lequel.
-@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues") var butin_equipement := 0
+@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var butin_equipement := 0
 ## Paquet de carreaux lâché : nombre de places ajoutées au carquois.
 @export_range(1, 10, 1) var butin_places_carquois := 1
 ## Note lâchée : son titre (affiché dans le journal).
@@ -1762,6 +1762,9 @@ func _mettre_a_jour_vigilance(vers: Vector3, delta: float) -> void:
 			var reference := maxf(float(_joueur.get(&"vitesse_course")), 0.1)
 			f_vitesse = lerpf(1.0, reperage_course, clampf(vitesse_joueur / reference, 0.0, 1.0))
 		facteur *= f_vitesse
+		# Passive de discrétion du joueur : il est repéré plus lentement.
+		if _joueur != null and _joueur.get(&"facteur_reperage_ennemis") != null:
+			facteur *= float(_joueur.get(&"facteur_reperage_ennemis"))
 		var f_hauteur := _facteur_hauteur()
 		if _joueur != null:
 			_point_regard = _joueur.global_position

@@ -17,7 +17,7 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
         _mettre_a_jour_etiquette()
         notify_property_list_changed()
 ## Quel équipement le coffre contient (si le contenu est un équipement).
-@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues") var type_equipement := 0:
+@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var type_equipement := 0:
     set(valeur):
         type_equipement = valeur
         _mettre_a_jour_etiquette()
@@ -49,7 +49,7 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
 @export_range(0.1, 3.0, 0.05) var duree_ouverture := 0.7
 
 const NOMS := ["petite potion", "grande potion", "potion de magie"]
-const NOMS_EQUIPEMENTS := ["épée", "couteau", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues"]
+const NOMS_EQUIPEMENTS := ["épée", "couteau", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues", "planeur", "double saut", "pickpocket"]
 const ANGLE_OUVERT := 110.0
 
 var _ouvert := false
@@ -245,7 +245,7 @@ func nom_focus() -> String:
 func taille_focus() -> float:
     match contenu:
         Contenu.EQUIPEMENT:
-            return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6][type_equipement]
+            return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6, 0.5, 0.5, 0.4][type_equipement]
         Contenu.CARREAUX:
             return 0.42
         Contenu.CLE:

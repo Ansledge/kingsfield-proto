@@ -1,27 +1,17 @@
 [gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://rsxwdelmkrn3"]
 
 [ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
-[ext_resource type="Script" uid="uid://dgalkdfwrore7" path="res://scripts/bonus_stats.gd" id="2_bonus"]
 [ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="3_palier"]
-
-[sub_resource type="Resource" id="Resource_base"]
-script = ExtResource("2_bonus")
-
-[sub_resource type="Resource" id="Resource_perm1"]
-script = ExtResource("2_bonus")
-vigueur = 1
 
 [sub_resource type="Resource" id="Resource_palier1"]
 script = ExtResource("3_palier")
 points_requis = 50
-bonus_permanent = SubResource("Resource_perm1")
 
 [resource]
 script = ExtResource("1_piece")
 nom = "Haillons de prisonnier"
 description = "La tenue qu'on t'a laissée. Elle ne protège de rien, mais on s'y habitue."
 emplacement = 2
-bonus_base = SubResource("Resource_base")
 paliers = Array[ExtResource("3_palier")]([SubResource("Resource_palier1")])
 passive_nom = "Endurci"
 passive_description = "+10 % de vie rendue par les soins."

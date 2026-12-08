@@ -4,9 +4,9 @@ extends Area3D
 # Un équipement posé dans le niveau. On le vise et on appuie sur la touche d'interaction pour le
 # ramasser : la compétence correspondante se débloque (voir « Équipements » dans le joueur).
 
-enum Type { EPEE, COUTEAU, ARBALETE, GRAPPIN, LUNETTES, BOTTES }
+enum Type { EPEE, COUTEAU, ARBALETE, GRAPPIN, LUNETTES, BOTTES, PLANEUR, DOUBLE_SAUT, PICKPOCKET }
 
-const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues"]
+const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
 
 ## Quel équipement est posé ici. Le joueur débloque la compétence correspondante en le ramassant.
 @export var type_equipement := Type.EPEE:
@@ -67,6 +67,12 @@ func _construire_visuel() -> void:
             hauteur_pose = 0.02
         Type.BOTTES:
             hauteur_pose = 0.1
+        Type.PLANEUR:
+            hauteur_pose = 0.05
+        Type.DOUBLE_SAUT:
+            hauteur_pose = 0.05
+        Type.PICKPOCKET:
+            hauteur_pose = 0.05
     _visuel.position.y = hauteur_pose
     match type_equipement:
         Type.EPEE:
@@ -108,6 +114,27 @@ func _construire_visuel() -> void:
                 _boite(Vector3(0.12, 0.2, 0.12), Vector3(cote * 0.12, 0.1, 0.03), cuir)
                 _boite(Vector3(0.13, 0.07, 0.28), Vector3(cote * 0.12, 0.0, -0.04), cuir)
                 _boite(Vector3(0.14, 0.03, 0.14), Vector3(cote * 0.12, 0.2, 0.03), or_)
+        Type.PLANEUR:
+            # Une voile de toile tendue sur deux baguettes en bois, posée à plat.
+            var toile := _materiau(Color(0.85, 0.8, 0.65))
+            _boite(Vector3(0.7, 0.01, 0.4), Vector3(0.0, 0.0, 0.0), toile)
+            _boite(Vector3(0.72, 0.03, 0.03), Vector3(0.0, 0.015, -0.2), bois)
+            _boite(Vector3(0.03, 0.03, 0.42), Vector3(0.0, 0.015, 0.0), bois)
+        Type.DOUBLE_SAUT:
+            # Un ressort : une pile de petits anneaux métalliques, avec un plateau en haut.
+            var metal := _materiau(Color(0.8, 0.82, 0.88))
+            var or_ := _materiau(Color(0.9, 0.75, 0.25))
+            for i in 5:
+                _boite(Vector3(0.2, 0.03, 0.2), Vector3(0.0, 0.03 + i * 0.07, 0.0), metal)
+            _boite(Vector3(0.28, 0.04, 0.28), Vector3(0.0, 0.4, 0.0), or_)
+        Type.PICKPOCKET:
+            # Une petite bourse de cuir fermée par un lien, avec une pièce à côté.
+            var cuir := _materiau(Color(0.4, 0.27, 0.15))
+            var or_ := _materiau(Color(0.9, 0.75, 0.25))
+            _boite(Vector3(0.22, 0.2, 0.18), Vector3(0.0, 0.1, 0.0), cuir)
+            _boite(Vector3(0.12, 0.05, 0.1), Vector3(0.0, 0.225, 0.0), cuir)
+            _boite(Vector3(0.14, 0.02, 0.02), Vector3(0.0, 0.19, 0.095), bois)
+            _boite(Vector3(0.06, 0.01, 0.06), Vector3(0.2, 0.005, 0.05), or_)
     if Engine.is_editor_hint():
         var etiquette := Label3D.new()
         etiquette.text = "Équipement : %s" % NOMS[type_equipement]
@@ -153,7 +180,7 @@ func focus_cacher(cache: bool) -> void:
 
 
 func taille_focus() -> float:
-    return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6][type_equipement]
+    return [0.95, 0.4, 0.55, 0.5, 0.35, 0.6, 0.8][type_equipement]
 
 
 func creer_visuel_focus() -> Node3D:

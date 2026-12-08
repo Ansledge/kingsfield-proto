@@ -1,6 +1,5 @@
 # Profils des PNJ : bonus et malus par ton.
-# Un ton réussit si le total est 0 ou plus. Total = bonus du statut + bonus de la probité + bonus du trait + bonus de la stat du joueur.
-# Bonus de la stat du joueur : stat de 0 à 2 : -1, de 3 à 5 : 0, de 6 à 8 : +1, de 9 à 10 : +2. Le neutre n'a pas de stat.
+# Un ton réussit si le total est 0 ou plus. Total = bonus du statut + bonus de la probité + bonus du trait.
 # Un ton qui n'est pas écrit vaut 0. Tons : cooperatif, transactionnel, coercitif, trompeur, neutre.
 # Une ligne : categorie nom: ton nombre, ton nombre
 

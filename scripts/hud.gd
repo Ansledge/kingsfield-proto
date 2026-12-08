@@ -25,6 +25,10 @@ const COULEUR_ENDURANCE := Color(0.25, 0.65, 0.3)
 
 const COULEUR_CHARGE := Color(1.0, 0.45, 0.1)
 
+# L'endurance s'affiche en cases : une case = 10 points d'endurance.
+const ENDURANCE_PAR_CHARGE := 10.0
+const ECART_CHARGES := 3.0
+
 # Barre de magie, sous la barre d'endurance.
 const LARGEUR_MAGIE := 320.0
 const HAUTEUR_MAGIE := 16.0
@@ -70,6 +74,11 @@ var _largeur_endurance := LARGEUR_ENDURANCE
 var _largeur_magie := LARGEUR_MAGIE
 var _proportion_endurance := 1.0
 var _charge := 0.0
+var _endurance_actuelle := 0.0
+var _endurance_maximum := 0.0
+var _cases_fond: Array[ColorRect] = []
+var _cases_remplissage: Array[ColorRect] = []
+var _cases_charge: Array[ColorRect] = []
 var _fond_endurance := ColorRect.new()
 var _barre_endurance := ColorRect.new()
 var _flash := ColorRect.new()
@@ -138,6 +147,10 @@ func _ready() -> void:
     _barre_charge.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_barre_charge)
     _preparer_texte_barre(_texte_endurance, POSITION_ENDURANCE, LARGEUR_ENDURANCE, HAUTEUR_ENDURANCE)
+    # L'endurance s'affiche en cases (voir _dessiner_cases) : l'ancienne barre continue est cachée.
+    _fond_endurance.visible = false
+    _barre_endurance.visible = false
+    _barre_charge.visible = false
 
     # Invite d'interaction, en bas au centre de l'écran.
     add_child(_invite)
@@ -347,8 +360,9 @@ func mettre_a_jour_endurance(actuelle: float, maximum: float) -> void:
         _texte_endurance.size.x = largeur
         _placer_icones_grappin()
     _proportion_endurance = clampf(actuelle / maximum, 0.0, 1.0) if maximum > 0.0 else 0.0
-    _barre_endurance.size.x = _largeur_endurance * _proportion_endurance
-    _dessiner_charge()
+    _endurance_actuelle = actuelle
+    _endurance_maximum = maximum
+    _dessiner_cases()
 
 
 # charge va de 0 (rien) à 1 (charge pleine).
@@ -358,8 +372,51 @@ func mettre_a_jour_charge(charge: float) -> void:
 
 
 func _dessiner_charge() -> void:
-    _barre_charge.position.x = POSITION_ENDURANCE.x + _largeur_endurance * _proportion_endurance
-    _barre_charge.size.x = _largeur_endurance * (1.0 - _proportion_endurance) * _charge
+    _dessiner_cases()
+
+
+# Une case = 10 points d'endurance. Une case se vide et se remplit peu à peu.
+# Si le maximum n'est pas un multiple de 10, la dernière case est plus petite.
+# La charge de l'épée ou de l'arbalète remplit la partie vide, comme avant.
+func _dessiner_cases() -> void:
+    if _endurance_maximum <= 0.0:
+        return
+    var nombre := int(ceil(_endurance_maximum / ENDURANCE_PAR_CHARGE))
+    while _cases_fond.size() < nombre:
+        var fond := ColorRect.new()
+        fond.color = COULEUR_FOND
+        var remplissage := ColorRect.new()
+        remplissage.color = COULEUR_ENDURANCE
+        var charge := ColorRect.new()
+        charge.color = COULEUR_CHARGE
+        for rectangle in [fond, remplissage, charge]:
+            rectangle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+            add_child(rectangle)
+        _cases_fond.append(fond)
+        _cases_remplissage.append(remplissage)
+        _cases_charge.append(charge)
+    var largeur_utile := maxf(_largeur_endurance - ECART_CHARGES * float(nombre - 1), 1.0)
+    var largeur_unite := largeur_utile / _endurance_maximum
+    var fin_charge := _endurance_actuelle + (_endurance_maximum - _endurance_actuelle) * _charge
+    for i in _cases_fond.size():
+        var case_visible := i < nombre
+        _cases_fond[i].visible = case_visible
+        _cases_remplissage[i].visible = case_visible
+        _cases_charge[i].visible = case_visible
+        if not case_visible:
+            continue
+        var debut := float(i) * ENDURANCE_PAR_CHARGE
+        var fin := minf(debut + ENDURANCE_PAR_CHARGE, _endurance_maximum)
+        var x := POSITION_ENDURANCE.x + debut * largeur_unite + float(i) * ECART_CHARGES
+        var y := POSITION_ENDURANCE.y
+        var plein := clampf(_endurance_actuelle, debut, fin)
+        var fin_case_charge := clampf(fin_charge, debut, fin)
+        _cases_fond[i].position = Vector2(x, y)
+        _cases_fond[i].size = Vector2((fin - debut) * largeur_unite, HAUTEUR_ENDURANCE)
+        _cases_remplissage[i].position = Vector2(x, y)
+        _cases_remplissage[i].size = Vector2((plein - debut) * largeur_unite, HAUTEUR_ENDURANCE)
+        _cases_charge[i].position = Vector2(x + (plein - debut) * largeur_unite, y)
+        _cases_charge[i].size = Vector2((fin_case_charge - plein) * largeur_unite, HAUTEUR_ENDURANCE)
 
 
 func mettre_a_jour_vie(actuelle: int, maximum: int) -> void:

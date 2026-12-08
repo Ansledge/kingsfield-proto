@@ -18,11 +18,12 @@
 [ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="21_joueur"]
 [ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="22_garde"]
 [ext_resource type="Script" uid="uid://bxo2fl53n4y87" path="res://scripts/piece_au_sol.gd" id="30_piecesol"]
-[ext_resource type="Resource" path="res://pieces/casque_lourd_test.tres" id="31_casque_lourd"]
-[ext_resource type="Resource" path="res://pieces/armure_legere_test.tres" id="32_armure_legere"]
+[ext_resource type="Resource" uid="uid://bduj8oospve83" path="res://pieces/casque_lourd_test.tres" id="31_casque_lourd"]
+[ext_resource type="Resource" uid="uid://cyj3lfywy5gxw" path="res://pieces/armure_legere_test.tres" id="32_armure_legere"]
 [ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="33_bracelet"]
-[ext_resource type="Resource" path="res://pieces/epee_lourde_test.tres" id="34_epee_lourde"]
-[ext_resource type="Resource" path="res://pieces/couteau_leger_test.tres" id="35_couteau_leger"]
+[ext_resource type="Resource" uid="uid://cafrqr5clbxqg" path="res://pieces/epee_lourde_test.tres" id="34_epee_lourde"]
+[ext_resource type="Resource" uid="uid://dtg673josenxw" path="res://pieces/couteau_leger_test.tres" id="35_couteau_leger"]
+[ext_resource type="Script" uid="uid://c0vjj2shf2x5k" path="res://scripts/courant_ascendant.gd" id="36_courant"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mannequin"]
 radius = 0.45
@@ -112,7 +113,7 @@ size = Vector3(1, 3, 1)
 transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.7070999, 0, 5, 0)
 
 [node name="Joueur" parent="." unique_id=1977333838 instance=ExtResource("21_joueur")]
-transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 2.270578, 1.1, -8.048777)
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 22.57058, 7.2, -7.5487766)
 
 [node name="Mannequin" type="StaticBody3D" parent="." unique_id=612179002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 7)
@@ -386,6 +387,11 @@ type_equipement = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -7)
 script = ExtResource("19_equipement")
 type_equipement = 5
+
+[node name="EquipementPlaneur" type="Area3D" parent="." unique_id=2100000102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.9, -7)
+script = ExtResource("19_equipement")
+type_equipement = 6
 
 [node name="Carreaux1" type="Area3D" parent="." unique_id=1141108075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, -5)
@@ -753,5 +759,10 @@ pause_patrouille = 3.0
 [node name="Etape" type="Marker3D" parent="CivilArene/Poste" index="0" unique_id=2100000002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("17_etape")
+
+[node name="CourantAscendant" type="Area3D" parent="." unique_id=2100000101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1, 0.1, -1)
+script = ExtResource("36_courant")
+vitesse = 15.0
 
 [editable path="CivilArene"]

@@ -49,7 +49,7 @@ func _vol_possible() -> bool:
 	if not proprietaire.call(&"peut_etre_vole"):
 		return false
 	var joueur := get_tree().get_first_node_in_group(&"joueur") as Node3D
-	if joueur == null:
+	if joueur == null or not bool(joueur.get(&"possede_pickpocket")):
 		return false
 	var distance := float(joueur.get(&"distance_vol"))
 	return joueur.global_position.distance_to(proprietaire.global_position) <= distance
@@ -62,7 +62,7 @@ func duree_maintien() -> float:
 	var joueur := get_tree().get_first_node_in_group(&"joueur")
 	if joueur == null:
 		return 0.0
-	return float(joueur.get(&"duree_vol"))
+	return float(joueur.get(&"duree_vol_reelle"))
 
 
 # Un PNJ qu'on peut voler ET à qui on peut parler : appui court = parler, appui maintenu = voler.
@@ -128,6 +128,8 @@ func confirmer_focus(joueur: Node) -> void:
 	_objet.call(&"confirmer_focus", joueur)
 	# Pris : l'objet s'est supprimé, le corps n'a plus rien à donner.
 	if _objet.is_queued_for_deletion():
+		if joueur.has_method(&"tenter_butin_bonus"):
+			joueur.call(&"tenter_butin_bonus")
 		if joueur.has_method(&"gagner_xp_action"):
 			joueur.call(&"gagner_xp_action", &"xp_vol" if etait_vivant else &"xp_fouille")
 		if _vivant():
