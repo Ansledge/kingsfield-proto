@@ -202,7 +202,9 @@ func _fermer() -> void:
 
 func _rafraichir() -> void:
 	_manette_vue = Touches.manette
+	# On retire les anciennes lignes tout de suite (sinon elles restent une image de plus et la liste défile vers le bas).
 	for enfant in _liste.get_children():
+		_liste.remove_child(enfant)
 		enfant.queue_free()
 	var entrees := _entrees()
 	_choix = clampi(_choix, 0, maxi(entrees.size() - 1, 0))
