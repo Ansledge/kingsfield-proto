@@ -4,14 +4,14 @@ const Touches := preload("res://scripts/touches.gd")
 
 # Le journal du joueur : les notes ramassées, à relire quand on veut. Il s'ouvre avec la touche
 # « journal » (J au clavier, Select sur la manette). Le jeu est en pause pendant qu'il est ouvert.
-# Quatre pages : « Notes », « Infos et rumeurs » (ce que les PNJ ont appris au joueur), « Équipement » et « Passives ». On change de page
+# Cinq pages : « Notes », « Infos et rumeurs » (ce que les PNJ ont appris au joueur), « Équipement », « Passives » et « Butin » (le sac de butin). On change de page
 # avec gauche / droite ; d'autres pages (objectifs, pouvoirs...) pourront s'ajouter plus tard.
 
 var _joueur: Node
 var _notes: Array = []  # chaque note : {"titre": String, "texte": String}
 var _infos: Array = []  # même format : les informations et rumeurs obtenues en conversation
-var _page := 0  # 0 = Notes, 1 = Infos et rumeurs, 2 = Équipement, 3 = Passives
-var _choix_pages := [0, 0, 0, 0]
+var _page := 0  # 0 = Notes, 1 = Infos et rumeurs, 2 = Équipement, 3 = Passives, 4 = Butin
+var _choix_pages := [0, 0, 0, 0, 0]
 var _equip_mode := 0  # page Équipement : 0 = on choisit un emplacement, 1 = on choisit une pièce pour cet emplacement
 var _equip_slot := 0
 var _equip_option := 0
@@ -59,6 +59,8 @@ func ajouter_info(titre: String, texte: String) -> void:
 func _entrees() -> Array:
 	if _page == 3:
 		return _joueur.call(&"passives_actives")
+	if _page == 4:
+		return _joueur.call(&"butin_entrees")
 	return _infos if _page == 1 else _notes
 
 
@@ -98,7 +100,7 @@ func _process(delta: float) -> void:
 	# Gauche / droite : changer de page.
 	var delta_page := crans.x
 	if delta_page != 0:
-		var nouvelle := clampi(_page + delta_page, 0, 3)
+		var nouvelle := clampi(_page + delta_page, 0, 4)
 		if nouvelle != _page:
 			_choix_pages[_page] = _choix
 			_page = nouvelle
@@ -205,7 +207,7 @@ func _rafraichir() -> void:
 	if _page == 2:
 		_rafraichir_equipement()
 		return
-	_vide.text = "Aucune information pour l'instant." if _page == 1 else ("Aucune passive pour l'instant." if _page == 3 else "Aucune note pour l'instant.")
+	_vide.text = "Aucune information pour l'instant." if _page == 1 else ("Aucune passive pour l'instant." if _page == 3 else ("Le sac est vide." if _page == 4 else "Aucune note pour l'instant."))
 	for i in entrees.size():
 		var ligne := Label.new()
 		ligne.text = ("> " if i == _choix else "   ") + str(entrees[i]["titre"])
@@ -239,7 +241,7 @@ func _construire() -> void:
 	var entete := HBoxContainer.new()
 	entete.add_theme_constant_override(&"separation", 32)
 	colonne.add_child(entete)
-	for nom_page in ["NOTES", "INFOS ET RUMEURS", "ÉQUIPEMENT", "PASSIVES"]:
+	for nom_page in ["NOTES", "INFOS ET RUMEURS", "ÉQUIPEMENT", "PASSIVES", "BUTIN"]:
 		var onglet := Label.new()
 		onglet.text = nom_page
 		onglet.add_theme_font_size_override(&"font_size", 32)

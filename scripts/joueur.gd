@@ -1931,6 +1931,41 @@ func butin_valeur() -> int:
 	return total
 
 
+# Pour la page « Butin » du journal : un résumé, puis chaque objet du sac, trié par catégorie puis par valeur.
+# Chaque entrée : { "titre": String, "texte": String }.
+func butin_entrees() -> Array:
+	var noms_rarete: Array = load("res://scripts/butin.gd").NOMS_RARETE
+	var noms := butin_sac.keys()
+	noms.sort_custom(func(a, b):
+		var ea: Dictionary = butin_sac[a]
+		var eb: Dictionary = butin_sac[b]
+		if String(ea["categorie"]) != String(eb["categorie"]):
+			return String(ea["categorie"]) < String(eb["categorie"])
+		return int(ea["valeur"]) > int(eb["valeur"]))
+	var categories := {}
+	for nom in noms:
+		var e: Dictionary = butin_sac[nom]
+		var c := String(e["categorie"])
+		if not categories.has(c):
+			categories[c] = [0, 0]
+		categories[c][0] += int(e["nombre"])
+		categories[c][1] += int(e["nombre"]) * int(e["valeur"])
+	var resume := "Bourse : %d F\nButin : %d objets, %d F au total" % [bourse, butin_nombre(), butin_valeur()]
+	if not categories.is_empty():
+		resume += "\n"
+		for c in categories:
+			resume += "\n%s : %d objets, %d F" % [c, categories[c][0], categories[c][1]]
+	var entrees: Array = [{"titre": "Résumé du sac", "texte": resume}]
+	for nom in noms:
+		var e: Dictionary = butin_sac[nom]
+		var n := int(e["nombre"])
+		var texte := "%s\nRareté : %s\nValeur : %d F pièce" % [e["categorie"], noms_rarete[clampi(int(e["rarete"]), 0, 4)], int(e["valeur"])]
+		if n > 1:
+			texte += "\nDans le sac : %d, soit %d F" % [n, n * int(e["valeur"])]
+		entrees.append({"titre": "%s  ×%d" % [nom, n] if n > 1 else str(nom), "texte": texte})
+	return entrees
+
+
 # Ce qu'un receleur paierait pour le butin des catégories données : { "nombre": objets, "valeur": francs }.
 func butin_a_vendre(categories: PackedStringArray, taux: float) -> Dictionary:
 	var nombre := 0
