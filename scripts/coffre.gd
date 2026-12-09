@@ -8,7 +8,7 @@ extends StaticBody3D
 
 # Doit rester dans le même ordre que dans objet_soin.gd et joueur.gd.
 enum TypeObjet { PETITE_POTION, GRANDE_POTION, POTION_MAGIE }
-enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
+enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE, BUTIN, MONNAIE }
 
 ## Ce que contient le coffre : une potion, un équipement (débloque une compétence), un paquet de carreaux ou une clé.
 @export var contenu: Contenu = Contenu.POTION:
@@ -38,6 +38,23 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
         piece = valeur
         _mettre_a_jour_etiquette()
 
+## Butin : le nom de l'objet (si le contenu est un butin).
+@export var butin_nom := "Collier en argent":
+    set(valeur):
+        butin_nom = valeur
+        _mettre_a_jour_etiquette()
+## Butin : sa catégorie (Bijoux, Vaisselle et argenterie, Livres et art...). Sert à choisir le receleur.
+@export var butin_categorie := "Bijoux"
+## Butin : sa rareté. Un objet unique est montré en grand avant d'être pris.
+@export_enum("Camelote", "Bon marché", "Précieux", "Inestimable", "Unique") var butin_rarete := 1
+## Butin : sa valeur en francs. 0 = la valeur de base de la rareté.
+@export var butin_valeur := 0
+## Argent : la somme en francs (si le contenu est de l'argent).
+@export_range(1, 10000, 1) var argent_montant := 20:
+    set(valeur):
+        argent_montant = valeur
+        _mettre_a_jour_etiquette()
+
 @export var type_objet: TypeObjet = TypeObjet.PETITE_POTION:
     set(valeur):
         type_objet = valeur
@@ -47,6 +64,8 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE }
         quantite = valeur
         _mettre_a_jour_etiquette()
 @export_range(0.1, 3.0, 0.05) var duree_ouverture := 0.7
+## Coché : au lancement, le coffre descend jusqu'au sol sous lui (pratique pour poser un coffre sans régler sa hauteur).
+@export var poser_au_sol := false
 
 const NOMS := ["petite potion", "grande potion", "potion de magie"]
 const NOMS_EQUIPEMENTS := ["épée", "couteau", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues", "planeur", "double saut", "pickpocket"]
@@ -63,6 +82,8 @@ var _etiquette: Label3D
 func _ready() -> void:
     if not Engine.is_editor_hint():
         add_to_group(&"interactif")
+        if poser_au_sol:
+            _descendre_au_sol.call_deferred()
 
     var forme := CollisionShape3D.new()
     var boite := BoxShape3D.new()
@@ -100,6 +121,18 @@ func _ready() -> void:
         _mettre_a_jour_etiquette()
 
 
+func _descendre_au_sol() -> void:
+    await get_tree().physics_frame
+    if not is_inside_tree():
+        return
+    var requete := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.0, global_position + Vector3.DOWN * 6.0)
+    requete.collide_with_areas = false
+    requete.exclude = [get_rid()]
+    var touche := get_world_3d().direct_space_state.intersect_ray(requete)
+    if not touche.is_empty():
+        global_position.y = touche.position.y + 0.3
+
+
 # N'affiche dans l'inspecteur que les réglages du contenu choisi.
 func _validate_property(propriete: Dictionary) -> void:
     var visible_ := true
@@ -114,6 +147,10 @@ func _validate_property(propriete: Dictionary) -> void:
             visible_ = contenu == Contenu.CLE
         &"piece":
             visible_ = contenu == Contenu.PIECE
+        &"butin_nom", &"butin_categorie", &"butin_rarete", &"butin_valeur":
+            visible_ = contenu == Contenu.BUTIN
+        &"argent_montant":
+            visible_ = contenu == Contenu.MONNAIE
     if not visible_:
         propriete.usage = PROPERTY_USAGE_NO_EDITOR
 
@@ -128,6 +165,10 @@ func _nom_contenu() -> String:
             return "clé %s" % identifiant_cle
         Contenu.PIECE:
             return "pièce" if piece == null else piece.nom
+        Contenu.BUTIN:
+            return butin_nom
+        Contenu.MONNAIE:
+            return "%d F" % argent_montant
     return NOMS[type_objet]
 
 
@@ -174,10 +215,15 @@ func interagir(joueur: Node) -> void:
         if joueur.has_method(&"gagner_xp_action"):
             joueur.call(&"gagner_xp_action", &"xp_coffre")
     elif _pret and _restant > 0:
-        if joueur.has_method(&"ouvrir_focus"):
+        if joueur.has_method(&"ouvrir_focus") and not _instantane():
             joueur.call(&"ouvrir_focus", self)
         else:
             _prendre(joueur)
+
+
+# Argent et butin ordinaire : pris tout de suite. Un objet unique est montré en grand.
+func _instantane() -> bool:
+    return contenu == Contenu.MONNAIE or (contenu == Contenu.BUTIN and butin_rarete != 4)
 
 
 func _ouvrir() -> void:
@@ -221,6 +267,15 @@ func _creer_objet_visuel() -> Node3D:
         Contenu.PIECE:
             objet = load("res://scripts/piece_au_sol.gd").new()
             objet.piece = piece
+        Contenu.BUTIN:
+            objet = load("res://scripts/butin.gd").new()
+            objet.nom = butin_nom
+            objet.categorie = butin_categorie
+            objet.rarete = butin_rarete
+            objet.valeur_perso = butin_valeur
+        Contenu.MONNAIE:
+            objet = load("res://scripts/monnaie.gd").new()
+            objet.montant = argent_montant
         _:
             var script_objet: GDScript = load("res://scripts/objet_soin.gd")
             objet = script_objet.new()
@@ -251,6 +306,10 @@ func taille_focus() -> float:
         Contenu.CLE:
             return 0.4
         Contenu.PIECE:
+            return 0.4
+        Contenu.BUTIN:
+            return 0.45
+        Contenu.MONNAIE:
             return 0.4
     return [0.38, 0.55, 0.44][type_objet]
 
@@ -312,6 +371,15 @@ func _prendre_autre(joueur: Node) -> void:
             pris = joueur.has_method(&"agrandir_carquois") and joueur.call(&"agrandir_carquois", places_carquois)
         Contenu.PIECE:
             pris = joueur.has_method(&"ramasser_piece") and joueur.call(&"ramasser_piece", piece)
+        Contenu.BUTIN:
+            var valeur := butin_valeur if butin_valeur > 0 else int(load("res://scripts/butin.gd").VALEURS[butin_rarete])
+            pris = joueur.has_method(&"ramasser_butin")
+            if pris:
+                joueur.call(&"ramasser_butin", butin_nom, butin_categorie, butin_rarete, valeur)
+        Contenu.MONNAIE:
+            pris = joueur.has_method(&"gagner_argent")
+            if pris:
+                joueur.call(&"gagner_argent", argent_montant)
         Contenu.CLE:
             pris = joueur.has_method(&"ramasser_cle") and joueur.call(&"ramasser_cle", identifiant_cle)
             if not pris and joueur.has_method(&"annoncer"):

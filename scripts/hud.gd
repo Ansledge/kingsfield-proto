@@ -53,6 +53,8 @@ var _croix_donnees := {}
 var _croix_roue := false
 var _message := Label.new()
 var _cles := Label.new()
+var _bourse := Label.new()
+var _butin := Label.new()
 var _niveau := Label.new()
 var _fond_xp := ColorRect.new()
 var _barre_xp := ColorRect.new()
@@ -688,6 +690,26 @@ func afficher_cles(texte: String) -> void:
         _cles.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.3))
         add_child(_cles)
     _cles.text = "" if texte == "" else "Clés : %s" % texte
+
+
+func afficher_bourse(montant: int) -> void:
+    if _bourse.get_parent() == null:
+        _bourse.position = Vector2(24.0, 144.0)
+        _bourse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _bourse.add_theme_font_size_override(&"font_size", 18)
+        _bourse.add_theme_color_override(&"font_color", Color(0.95, 0.75, 0.2))
+        add_child(_bourse)
+    _bourse.text = "%d F" % montant
+
+
+func afficher_butin(nombre: int, valeur: int) -> void:
+    if _butin.get_parent() == null:
+        _butin.position = Vector2(24.0, 166.0)
+        _butin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _butin.add_theme_font_size_override(&"font_size", 16)
+        _butin.add_theme_color_override(&"font_color", Color(0.85, 0.75, 0.55))
+        add_child(_butin)
+    _butin.text = "Butin : %d objets (%d F)" % [nombre, valeur]
 
 
 func flash_soin() -> void:

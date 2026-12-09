@@ -318,6 +318,42 @@ func _partir() -> void:
 	_afficher_texte(au_revoir if au_revoir != "" else "À bientôt.", _fermer)
 
 
+# --- Commerce : un receleur rachète le butin de certaines catégories ---
+
+var _commerce := {}
+
+
+func ouvrir_commerce(pnj: Node, nom: String, accueil: String, categories: PackedStringArray, taux: float, au_revoir: String) -> void:
+	if _ouvert or joueur == null:
+		return
+	_en_conversation = false
+	_commerce = {"categories": categories, "taux": taux, "au_revoir": au_revoir}
+	_commencer(pnj, nom)
+	if accueil != "":
+		_afficher_texte(accueil, _montrer_commerce)
+	else:
+		_montrer_commerce()
+
+
+func _montrer_commerce() -> void:
+	var categories: PackedStringArray = _commerce["categories"]
+	var offre: Dictionary = joueur.call(&"butin_a_vendre", categories, _commerce["taux"])
+	var options: Array[Dictionary] = []
+	options.append({"libelle": "Tout vendre  (%d objets, %d F)" % [int(offre["nombre"]), int(offre["valeur"])], "actif": int(offre["nombre"]) > 0, "coche": false})
+	options.append({"libelle": "Partir", "actif": true, "coche": false})
+	_afficher_menu(options, _commerce_choisi, "Il rachète : %s" % ", ".join(categories))
+
+
+func _commerce_choisi(indice: int) -> void:
+	if indice == 0:
+		var categories: PackedStringArray = _commerce["categories"]
+		var gain := int(joueur.call(&"vendre_butin", categories, _commerce["taux"]))
+		_afficher_texte("Marché conclu : %d francs." % gain, _montrer_commerce)
+	else:
+		var au_revoir := String(_commerce["au_revoir"])
+		_afficher_texte(au_revoir if au_revoir != "" else "À bientôt.", _fermer)
+
+
 # --- Affichage ---
 
 func _commencer(pnj: Node, nom: String) -> void:

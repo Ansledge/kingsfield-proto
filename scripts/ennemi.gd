@@ -23,7 +23,7 @@ const ANGLE_IMPACT := -55.0
 
 @export_group("Butin")
 ## Objet que porte l'ennemi. À sa mort, on peut fouiller son corps pour le prendre (une seule fois).
-@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux", "Note", "Pièce") var butin := 0:
+@export_enum("Rien", "Petite potion", "Grande potion", "Potion de magie", "Clé", "Équipement", "Paquet de carreaux", "Note", "Pièce", "Butin", "Argent") var butin := 0:
 	set(valeur):
 		butin = valeur
 		notify_property_list_changed()
@@ -39,6 +39,16 @@ const ANGLE_IMPACT := -55.0
 @export_multiline var butin_note_texte := ""
 ## Pièce d'équipement lâchée : laquelle. Elle entre dans le sac du joueur.
 @export var butin_piece: PieceEquipement
+## Butin lâché : nom de l'objet (par exemple « Montre de poche »).
+@export var butin_nom := "Montre de poche"
+## Butin lâché : catégorie (Bijoux, Objets personnels, Vaisselle et argenterie...). Sert à choisir le receleur.
+@export var butin_categorie := "Objets personnels"
+## Butin lâché : rareté. Un objet unique est montré en grand avant d'être pris.
+@export_enum("Camelote", "Bon marché", "Précieux", "Inestimable", "Unique") var butin_rarete := 1
+## Butin lâché : valeur en francs. 0 = la valeur de base de la rareté.
+@export var butin_valeur := 0
+## Argent lâché : la somme en francs.
+@export_range(1, 10000, 1) var butin_argent := 20
 
 @export_group("Déplacement")
 ## Vitesse de marche normale (m/s) : routine, patrouille. Sert aussi de vitesse de fin de ralentissement quand il arrive sur le joueur.
@@ -2922,6 +2932,10 @@ func _validate_property(propriete: Dictionary) -> void:
 			visible_ = butin == 7
 		&"butin_piece":
 			visible_ = butin == 8
+		&"butin_nom", &"butin_categorie", &"butin_rarete", &"butin_valeur":
+			visible_ = butin == 9
+		&"butin_argent":
+			visible_ = butin == 10
 	if not visible_:
 		propriete.usage = PROPERTY_USAGE_NO_EDITOR
 
@@ -2967,6 +2981,15 @@ func _creer_depouille(vivant: bool) -> void:
 		8:
 			objet = load("res://scripts/piece_au_sol.gd").new()
 			objet.piece = butin_piece
+		9:
+			objet = load("res://scripts/butin.gd").new()
+			objet.nom = butin_nom
+			objet.categorie = butin_categorie
+			objet.rarete = butin_rarete
+			objet.valeur_perso = butin_valeur
+		10:
+			objet = load("res://scripts/monnaie.gd").new()
+			objet.montant = butin_argent
 	if objet == null:
 		return
 	# L'objet reste dans le corps : un faux objet invisible, sans collision, dans une zone qu'on peut fouiller.

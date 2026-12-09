@@ -1291,6 +1291,12 @@ func ouvrir_conversation(pnj: Node, nom: String, donnees: Dictionary) -> void:
 		_dialogue.call(&"ouvrir_conversation", pnj, nom, donnees)
 
 
+# Appelé par un receleur : ouvre le bandeau de dialogue avec l'offre de rachat du butin.
+func ouvrir_commerce(pnj: Node, nom: String, accueil: String, categories: PackedStringArray, taux: float, au_revoir: String) -> void:
+	if _dialogue != null:
+		_dialogue.call(&"ouvrir_commerce", pnj, nom, accueil, categories, taux, au_revoir)
+
+
 func _arreter_maintien() -> void:
 	if _temps_maintien > 0.0 or _cible_maintien != null:
 		_hud.progression_interaction(0.0)
@@ -1882,6 +1888,72 @@ func ramasser_objet(type_objet: int) -> bool:
 		_actualiser_barre_magie()
 	_afficher_objet()
 	return true
+
+
+# --- Bourse : l'argent du joueur, en francs. Elle apparaît à l'écran au premier gain. ---
+var bourse := 0
+
+
+func gagner_argent(montant: int) -> void:
+	if montant <= 0:
+		return
+	bourse += montant
+	_hud.afficher_bourse(bourse)
+	notifier("+%d F" % montant)
+
+
+# --- Sac de butin : les objets de valeur ramassés (sans limite). Clé : le nom de l'objet. ---
+# Chaque entrée : { "nombre": int, "valeur": int (par objet), "rarete": int, "categorie": String }.
+var butin_sac := {}
+const COULEURS_RARETE := [Color(0.62, 0.6, 0.58), Color(0.85, 0.88, 0.92), Color(0.95, 0.75, 0.2), Color(0.45, 0.85, 1.0), Color(0.85, 0.4, 1.0)]
+
+
+func ramasser_butin(nom: String, categorie: String, rarete: int, valeur: int) -> void:
+	if butin_sac.has(nom):
+		butin_sac[nom]["nombre"] += 1
+	else:
+		butin_sac[nom] = {"nombre": 1, "valeur": valeur, "rarete": rarete, "categorie": categorie}
+	_hud.afficher_butin(butin_nombre(), butin_valeur())
+	notifier("%s  (%d F)" % [nom, valeur], COULEURS_RARETE[clampi(rarete, 0, 4)])
+
+
+func butin_nombre() -> int:
+	var total := 0
+	for nom in butin_sac:
+		total += int(butin_sac[nom]["nombre"])
+	return total
+
+
+func butin_valeur() -> int:
+	var total := 0
+	for nom in butin_sac:
+		total += int(butin_sac[nom]["nombre"]) * int(butin_sac[nom]["valeur"])
+	return total
+
+
+# Ce qu'un receleur paierait pour le butin des catégories données : { "nombre": objets, "valeur": francs }.
+func butin_a_vendre(categories: PackedStringArray, taux: float) -> Dictionary:
+	var nombre := 0
+	var valeur := 0.0
+	for nom in butin_sac:
+		var entree: Dictionary = butin_sac[nom]
+		if categories.has(String(entree["categorie"])):
+			nombre += int(entree["nombre"])
+			valeur += float(int(entree["nombre"]) * int(entree["valeur"])) * taux
+	return {"nombre": nombre, "valeur": int(round(valeur))}
+
+
+# Vend tout le butin des catégories données : l'argent rejoint la bourse. Rend la somme gagnée.
+func vendre_butin(categories: PackedStringArray, taux: float) -> int:
+	var offre := butin_a_vendre(categories, taux)
+	for nom in butin_sac.keys():
+		if categories.has(String(butin_sac[nom]["categorie"])):
+			butin_sac.erase(nom)
+	var gain := int(offre["valeur"])
+	if gain > 0:
+		gagner_argent(gain)
+	_hud.afficher_butin(butin_nombre(), butin_valeur())
+	return gain
 
 
 # Dialogue : vrai si une pièce débloque les réponses réservées de ce ton (cooperatif, transactionnel, coercitif, trompeur, neutre).

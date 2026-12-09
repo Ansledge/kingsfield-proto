@@ -13,7 +13,10 @@
 [ext_resource type="Script" uid="uid://c685kdsosv6cs" path="res://scripts/ascenseur.gd" id="24_ascenseur"]
 [ext_resource type="Script" uid="uid://cyipde0sre42a" path="res://scripts/bouton_ascenseur.gd" id="25_bouton"]
 [ext_resource type="Script" uid="uid://c5uvjij3gudrg" path="res://scripts/etape_patrouille.gd" id="30_etape"]
+[ext_resource type="Script" uid="uid://cqarcpn1akgp3" path="res://scripts/monnaie.gd" id="40_monnaie"]
 [ext_resource type="Script" uid="uid://5vn20dq8df0t" path="res://scripts/zone_xp.gd" id="40_zonexp"]
+[ext_resource type="Script" uid="uid://btvcix2vk7m6u" path="res://scripts/butin.gd" id="41_butin"]
+[ext_resource type="Script" uid="uid://dqtf16pbru18" path="res://scripts/receleur.gd" id="42_receleur"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -2329,6 +2332,78 @@ titre = "Tuto - Se pencher"
 bloque_le_passage = false
 taille_collision = Vector3(0.3, 0.2, 0.4)
 decalage_collision = Vector3(0, 0, 0)
+
+[node name="Monnaie1" type="Area3D" parent="Interactions" unique_id=1198419273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 5.7, 4.9)
+script = ExtResource("40_monnaie")
+
+[node name="Monnaie2" type="Area3D" parent="Interactions" unique_id=1501033248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 5.7, 4.9)
+script = ExtResource("40_monnaie")
+montant = 60
+
+[node name="Monnaie3" type="Area3D" parent="Interactions" unique_id=1285095031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, 3)
+script = ExtResource("40_monnaie")
+montant = 120
+
+[node name="Butin1" type="Area3D" parent="Interactions" unique_id=886799341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.7, 5.5)
+script = ExtResource("41_butin")
+nom = "Théière en étain"
+categorie = "Vaisselle et argenterie"
+rarete = 0
+
+[node name="Butin2" type="Area3D" parent="Interactions" unique_id=220084740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.7, 4.3)
+script = ExtResource("41_butin")
+
+[node name="Butin3" type="Area3D" parent="Interactions" unique_id=298545367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.7, 3.1)
+script = ExtResource("41_butin")
+nom = "Bague en or"
+rarete = 2
+
+[node name="Butin4" type="Area3D" parent="Interactions" unique_id=618295751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.7, 4.9)
+script = ExtResource("41_butin")
+nom = "Diadème de l'Impératrice"
+rarete = 4
+
+[node name="Butin5" type="Area3D" parent="Interactions" unique_id=14632869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.7, 3.4)
+script = ExtResource("41_butin")
+nom = "Toile de maître"
+categorie = "Livres et art"
+rarete = 2
+
+[node name="Receleur" type="Area3D" parent="Interactions" unique_id=927054369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 5.8)
+script = ExtResource("42_receleur")
+categories_achetees = PackedStringArray("Bijoux", "Valeurs et métaux")
+
+[node name="CoffreButinTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 5.7, 1.2)
+script = ExtResource("22_coffre")
+contenu = 5
+butin_nom = "Boutons de manchette en or"
+butin_categorie = "Bijoux"
+butin_rarete = 2
+poser_au_sol = true
+
+[node name="CoffreArgentTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 1.2)
+script = ExtResource("22_coffre")
+contenu = 6
+argent_montant = 150
+poser_au_sol = true
+
+[node name="GardeButinTest" parent="Ennemis" unique_id=1360100003 instance=ExtResource("20_garde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5.7, 2.5)
+butin = 9
+butin_nom = "Montre de poche en argent"
+butin_categorie = "Bijoux"
+butin_rarete = 1
 
 [editable path="Ennemis/Hall/GardeCouloir"]
 [editable path="Ennemis/Hall/GardeHallRonde"]
