@@ -38,17 +38,11 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE, BUTIN, MONNAIE }
         piece = valeur
         _mettre_a_jour_etiquette()
 
-## Butin : le nom de l'objet (si le contenu est un butin).
-@export var butin_nom := "Collier en argent":
+## Butin : tout ce que contient le coffre (si le contenu est un butin). Plusieurs lignes possibles : objets ou argent.
+@export var lot: Array[LigneButin] = []:
     set(valeur):
-        butin_nom = valeur
+        lot = valeur
         _mettre_a_jour_etiquette()
-## Butin : sa catégorie (Bijoux, Vaisselle et argenterie, Livres et art...). Sert à choisir le receleur.
-@export var butin_categorie := "Bijoux"
-## Butin : sa rareté. Un objet unique est montré en grand avant d'être pris.
-@export_enum("Camelote", "Bon marché", "Précieux", "Inestimable", "Unique") var butin_rarete := 1
-## Butin : sa valeur en francs. 0 = la valeur de base de la rareté.
-@export var butin_valeur := 0
 ## Argent : la somme en francs (si le contenu est de l'argent).
 @export_range(1, 10000, 1) var argent_montant := 20:
     set(valeur):
@@ -74,6 +68,8 @@ const ANGLE_OUVERT := 110.0
 var _ouvert := false
 var _pret := false
 var _restant := 0
+var _visuels_lot: Array[Node3D] = []
+var _prise_en_cours := false
 var _objet_visible: Node3D
 var _pivot_couvercle := Node3D.new()
 var _etiquette: Label3D
@@ -147,7 +143,7 @@ func _validate_property(propriete: Dictionary) -> void:
             visible_ = contenu == Contenu.CLE
         &"piece":
             visible_ = contenu == Contenu.PIECE
-        &"butin_nom", &"butin_categorie", &"butin_rarete", &"butin_valeur":
+        &"lot":
             visible_ = contenu == Contenu.BUTIN
         &"argent_montant":
             visible_ = contenu == Contenu.MONNAIE
@@ -166,7 +162,9 @@ func _nom_contenu() -> String:
         Contenu.PIECE:
             return "pièce" if piece == null else piece.nom
         Contenu.BUTIN:
-            return butin_nom
+            if lot.size() == 1 and lot[0] != null:
+                return ("%d F" % lot[0].argent) if lot[0].argent > 0 else lot[0].nom
+            return "%d objets" % lot.size()
         Contenu.MONNAIE:
             return "%d F" % argent_montant
     return NOMS[type_objet]
@@ -200,9 +198,11 @@ func _ajouter_boite(parent: Node, taille: Vector3, position_boite: Vector3, mate
 func texte_interaction() -> String:
     if not _ouvert:
         return "Ouvrir le coffre"
-    if not _pret:
+    if not _pret or _prise_en_cours:
         return ""
-    if _restant > 0:
+    if _reste_a_prendre():
+        if contenu == Contenu.BUTIN:
+            return "Prendre : %s" % _texte_lot()
         return "Prendre : %s" % _nom_contenu()
     return ""
 
@@ -214,16 +214,18 @@ func interagir(joueur: Node) -> void:
         _ouvrir()
         if joueur.has_method(&"gagner_xp_action"):
             joueur.call(&"gagner_xp_action", &"xp_coffre")
-    elif _pret and _restant > 0:
-        if joueur.has_method(&"ouvrir_focus") and not _instantane():
+    elif _pret and not _prise_en_cours and _reste_a_prendre():
+        if contenu == Contenu.BUTIN:
+            _prendre_lot(joueur)
+        elif joueur.has_method(&"ouvrir_focus") and not _instantane():
             joueur.call(&"ouvrir_focus", self)
         else:
             _prendre(joueur)
 
 
-# Argent et butin ordinaire : pris tout de suite. Un objet unique est montré en grand.
+# Une somme d'argent est prise tout de suite, sans montrer l'objet en grand.
 func _instantane() -> bool:
-    return contenu == Contenu.MONNAIE or (contenu == Contenu.BUTIN and butin_rarete != 4)
+    return contenu == Contenu.MONNAIE
 
 
 func _ouvrir() -> void:
@@ -238,6 +240,9 @@ func _ouvrir() -> void:
 
 func _faire_apparaitre_objet() -> void:
     _pret = true
+    if contenu == Contenu.BUTIN:
+        _faire_apparaitre_lot()
+        return
     _objet_visible = _creer_objet_visuel()
     _objet_visible.position = Vector3(0.0, 0.12, 0.0)
     add_child(_objet_visible)
@@ -250,6 +255,90 @@ func _faire_apparaitre_objet() -> void:
     _objet_visible.scale = Vector3.ONE * 0.01
     create_tween().tween_property(_objet_visible, "scale", Vector3.ONE * echelle, 0.25) \
             .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# --- Butin à plusieurs lignes : tout apparaît d'un coup au-dessus du coffre, objet après objet. ---
+
+# Construit l'objet décor d'une ligne du lot : un objet de valeur ou une pile de pièces.
+func _visuel_ligne(ligne: LigneButin) -> Node3D:
+    var objet: Node3D
+    if ligne.argent > 0:
+        objet = load("res://scripts/monnaie.gd").new()
+        objet.montant = ligne.argent
+    else:
+        objet = load("res://scripts/butin.gd").new()
+        objet.nom = ligne.nom
+        objet.categorie = ligne.categorie
+        objet.rarete = ligne.rarete
+        objet.valeur_perso = ligne.valeur
+    objet.decor = true
+    objet.collision_layer = 0
+    objet.collision_mask = 0
+    return objet
+
+
+func _faire_apparaitre_lot() -> void:
+    var lignes: Array[LigneButin] = []
+    for ligne in lot:
+        if ligne != null:
+            lignes.append(ligne)
+    for i in lignes.size():
+        var visuel := _visuel_ligne(lignes[i])
+        visuel.position = Vector3((i - (lignes.size() - 1) / 2.0) * 0.32, 0.3, 0.0)
+        add_child(visuel)
+        _visuels_lot.append(visuel)
+        visuel.scale = Vector3.ONE * 0.01
+        var tween := create_tween()
+        tween.tween_interval(0.14 * i)
+        tween.tween_property(visuel, "scale", Vector3.ONE * 0.8, 0.25) \
+                .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# Les objets du lot qui sont encore dans le coffre.
+func _restants_lot() -> Array[Node3D]:
+    var restants: Array[Node3D] = []
+    for visuel in _visuels_lot:
+        if is_instance_valid(visuel) and not visuel.is_queued_for_deletion():
+            restants.append(visuel)
+    return restants
+
+
+func _reste_a_prendre() -> bool:
+    if contenu == Contenu.BUTIN:
+        return not _restants_lot().is_empty()
+    return _restant > 0
+
+
+func _texte_lot() -> String:
+    var restants := _restants_lot()
+    if restants.size() == 1:
+        return str(restants[0].call(&"nom_focus"))
+    return "le butin (%d objets)" % restants.size()
+
+
+# Tout ce qui se prend tout de suite (objets ordinaires, argent) part d'un coup, un par un.
+# Un objet unique reste pour la fois suivante : il est montré en grand.
+func _prendre_lot(joueur: Node) -> void:
+    var ordinaires: Array[Node3D] = []
+    var unique: Node3D = null
+    for visuel in _restants_lot():
+        if bool(visuel.call(&"est_instantane")):
+            ordinaires.append(visuel)
+        elif unique == null:
+            unique = visuel
+    if ordinaires.is_empty():
+        if unique != null:
+            if joueur.has_method(&"ouvrir_focus"):
+                joueur.call(&"ouvrir_focus", unique)
+            else:
+                unique.call(&"confirmer_focus", joueur)
+        return
+    _prise_en_cours = true
+    for visuel in ordinaires:
+        if is_instance_valid(visuel):
+            visuel.call(&"confirmer_focus", joueur)
+        await get_tree().create_timer(0.3).timeout
+    _prise_en_cours = false
 
 
 # Construit l'objet que le coffre contient : un simple décor, pas ramassable tout seul.
@@ -267,12 +356,6 @@ func _creer_objet_visuel() -> Node3D:
         Contenu.PIECE:
             objet = load("res://scripts/piece_au_sol.gd").new()
             objet.piece = piece
-        Contenu.BUTIN:
-            objet = load("res://scripts/butin.gd").new()
-            objet.nom = butin_nom
-            objet.categorie = butin_categorie
-            objet.rarete = butin_rarete
-            objet.valeur_perso = butin_valeur
         Contenu.MONNAIE:
             objet = load("res://scripts/monnaie.gd").new()
             objet.montant = argent_montant
@@ -307,8 +390,6 @@ func taille_focus() -> float:
             return 0.4
         Contenu.PIECE:
             return 0.4
-        Contenu.BUTIN:
-            return 0.45
         Contenu.MONNAIE:
             return 0.4
     return [0.38, 0.55, 0.44][type_objet]
@@ -371,11 +452,6 @@ func _prendre_autre(joueur: Node) -> void:
             pris = joueur.has_method(&"agrandir_carquois") and joueur.call(&"agrandir_carquois", places_carquois)
         Contenu.PIECE:
             pris = joueur.has_method(&"ramasser_piece") and joueur.call(&"ramasser_piece", piece)
-        Contenu.BUTIN:
-            var valeur := butin_valeur if butin_valeur > 0 else int(load("res://scripts/butin.gd").VALEURS[butin_rarete])
-            pris = joueur.has_method(&"ramasser_butin")
-            if pris:
-                joueur.call(&"ramasser_butin", butin_nom, butin_categorie, butin_rarete, valeur)
         Contenu.MONNAIE:
             pris = joueur.has_method(&"gagner_argent")
             if pris:

@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://5vn20dq8df0t" path="res://scripts/zone_xp.gd" id="40_zonexp"]
 [ext_resource type="Script" uid="uid://btvcix2vk7m6u" path="res://scripts/butin.gd" id="41_butin"]
 [ext_resource type="Script" uid="uid://dqtf16pbru18" path="res://scripts/receleur.gd" id="42_receleur"]
+[ext_resource type="Script" path="res://scripts/ligne_butin.gd" id="43_ligne"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -40,6 +41,28 @@ albedo_color = Color(0.18039216, 0.2, 0.23921569, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pente_invisible"]
 transparency = 1
 albedo_color = Color(1, 1, 1, 0)
+
+[sub_resource type="Resource" id="Resource_lot1"]
+script = ExtResource("43_ligne")
+nom = "Boutons de manchette en or"
+categorie = "Bijoux"
+rarete = 2
+
+[sub_resource type="Resource" id="Resource_lot2"]
+script = ExtResource("43_ligne")
+nom = "Flacon de parfum en cristal"
+categorie = "Objets personnels"
+rarete = 1
+
+[sub_resource type="Resource" id="Resource_lot3"]
+script = ExtResource("43_ligne")
+argent = 80
+
+[sub_resource type="Resource" id="Resource_lot4"]
+script = ExtResource("43_ligne")
+nom = "Le diadème de l'Impératrice"
+categorie = "Bijoux"
+rarete = 4
 
 [node name="Niveau1" type="Node3D" unique_id=705240848]
 
@@ -2061,6 +2084,12 @@ transform = Transform3D(1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, 1, 0.2999
 [node name="Garde2" parent="Ennemis" unique_id=986936610 instance=ExtResource("20_garde")]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 1, 1.1, -47)
 
+[node name="GardeButinTest" parent="Ennemis" unique_id=1360100003 instance=ExtResource("20_garde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.99999964, -11.7)
+butin = 9
+butin_nom = "Montre de poche en argent"
+butin_categorie = "Bijoux"
+
 [node name="Interactions" type="Node3D" parent="." unique_id=800000005]
 
 [node name="Portes" type="Node3D" parent="Interactions" unique_id=800000006]
@@ -2272,6 +2301,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.55, 7.9, -112.3)
 script = ExtResource("22_coffre")
 duree_ouverture = 1.5
 
+[node name="CoffreButinTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 5.7, 1.2)
+script = ExtResource("22_coffre")
+contenu = 5
+lot = Array[ExtResource("43_ligne")]([SubResource("Resource_lot1"), SubResource("Resource_lot2"), SubResource("Resource_lot3"), SubResource("Resource_lot4")])
+poser_au_sol = true
+
+[node name="CoffreArgentTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 1.2)
+script = ExtResource("22_coffre")
+contenu = 6
+argent_montant = 150
+poser_au_sol = true
+
 [node name="Notes" type="Node3D" parent="Interactions/Objets" unique_id=800000104]
 
 [node name="NoteTutoInterractionJournal" type="StaticBody3D" parent="Interactions/Objets/Notes" unique_id=730110450]
@@ -2381,29 +2424,6 @@ rarete = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 5.8)
 script = ExtResource("42_receleur")
 categories_achetees = PackedStringArray("Bijoux", "Valeurs et métaux")
-
-[node name="CoffreButinTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 5.7, 1.2)
-script = ExtResource("22_coffre")
-contenu = 5
-butin_nom = "Boutons de manchette en or"
-butin_categorie = "Bijoux"
-butin_rarete = 2
-poser_au_sol = true
-
-[node name="CoffreArgentTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 1.2)
-script = ExtResource("22_coffre")
-contenu = 6
-argent_montant = 150
-poser_au_sol = true
-
-[node name="GardeButinTest" parent="Ennemis" unique_id=1360100003 instance=ExtResource("20_garde")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5.7, 2.5)
-butin = 9
-butin_nom = "Montre de poche en argent"
-butin_categorie = "Bijoux"
-butin_rarete = 1
 
 [editable path="Ennemis/Hall/GardeCouloir"]
 [editable path="Ennemis/Hall/GardeHallRonde"]

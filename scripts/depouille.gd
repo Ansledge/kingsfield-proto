@@ -95,15 +95,10 @@ func interagir(joueur: Node) -> void:
 		if _vivant():
 			proprietaire.call(&"butin_pris")
 		return
-	if joueur.has_method(&"ouvrir_focus") and not _instantane():
+	if joueur.has_method(&"ouvrir_focus"):
 		joueur.call(&"ouvrir_focus", self)
 	else:
 		confirmer_focus(joueur)
-
-
-# Butin ordinaire et argent : pris tout de suite, sans montrer l'objet en grand.
-func _instantane() -> bool:
-	return _objet != null and _objet.has_method(&"est_instantane") and bool(_objet.call(&"est_instantane"))
 
 
 func nom_focus() -> String:
