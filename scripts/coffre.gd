@@ -81,6 +81,45 @@ func _ready() -> void:
         if poser_au_sol:
             _descendre_au_sol.call_deferred()
 
+    _construire_visuel()
+
+    # Dans l'éditeur seulement : un texte au-dessus du coffre rappelle son contenu.
+    if Engine.is_editor_hint():
+        _etiquette = Label3D.new()
+        _etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        _etiquette.pixel_size = 0.006
+        _etiquette.position = Vector3(0.0, _hauteur_etiquette(), 0.0)
+        _etiquette.modulate = Color(1.0, 0.9, 0.5)
+        _etiquette.outline_size = 10
+        add_child(_etiquette)
+        _mettre_a_jour_etiquette()
+
+
+# Les petits morceaux qui changent selon le meuble (le meuble.gd les remplace).
+func _hauteur_etiquette() -> float:
+    return 0.8
+
+
+func _titre_etiquette() -> String:
+    return "Coffre"
+
+
+func _texte_ouvrir() -> String:
+    return "Ouvrir le coffre"
+
+
+# Distance entre le centre du coffre et le sol.
+func _decalage_sol() -> float:
+    return 0.3
+
+
+# Où apparaissent les objets du lot, au-dessus du coffre ouvert.
+func _centre_lot() -> Vector3:
+    return Vector3(0.0, 0.3, 0.0)
+
+
+# Construit ce qu'on voit du coffre et sa forme de collision.
+func _construire_visuel() -> void:
     var forme := CollisionShape3D.new()
     var boite := BoxShape3D.new()
     boite.size = Vector3(1.0, 0.6, 0.6)
@@ -104,18 +143,6 @@ func _ready() -> void:
     # Serrure dorée sur la face avant.
     _ajouter_boite(self, Vector3(0.14, 0.16, 0.05), Vector3(0.0, 0.08, -0.31), or_)
 
-    # Dans l'éditeur seulement : un texte au-dessus du coffre rappelle son contenu.
-    # La serrure dorée est sur la face avant (le côté par où on l'ouvre).
-    if Engine.is_editor_hint():
-        _etiquette = Label3D.new()
-        _etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-        _etiquette.pixel_size = 0.006
-        _etiquette.position = Vector3(0.0, 0.8, 0.0)
-        _etiquette.modulate = Color(1.0, 0.9, 0.5)
-        _etiquette.outline_size = 10
-        add_child(_etiquette)
-        _mettre_a_jour_etiquette()
-
 
 func _descendre_au_sol() -> void:
     await get_tree().physics_frame
@@ -126,7 +153,7 @@ func _descendre_au_sol() -> void:
     requete.exclude = [get_rid()]
     var touche := get_world_3d().direct_space_state.intersect_ray(requete)
     if not touche.is_empty():
-        global_position.y = touche.position.y + 0.3
+        global_position.y = touche.position.y + _decalage_sol()
 
 
 # N'affiche dans l'inspecteur que les réglages du contenu choisi.
@@ -178,7 +205,7 @@ func _mettre_a_jour_etiquette() -> void:
         texte = "%s x%d" % [texte, quantite]
     elif contenu == Contenu.CARREAUX:
         texte = "%s +%d" % [texte, places_carquois]
-    _etiquette.text = "Coffre : %s" % texte
+    _etiquette.text = "%s : %s" % [_titre_etiquette(), texte]
 
 
 func _materiau(couleur: Color) -> StandardMaterial3D:
@@ -197,7 +224,7 @@ func _ajouter_boite(parent: Node, taille: Vector3, position_boite: Vector3, mate
 
 func texte_interaction() -> String:
     if not _ouvert:
-        return "Ouvrir le coffre"
+        return _texte_ouvrir()
     if not _pret or _prise_en_cours:
         return ""
     if _reste_a_prendre():
@@ -231,11 +258,17 @@ func _instantane() -> bool:
 func _ouvrir() -> void:
     _ouvert = true
     _restant = quantite if contenu == Contenu.POTION else 1
+    var tween := _animer_ouverture()
+    # L'objet apparaît quand le coffre a fini de s'ouvrir.
+    tween.finished.connect(_faire_apparaitre_objet)
+
+
+# Le couvercle se soulève. Renvoie l'animation (le meuble.gd la remplace par ses portes et ses tiroirs).
+func _animer_ouverture() -> Tween:
     var tween := create_tween()
     tween.tween_property(_pivot_couvercle, "rotation_degrees:x", ANGLE_OUVERT, duree_ouverture) \
             .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    # La fiole apparaît quand le couvercle a fini de s'ouvrir.
-    tween.finished.connect(_faire_apparaitre_objet)
+    return tween
 
 
 func _faire_apparaitre_objet() -> void:
@@ -284,7 +317,7 @@ func _faire_apparaitre_lot() -> void:
             lignes.append(ligne)
     for i in lignes.size():
         var visuel := _visuel_ligne(lignes[i])
-        visuel.position = Vector3((i - (lignes.size() - 1) / 2.0) * 0.32, 0.3, 0.0)
+        visuel.position = _centre_lot() + Vector3((i - (lignes.size() - 1) / 2.0) * 0.32, 0.0, 0.0)
         add_child(visuel)
         _visuels_lot.append(visuel)
         visuel.scale = Vector3.ONE * 0.01

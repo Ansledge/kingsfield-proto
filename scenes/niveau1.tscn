@@ -17,7 +17,8 @@
 [ext_resource type="Script" uid="uid://5vn20dq8df0t" path="res://scripts/zone_xp.gd" id="40_zonexp"]
 [ext_resource type="Script" uid="uid://btvcix2vk7m6u" path="res://scripts/butin.gd" id="41_butin"]
 [ext_resource type="Script" uid="uid://dqtf16pbru18" path="res://scripts/receleur.gd" id="42_receleur"]
-[ext_resource type="Script" path="res://scripts/ligne_butin.gd" id="43_ligne"]
+[ext_resource type="Script" uid="uid://ctb4yc0kc4g1q" path="res://scripts/ligne_butin.gd" id="43_ligne"]
+[ext_resource type="Script" path="res://scripts/meuble.gd" id="44_meuble"]
 
 [sub_resource type="Environment" id="Environment_niveau"]
 background_mode = 1
@@ -45,14 +46,12 @@ albedo_color = Color(1, 1, 1, 0)
 [sub_resource type="Resource" id="Resource_lot1"]
 script = ExtResource("43_ligne")
 nom = "Boutons de manchette en or"
-categorie = "Bijoux"
 rarete = 2
 
 [sub_resource type="Resource" id="Resource_lot2"]
 script = ExtResource("43_ligne")
 nom = "Flacon de parfum en cristal"
 categorie = "Objets personnels"
-rarete = 1
 
 [sub_resource type="Resource" id="Resource_lot3"]
 script = ExtResource("43_ligne")
@@ -61,8 +60,61 @@ argent = 80
 [sub_resource type="Resource" id="Resource_lot4"]
 script = ExtResource("43_ligne")
 nom = "Le diadème de l'Impératrice"
-categorie = "Bijoux"
 rarete = 4
+
+[sub_resource type="Resource" id="Resource_m1"]
+script = ExtResource("43_ligne")
+nom = "Rang de perles de rivière"
+categorie = "Bijoux"
+rarete = 1
+
+[sub_resource type="Resource" id="Resource_m2"]
+script = ExtResource("43_ligne")
+argent = 45
+
+[sub_resource type="Resource" id="Resource_m3"]
+script = ExtResource("43_ligne")
+nom = "Étui à cigarettes en argent"
+categorie = "Objets personnels"
+rarete = 1
+
+[sub_resource type="Resource" id="Resource_m4"]
+script = ExtResource("43_ligne")
+nom = "Titre au porteur de chemin de fer"
+categorie = "Valeurs et métaux"
+rarete = 2
+
+[sub_resource type="Resource" id="Resource_m5"]
+script = ExtResource("43_ligne")
+argent = 250
+
+[sub_resource type="Resource" id="Resource_m6"]
+script = ExtResource("43_ligne")
+nom = "Dentelle de Chantilly"
+categorie = "Textiles de luxe"
+rarete = 1
+
+[sub_resource type="Resource" id="Resource_m7"]
+script = ExtResource("43_ligne")
+nom = "Châle de cachemire"
+categorie = "Textiles de luxe"
+rarete = 2
+
+[sub_resource type="Resource" id="Resource_m8"]
+script = ExtResource("43_ligne")
+nom = "Lingot d'or"
+categorie = "Valeurs et métaux"
+rarete = 2
+
+[sub_resource type="Resource" id="Resource_m9"]
+script = ExtResource("43_ligne")
+argent = 400
+
+[sub_resource type="Resource" id="Resource_m10"]
+script = ExtResource("43_ligne")
+nom = "Pierre démontée, rubis"
+categorie = "Valeurs et métaux"
+rarete = 2
 
 [node name="Niveau1" type="Node3D" unique_id=705240848]
 
@@ -2424,6 +2476,33 @@ rarete = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.7, 5.8)
 script = ExtResource("42_receleur")
 categories_achetees = PackedStringArray("Bijoux", "Valeurs et métaux")
+
+[node name="CommodeTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.7, 1.2)
+script = ExtResource("44_meuble")
+lot = Array[ExtResource("43_ligne")]([SubResource("Resource_m1"), SubResource("Resource_m2"), SubResource("Resource_m3")])
+poser_au_sol = true
+
+[node name="TiroirTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.7, 1.2)
+script = ExtResource("44_meuble")
+type_meuble = 1
+lot = Array[ExtResource("43_ligne")]([SubResource("Resource_m4"), SubResource("Resource_m5")])
+poser_au_sol = true
+
+[node name="ArmoireTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.7, 1.2)
+script = ExtResource("44_meuble")
+type_meuble = 2
+lot = Array[ExtResource("43_ligne")]([SubResource("Resource_m6"), SubResource("Resource_m7"), SubResource("Resource_m10")])
+poser_au_sol = true
+
+[node name="CoffreFortTest" type="StaticBody3D" parent="Interactions/Objets/Coffres" unique_id=1360100014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.7, 1.2)
+script = ExtResource("44_meuble")
+type_meuble = 3
+lot = Array[ExtResource("43_ligne")]([SubResource("Resource_m8"), SubResource("Resource_m9")])
+poser_au_sol = true
 
 [editable path="Ennemis/Hall/GardeCouloir"]
 [editable path="Ennemis/Hall/GardeHallRonde"]
