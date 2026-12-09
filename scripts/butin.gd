@@ -35,6 +35,8 @@ const COULEURS := [
 
 ## Sert aux coffres et aux corps : l'objet est juste montré (pas de pose au sol).
 var decor := false
+## Sert aux coffres et aux meubles : l'objet est sorti du contenant, il se ramasse sur place (pas de pose au sol, petite zone).
+var sur_place := false
 
 var _visuel: Node3D
 
@@ -44,12 +46,13 @@ func _ready() -> void:
         add_to_group(&"interactif")
     var forme := CollisionShape3D.new()
     var sphere := SphereShape3D.new()
-    sphere.radius = 0.4
+    sphere.radius = 0.16 if sur_place else 0.4
     forme.shape = sphere
     forme.position.y = 0.15
     add_child(forme)
     if not Engine.is_editor_hint() and not decor:
-        _poser_au_sol.call_deferred()
+        if not sur_place:
+            _poser_au_sol.call_deferred()
         load("res://scripts/lueur_objet.gd").ajouter(self, COULEURS[rarete])
     _construire_visuel()
 

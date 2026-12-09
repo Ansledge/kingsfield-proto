@@ -68,8 +68,6 @@ const ANGLE_OUVERT := 110.0
 var _ouvert := false
 var _pret := false
 var _restant := 0
-var _visuels_lot: Array[Node3D] = []
-var _prise_en_cours := false
 var _objet_visible: Node3D
 var _pivot_couvercle := Node3D.new()
 var _etiquette: Label3D
@@ -225,11 +223,9 @@ func _ajouter_boite(parent: Node, taille: Vector3, position_boite: Vector3, mate
 func texte_interaction() -> String:
     if not _ouvert:
         return _texte_ouvrir()
-    if not _pret or _prise_en_cours:
+    if not _pret:
         return ""
     if _reste_a_prendre():
-        if contenu == Contenu.BUTIN:
-            return "Prendre : %s" % _texte_lot()
         return "Prendre : %s" % _nom_contenu()
     return ""
 
@@ -241,10 +237,8 @@ func interagir(joueur: Node) -> void:
         _ouvrir()
         if joueur.has_method(&"gagner_xp_action"):
             joueur.call(&"gagner_xp_action", &"xp_coffre")
-    elif _pret and not _prise_en_cours and _reste_a_prendre():
-        if contenu == Contenu.BUTIN:
-            _prendre_lot(joueur)
-        elif joueur.has_method(&"ouvrir_focus") and not _instantane():
+    elif _pret and _reste_a_prendre():
+        if joueur.has_method(&"ouvrir_focus") and not _instantane():
             joueur.call(&"ouvrir_focus", self)
         else:
             _prendre(joueur)
@@ -290,7 +284,7 @@ func _faire_apparaitre_objet() -> void:
             .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# --- Butin à plusieurs lignes : tout apparaît d'un coup au-dessus du coffre, objet après objet. ---
+# --- Butin à plusieurs lignes : tout apparaît d'un coup au-dessus du coffre, objet après objet. Chaque objet se ramasse ensuite seul. ---
 
 # Construit l'objet décor d'une ligne du lot : un objet de valeur ou une pile de pièces.
 func _visuel_ligne(ligne: LigneButin) -> Node3D:
@@ -304,9 +298,8 @@ func _visuel_ligne(ligne: LigneButin) -> Node3D:
         objet.categorie = ligne.categorie
         objet.rarete = ligne.rarete
         objet.valeur_perso = ligne.valeur
-    objet.decor = true
-    objet.collision_layer = 0
-    objet.collision_mask = 0
+    # Un vrai objet, qu'on vise et qu'on ramasse un par un, comme s'il était posé au sol.
+    objet.sur_place = true
     return objet
 
 
@@ -319,7 +312,6 @@ func _faire_apparaitre_lot() -> void:
         var visuel := _visuel_ligne(lignes[i])
         visuel.position = _centre_lot() + Vector3((i - (lignes.size() - 1) / 2.0) * 0.32, 0.0, 0.0)
         add_child(visuel)
-        _visuels_lot.append(visuel)
         visuel.scale = Vector3.ONE * 0.01
         var tween := create_tween()
         tween.tween_interval(0.14 * i)
@@ -327,51 +319,11 @@ func _faire_apparaitre_lot() -> void:
                 .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# Les objets du lot qui sont encore dans le coffre.
-func _restants_lot() -> Array[Node3D]:
-    var restants: Array[Node3D] = []
-    for visuel in _visuels_lot:
-        if is_instance_valid(visuel) and not visuel.is_queued_for_deletion():
-            restants.append(visuel)
-    return restants
-
-
+# Un lot se prend objet par objet : le coffre lui-même n'a plus rien à donner une fois ouvert.
 func _reste_a_prendre() -> bool:
     if contenu == Contenu.BUTIN:
-        return not _restants_lot().is_empty()
+        return false
     return _restant > 0
-
-
-func _texte_lot() -> String:
-    var restants := _restants_lot()
-    if restants.size() == 1:
-        return str(restants[0].call(&"nom_focus"))
-    return "le butin (%d objets)" % restants.size()
-
-
-# Tout ce qui se prend tout de suite (objets ordinaires, argent) part d'un coup, un par un.
-# Un objet unique reste pour la fois suivante : il est montré en grand.
-func _prendre_lot(joueur: Node) -> void:
-    var ordinaires: Array[Node3D] = []
-    var unique: Node3D = null
-    for visuel in _restants_lot():
-        if bool(visuel.call(&"est_instantane")):
-            ordinaires.append(visuel)
-        elif unique == null:
-            unique = visuel
-    if ordinaires.is_empty():
-        if unique != null:
-            if joueur.has_method(&"ouvrir_focus"):
-                joueur.call(&"ouvrir_focus", unique)
-            else:
-                unique.call(&"confirmer_focus", joueur)
-        return
-    _prise_en_cours = true
-    for visuel in ordinaires:
-        if is_instance_valid(visuel):
-            visuel.call(&"confirmer_focus", joueur)
-        await get_tree().create_timer(0.3).timeout
-    _prise_en_cours = false
 
 
 # Construit l'objet que le coffre contient : un simple décor, pas ramassable tout seul.
