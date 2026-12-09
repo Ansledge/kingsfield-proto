@@ -1903,16 +1903,19 @@ func gagner_argent(montant: int) -> void:
 
 
 # --- Sac de butin : les objets de valeur ramassés (sans limite). Clé : le nom de l'objet. ---
-# Chaque entrée : { "nombre": int, "valeur": int (par objet), "rarete": int, "categorie": String }.
+# Chaque entrée : { "nombre": int, "valeur": int (par objet), "rarete": int, "categorie": String, "ordre": int (le plus grand = ramassé en dernier) }.
 var butin_sac := {}
+var _butin_compteur := 0
 const COULEURS_RARETE := [Color(0.62, 0.6, 0.58), Color(0.85, 0.88, 0.92), Color(0.95, 0.75, 0.2), Color(0.45, 0.85, 1.0), Color(0.85, 0.4, 1.0)]
 
 
 func ramasser_butin(nom: String, categorie: String, rarete: int, valeur: int) -> void:
+	_butin_compteur += 1
 	if butin_sac.has(nom):
 		butin_sac[nom]["nombre"] += 1
+		butin_sac[nom]["ordre"] = _butin_compteur
 	else:
-		butin_sac[nom] = {"nombre": 1, "valeur": valeur, "rarete": rarete, "categorie": categorie}
+		butin_sac[nom] = {"nombre": 1, "valeur": valeur, "rarete": rarete, "categorie": categorie, "ordre": _butin_compteur}
 	_hud.afficher_butin(butin_nombre(), butin_valeur())
 	notifier("%s  (%d F)" % [nom, valeur], COULEURS_RARETE[clampi(rarete, 0, 4)])
 
@@ -1931,17 +1934,22 @@ func butin_valeur() -> int:
 	return total
 
 
-# Pour la page « Butin » du journal : un résumé, puis chaque objet du sac, trié par catégorie puis par valeur.
-# Chaque entrée : { "titre": String, "texte": String }.
-func butin_entrees() -> Array:
+# Pour la page « Butin » du journal : un résumé, puis chaque objet du sac.
+# Tri : 0 = par catégorie (puis par valeur), 1 = par prix, 2 = du plus récemment volé au plus ancien.
+# Chaque entrée : { "titre": String, "texte": String, "couleur": Color (la rareté, sauf pour le résumé) }.
+func butin_entrees(tri := 0) -> Array:
 	var noms_rarete: Array = load("res://scripts/butin.gd").NOMS_RARETE
 	var noms := butin_sac.keys()
 	noms.sort_custom(func(a, b):
 		var ea: Dictionary = butin_sac[a]
 		var eb: Dictionary = butin_sac[b]
-		if String(ea["categorie"]) != String(eb["categorie"]):
+		if tri == 2:
+			return int(ea["ordre"]) > int(eb["ordre"])
+		if tri == 0 and String(ea["categorie"]) != String(eb["categorie"]):
 			return String(ea["categorie"]) < String(eb["categorie"])
-		return int(ea["valeur"]) > int(eb["valeur"]))
+		if int(ea["valeur"]) != int(eb["valeur"]):
+			return int(ea["valeur"]) > int(eb["valeur"])
+		return String(a) < String(b))
 	var categories := {}
 	for nom in noms:
 		var e: Dictionary = butin_sac[nom]
@@ -1962,7 +1970,7 @@ func butin_entrees() -> Array:
 		var texte := "%s\nRareté : %s\nValeur : %d F pièce" % [e["categorie"], noms_rarete[clampi(int(e["rarete"]), 0, 4)], int(e["valeur"])]
 		if n > 1:
 			texte += "\nDans le sac : %d, soit %d F" % [n, n * int(e["valeur"])]
-		entrees.append({"titre": "%s  ×%d" % [nom, n] if n > 1 else str(nom), "texte": texte})
+		entrees.append({"titre": "%s  ×%d" % [nom, n] if n > 1 else str(nom), "texte": texte, "couleur": COULEURS_RARETE[clampi(int(e["rarete"]), 0, 4)]})
 	return entrees
 
 

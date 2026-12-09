@@ -34,6 +34,9 @@ var _equip_cadre: PanelContainer  # cadre sous la liste des pièces : nom et des
 var _cadre_nom: Label
 var _cadre_texte: Label
 var _equip_aide: Label
+var _tri_aide: Label  # page Butin, sous la liste : le tri actuel
+var _butin_tri := 0  # page Butin : 0 = par type, 1 = par prix, 2 = par moment du vol
+const NOMS_TRI := ["type", "prix", "moment du vol"]
 
 
 func _init() -> void:
@@ -60,7 +63,7 @@ func _entrees() -> Array:
 	if _page == 3:
 		return _joueur.call(&"passives_actives")
 	if _page == 4:
-		return _joueur.call(&"butin_entrees")
+		return _joueur.call(&"butin_entrees", _butin_tri)
 	return _infos if _page == 1 else _notes
 
 
@@ -110,6 +113,13 @@ func _process(delta: float) -> void:
 		return
 	if _page == 2:
 		_gerer_emplacements(crans.y)
+		return
+	# Page Butin : la touche de validation change le tri (type, prix, moment du vol).
+	if _page == 4 and _valider_presse():
+		_butin_tri = (_butin_tri + 1) % NOMS_TRI.size()
+		_choix = 0
+		_defil.scroll_vertical = 0
+		_rafraichir()
 		return
 	var delta_choix := crans.y
 	if delta_choix != 0 and not _entrees().is_empty():
@@ -201,6 +211,8 @@ func _rafraichir() -> void:
 	_texte.visible = not page_equipement
 	_equip_liste.visible = page_equipement
 	_equip_aide.visible = page_equipement
+	_tri_aide.visible = _page == 4
+	_tri_aide.text = Touches.remplacer("Tri : %s   Changer le tri : {sauter}" % NOMS_TRI[_butin_tri])
 	_equip_cadre.visible = page_equipement and _equip_mode == 1
 	for i in _onglets.size():
 		_onglets[i].add_theme_color_override(&"font_color", Color(1, 0.95, 0.75) if i == _page else Color(0.45, 0.45, 0.48))
@@ -212,7 +224,10 @@ func _rafraichir() -> void:
 		var ligne := Label.new()
 		ligne.text = ("> " if i == _choix else "   ") + str(entrees[i]["titre"])
 		ligne.add_theme_font_size_override(&"font_size", 24)
-		ligne.add_theme_color_override(&"font_color", Color(1, 0.95, 0.75) if i == _choix else Color(0.6, 0.6, 0.62))
+		var couleur_ligne := Color(1, 0.95, 0.75) if i == _choix else Color(0.6, 0.6, 0.62)
+		if entrees[i].has("couleur"):
+			couleur_ligne = Color(entrees[i]["couleur"]) if i == _choix else Color(entrees[i]["couleur"]).darkened(0.35)
+		ligne.add_theme_color_override(&"font_color", couleur_ligne)
 		_liste.add_child(ligne)
 		if i == _choix:
 			_defil.ensure_control_visible.call_deferred(ligne)
@@ -222,6 +237,7 @@ func _rafraichir() -> void:
 		_texte.text = ""
 	else:
 		_titre.text = str(entrees[_choix]["titre"])
+		_titre.add_theme_color_override(&"font_color", Color(entrees[_choix]["couleur"]) if entrees[_choix].has("couleur") else Color(1, 0.95, 0.75))
 		_texte.text = Touches.remplacer(str(entrees[_choix]["texte"]))
 
 
@@ -266,6 +282,10 @@ func _construire() -> void:
 	_vide.add_theme_font_size_override(&"font_size", 22)
 	_vide.add_theme_color_override(&"font_color", Color(0.6, 0.6, 0.62))
 	gauche.add_child(_vide)
+	_tri_aide = Label.new()
+	_tri_aide.add_theme_font_size_override(&"font_size", 20)
+	_tri_aide.add_theme_color_override(&"font_color", Color(0.6, 0.6, 0.62))
+	gauche.add_child(_tri_aide)
 	var droite := VBoxContainer.new()
 	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	droite.add_theme_constant_override(&"separation", 10)
