@@ -24,6 +24,7 @@
 [ext_resource type="Resource" uid="uid://cafrqr5clbxqg" path="res://pieces/epee_lourde_test.tres" id="34_epee_lourde"]
 [ext_resource type="Resource" uid="uid://dtg673josenxw" path="res://pieces/couteau_leger_test.tres" id="35_couteau_leger"]
 [ext_resource type="Script" uid="uid://c0vjj2shf2x5k" path="res://scripts/courant_ascendant.gd" id="36_courant"]
+[ext_resource type="Script" uid="uid://bjlges4iouuos" path="res://scripts/eau.gd" id="37_eau"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mannequin"]
 radius = 0.45
@@ -99,6 +100,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.1, 0)
 use_collision = true
 size = Vector3(0.4, 4, 20.4)
 
+[node name="OuvertureNage" type="CSGBox3D" parent="MurOuest" unique_id=1762021862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 8)
+operation = 2
+size = Vector3(1, 3, 3)
+
 [node name="Pilier1" type="CSGBox3D" parent="." unique_id=30533403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.6, -2)
 use_collision = true
@@ -113,7 +119,15 @@ size = Vector3(1, 3, 1)
 transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.7070999, 0, 5, 0)
 
 [node name="Joueur" parent="." unique_id=1977333838 instance=ExtResource("21_joueur")]
-transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 22.57058, 7.2, -7.5487766)
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -14.829422, 7.2, 6.351224)
+possede_epee = true
+possede_couteau = true
+possede_arbalete = true
+possede_grappin = true
+possede_lunettes = true
+possede_bottes = true
+possede_planeur = true
+double_saut = true
 
 [node name="Mannequin" type="StaticBody3D" parent="." unique_id=612179002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 7)
@@ -764,5 +778,52 @@ script = ExtResource("17_etape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1, 0.1, -1)
 script = ExtResource("36_courant")
 vitesse = 15.0
+
+[node name="SalleNage" type="Node3D" parent="." unique_id=35079123]
+
+[node name="Sol" type="CSGBox3D" parent="SalleNage" unique_id=2114432545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -2, 0)
+use_collision = true
+size = Vector3(24, 4.2, 20)
+
+[node name="Bassin" type="CSGBox3D" parent="SalleNage/Sol" unique_id=2083382605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+operation = 2
+size = Vector3(12, 3.8, 10)
+
+[node name="MurNord" type="CSGBox3D" parent="SalleNage" unique_id=968089206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4.1, -10)
+use_collision = true
+size = Vector3(24.4, 8, 0.4)
+
+[node name="MurSud" type="CSGBox3D" parent="SalleNage" unique_id=420224616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4.1, 10)
+use_collision = true
+size = Vector3(24.4, 8, 0.4)
+
+[node name="MurOuest" type="CSGBox3D" parent="SalleNage" unique_id=1810701099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 4.1, 0)
+use_collision = true
+size = Vector3(0.4, 8, 20.4)
+
+[node name="Cloison" type="CSGBox3D" parent="SalleNage" unique_id=886922483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.95, 0)
+use_collision = true
+size = Vector3(0.4, 4.1, 10)
+
+[node name="RebordMoyen" type="CSGBox3D" parent="SalleNage" unique_id=672206075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.3, -6.5)
+use_collision = true
+size = Vector3(4, 0.4, 3)
+
+[node name="RebordHaut" type="CSGBox3D" parent="SalleNage" unique_id=2078805730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.85, -6.5)
+use_collision = true
+size = Vector3(4, 1.5, 3)
+
+[node name="Eau" type="Area3D" parent="SalleNage" unique_id=1830820868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -0.2, 0)
+script = ExtResource("37_eau")
+taille = Vector3(12, 3.3, 10)
 
 [editable path="CivilArene"]

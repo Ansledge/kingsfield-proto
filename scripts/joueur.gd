@@ -170,6 +170,17 @@ const ACCELERATION_COURANT := 8.0
 ## Planeur : vitesse maximale (m/s) en marche arrière, quand on garde le stick gauche vers l'arrière. Comme en marche avant, la vitesse monte petit à petit, et le stick gauche/droite permet de tourner. 0 = on s'arrête seulement, sans reculer.
 @export_range(0.0, 15.0, 0.5) var vitesse_recul_planeur := 4.5
 
+@export_group("Nage")
+## Vitesse (m/s) de nage, dans la direction où regarde la caméra. La marche est à 3, la course à 5,5.
+@export_range(0.5, 10.0, 0.1) var vitesse_nage := 2.5
+## Vitesse à laquelle on atteint la vitesse de nage (m/s par seconde). Plus grand = départ plus vif.
+@export_range(0.5, 30.0, 0.5) var acceleration_nage := 6.0
+## Vitesse à laquelle on s'arrête quand on lâche le stick (m/s par seconde). Plus grand = on s'arrête plus vite.
+@export_range(0.5, 30.0, 0.5) var freinage_nage := 5.0
+
+## Hauteur du centre du joueur par rapport à la surface de l'eau quand il flotte. Négatif = enfoncé : à -0,4, seule la tête dépasse. Plus haut = plus de corps hors de l'eau.
+@export_range(-1.0, 1.0, 0.05) var flottaison_nage := -0.4
+
 @export_group("Interaction")
 ## Distance (mètres) à laquelle on peut interagir avec l'objet que le viseur pointe (porte, coffre, potion...).
 @export_range(1.0, 6.0, 0.1) var portee_interaction := 2.5
@@ -573,6 +584,11 @@ var _attaque_memorisee := false
 var _accroche := false
 var _double_saut_fait := false
 var _planeur_actif := false
+var _image_eau := -100  # dernière image où une zone d'eau a signalé le joueur
+var _surface_eau := 0.0  # hauteur de la surface de cette eau
+var _nage := false
+var _saut_sortie_eau := false  # vrai entre le saut de sortie de l'eau et l'atterrissage
+var _temps_saut_eau := 0.0  # après un saut hors de l'eau, la nage est coupée un court instant
 var _vitesse_planeur := 0.0
 var _direction_planeur := Vector3.FORWARD
 var _image_courant := -100
@@ -867,7 +883,7 @@ func _reapparaitre(raison: String) -> void:
 # L'endurance revient seulement quand on est au repos, au sol, après un court délai.
 # Pendant un saut, elle ne revient pas (mais le saut ne coûte rien).
 func _regenerer_endurance(delta: float) -> void:
-	if _etat != Etat.REPOS or endurance >= endurance_max_reelle or not is_on_floor() or _temps_esquive >= 0.0 or _accroche or _tension > 0.0:
+	if _etat != Etat.REPOS or endurance >= endurance_max_reelle or (not is_on_floor() and not _nage) or _temps_esquive >= 0.0 or _accroche or _tension > 0.0:
 		return
 	if _delai_regeneration > 0.0:
 		_delai_regeneration -= delta
@@ -1495,6 +1511,7 @@ func _physics_process(delta: float) -> void:
 	# Focus sur un objet ramassé : le jeu est en pause, on fait tourner l'objet.
 	if _gerer_focus(delta):
 		return
+	_mettre_a_jour_etat_nage(delta)
 	_mettre_a_jour_point_sur(delta)
 	_mettre_a_jour_coup(delta)
 	_mettre_a_jour_arc(delta)
@@ -1521,9 +1538,14 @@ func _physics_process(delta: float) -> void:
 		_deplacer_grappin(delta)
 		return
 
-	# Accroché à un mur : on grimpe, la marche normale est ignorée.
-	if _mettre_a_jour_escalade(delta):
+	# Accroché à un mur : on grimpe, la marche normale est ignorée (pas de couteau planté sous l'eau).
+	if not _nage and _mettre_a_jour_escalade(delta):
 		move_and_slide()
+		return
+
+	# Dans l'eau : on nage, le reste du déplacement à pied est ignoré.
+	if _nage:
+		_mouvement_nage(delta)
 		return
 
 	# Marcher : démarrage et arrêt un peu lents pour donner du poids
@@ -1806,7 +1828,7 @@ func _mettre_a_jour_planeur(delta: float) -> void:
 				var ecart := _direction_planeur.signed_angle_to(voulue.normalized(), Vector3.UP)
 				var pas := deg_to_rad(virage_planeur) * delta
 				_direction_planeur = _direction_planeur.rotated(Vector3.UP, clampf(ecart, -pas, pas))
-	elif possede_planeur and y_appuye and not au_sol and _etat == Etat.REPOS and _temps_esquive < 0.0 \
+	elif possede_planeur and y_appuye and not au_sol and not _nage and _etat == Etat.REPOS and _temps_esquive < 0.0 \
 			and not _accroche and _temps_hissage < 0.0 and not utilise_un_outil and endurance >= endurance_min_planeur:
 		_planeur_actif = true
 		_etait_dans_courant = false
@@ -1819,6 +1841,120 @@ func _mettre_a_jour_planeur(delta: float) -> void:
 			var devant := -global_transform.basis.z
 			devant.y = 0.0
 			_direction_planeur = devant.normalized()
+
+
+# --- Nage : une zone d'eau (eau.gd) prévient le joueur à chaque image. Sous la surface, il nage dans la direction de sa vue. ---
+
+
+
+# Appelé par une zone d'eau à chaque image où le joueur est dans sa zone. « surface_y » : hauteur de la surface.
+func dans_eau(surface_y: float) -> void:
+	_image_eau = Engine.get_physics_frames()
+	_surface_eau = surface_y
+
+
+func _mettre_a_jour_etat_nage(delta: float) -> void:
+	if _temps_saut_eau > 0.0:
+		_temps_saut_eau -= delta
+	var dans_zone := Engine.get_physics_frames() - _image_eau <= 2
+	_nage = dans_zone and _temps_saut_eau <= 0.0 and _temps_hissage < 0.0 and not _grappin_actif \
+			and not _accroche and global_position.y < _surface_eau + flottaison_nage + 0.15
+	# Après le saut de sortie de l'eau : A maintenu + stick vers un rebord accessible = hissage, comme dans l'eau.
+	if _saut_sortie_eau:
+		if _nage or is_on_floor() or _accroche:
+			_saut_sortie_eau = false
+		elif _temps_hissage < 0.0 and Input.is_action_pressed(&"sauter"):
+			var entree_sortie := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+			if _essayer_hissage_eau(entree_sortie):
+				_saut_sortie_eau = false
+	if _nage:
+		# Pas de planeur, de course ni de glissade dans l'eau (l'esquive et le grappin marchent).
+		_planeur_actif = false
+		_course_manette = false
+		_temps_glissade = -1.0
+		_double_saut_fait = false
+
+
+# Nage : le stick pousse dans la direction de la caméra (en haut, en bas, de côté). Pas de gravité.
+# On ne saute pas, sauf avec le double saut (il sert à sortir de l'eau). Pousser vers un rebord accessible hisse hors de l'eau.
+func _mouvement_nage(delta: float) -> void:
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	# Se hisser hors de l'eau : stick vers un rebord accessible + bouton de saut (A).
+	if Input.is_action_pressed(&"sauter") and _essayer_hissage_eau(entree):
+		return
+	if double_saut and endurance > 0.0 and (_etat == Etat.REPOS or _etat == Etat.CHARGE) \
+			and Input.is_action_just_pressed(&"sauter"):
+		_depenser_endurance(cout_double_saut)
+		velocity.y = vitesse_saut_reelle
+		_temps_saut_eau = 0.4
+		_saut_sortie_eau = true
+		_double_saut_fait = true
+		move_and_slide()
+		return
+	var coefficient := marche_pendant_coup
+	if _etat == Etat.REPOS:
+		coefficient = 1.0
+	elif _etat == Etat.CHARGE:
+		coefficient = marche_pendant_charge
+	if _tension > 0.0:
+		coefficient = marche_pendant_bandage
+	var regard := -camera.global_transform.basis.z
+	var voulu := regard * -entree.y + global_transform.basis.x * entree.x
+	if voulu.length() > 1.0:
+		voulu = voulu.normalized()
+	var plafond := _surface_eau + flottaison_nage
+	# Esquive dans l'eau : un élan dans la direction de nage (ou en arrière sans direction), comme à pied.
+	var peut_esquiver := _etat == Etat.REPOS or _etat == Etat.RECUPERATION
+	var esquive_relancable := _temps_esquive < 0.0 or _temps_esquive >= delai_relance_esquive
+	if possede_bottes and esquive_relancable and peut_esquiver \
+			and Input.is_action_just_pressed(&"esquiver") and endurance > 0.0:
+		if _etat == Etat.RECUPERATION:
+			_changer_etat(Etat.REPOS)
+		_direction_esquive = voulu.normalized() if voulu.length() > 0.05 else global_transform.basis.z
+		_temps_esquive = 0.0
+		_depenser_endurance(cout_esquive)
+	if _temps_esquive >= 0.0:
+		_temps_esquive += delta
+		if _temps_esquive >= duree_esquive:
+			_temps_esquive = -1.0
+		else:
+			var avancement := _temps_esquive / duree_esquive
+			var facteur := lerpf(1.0, vitesse_fin_esquive, avancement * avancement)
+			velocity = _direction_esquive * vitesse_esquive_reelle * facteur
+			if global_position.y >= plafond and velocity.y > 0.0:
+				velocity.y = 0.0
+			move_and_slide()
+			if global_position.y > plafond:
+				global_position.y = plafond
+			return
+	var taux := acceleration_nage if entree.length() > 0.05 else freinage_nage
+	# Entrée dans l'eau à grande vitesse (chute) : l'eau freine fort.
+	if velocity.length() > vitesse_nage * 1.3:
+		taux = maxf(taux, 30.0)
+	velocity = velocity.move_toward(voulu * vitesse_nage * coefficient, taux * delta)
+	if global_position.y >= plafond and velocity.y > 0.0:
+		velocity.y = 0.0
+	move_and_slide()
+	if global_position.y > plafond:
+		global_position.y = plafond
+
+
+# Dans l'eau, pousser le stick vers un rebord accessible et appuyer sur A hisse le joueur dessus.
+func _essayer_hissage_eau(entree: Vector2) -> bool:
+	if entree.length() < 0.5 or _etat != Etat.REPOS or _tension > 0.0:
+		return false
+	var avant := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+	avant.y = 0.0
+	avant = avant.normalized()
+	var cible := _lancer_rayon_mur(0.0, avant)
+	if cible.is_empty():
+		cible = _lancer_rayon_mur(-0.5, avant)
+	if cible.is_empty() or absf(cible["normal"].y) > 0.3 or cible["normal"].dot(avant) > -seuil_direction_accroche:
+		return false
+	if not _est_un_rebord(cible):
+		return false
+	_lancer_hissage(-cible["normal"], cible)
+	return true
 
 
 # Appelé par un courant ascendant à chaque image où le joueur est dans sa zone. Il ne fait monter que si le planeur est ouvert.
