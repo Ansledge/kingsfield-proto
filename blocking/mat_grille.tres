@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cq2iy4mk7jovm"]
+
+[ext_resource type="Shader" uid="uid://bsivsseg28gk" path="res://blocking/grille.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_shader")
+shader_parameter/actif = true
+shader_parameter/pas = 1.0
+shader_parameter/tous_les = 5
+shader_parameter/couleur = Color(1, 1, 1, 0.22)
+shader_parameter/couleur_marquee = Color(1, 1, 1, 0.6)
+shader_parameter/epaisseur = 1.0

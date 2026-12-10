@@ -626,6 +626,7 @@ var _decalage_arme := 0.0
 var _position_epee_base := Vector3.ZERO
 var _couteau: Node3D
 var _delai_neutralisation := 0.0
+var _chute_amortie := false  # vrai après être tombé sur un ennemi au couteau : le prochain atterrissage ne fait pas de dégâts
 var _temps_coup_couteau := 0.0
 var _profondeur_mur := 0.6
 var _couteau_plante := false
@@ -928,6 +929,13 @@ func _chercher_mur_autour() -> Dictionary:
 func _est_un_rebord(impact: Dictionary) -> bool:
 	_hissage_bas = false
 	if _est_un_rebord_debout(impact):
+		# Le dessus du rebord est dégagé à hauteur de tête, mais un linteau ou un plafond peut empêcher de se tenir debout dessus
+		# (fenêtre, conduit) : si on passe accroupi, on se baisse tout seul pour se hisser.
+		var haut_debout := _haut_rebord
+		if _plafond_au_dessus_du_rebord(impact, haut_debout, hauteur_debout) \
+				and not _plafond_au_dessus_du_rebord(impact, haut_debout, hauteur_accroupie):
+			_hissage_bas = true
+		_haut_rebord = haut_debout
 		return true
 	# Trop bas pour passer debout : on regarde si on passe accroupi.
 	if _est_un_rebord_accroupi(impact):
@@ -976,6 +984,19 @@ func _est_un_rebord_accroupi(impact: Dictionary) -> bool:
 		if not get_world_3d().direct_space_state.intersect_ray(requete_haut).is_empty():
 			_plafond_bas_au_rebord = true
 	return true
+
+
+# Vrai si quelque chose bouche l'espace d'une certaine hauteur au-dessus du rebord (au bord et un peu plus loin).
+func _plafond_au_dessus_du_rebord(impact: Dictionary, haut: float, hauteur: float) -> bool:
+	var normale: Vector3 = impact["normal"]
+	for decalage: float in [0.15, 0.6]:
+		var point: Vector3 = impact["position"] - normale * decalage
+		point.y = haut + 0.05
+		var requete := PhysicsRayQueryParameters3D.create(point, point + Vector3.UP * hauteur)
+		requete.exclude = [get_rid()]
+		if not get_world_3d().direct_space_state.intersect_ray(requete).is_empty():
+			return true
+	return false
 
 
 func _est_un_rebord_debout(impact: Dictionary) -> bool:
@@ -1772,7 +1793,7 @@ func _physics_process(delta: float) -> void:
 			rayon_chute *= facteur_bruit_chute_accroupi * _facteur_bruit_accroupi
 		_faire_du_bruit(rayon_chute, "atterrissage (vitesse %.1f)" % -vitesse_verticale_avant)
 	# Dégâts de chute : selon la hauteur dont on est tombé (déduite de la vitesse à l'impact).
-	if not au_sol and is_on_floor() and vitesse_verticale_avant < 0.0 and not _reapparition_en_cours:
+	if not au_sol and is_on_floor() and vitesse_verticale_avant < 0.0 and not _reapparition_en_cours and not _chute_amortie:
 		var hauteur_chute: float = vitesse_verticale_avant * vitesse_verticale_avant / (2.0 * maxf(gravite, 0.1))
 		if hauteur_chute > hauteur_chute_sans_degats:
 			var part: float = clampf((hauteur_chute - hauteur_chute_sans_degats) / maxf(hauteur_chute_mortelle - hauteur_chute_sans_degats, 0.1), 0.0, 1.0)
@@ -1781,6 +1802,9 @@ func _physics_process(delta: float) -> void:
 			if degats_entiers > 0:
 				annoncer("Chute -%d PV" % degats_entiers)
 				_perdre_vie(degats_entiers)
+	# L'ennemi a amorti la chute : on ne l'amortit qu'une fois, jusqu'à toucher le sol.
+	if _chute_amortie and is_on_floor():
+		_chute_amortie = false
 
 
 # Planeur : en l'air, Y l'ouvre ou le ferme. Ouvert, on descend lentement et il consomme de l'endurance en continu.
@@ -2600,6 +2624,8 @@ func _gerer_neutralisation(delta: float) -> void:
 		var tombe := velocity.y < -3.0 and vers.y < -0.5 and vers.y > -3.5
 		if fonce or tombe:
 			ennemi.call(&"neutraliser", horizontal / distance, degats_neutralisation)
+			if tombe:
+				_chute_amortie = true
 			_delai_neutralisation = delai_neutralisation
 			_temps_coup_couteau = 0.25
 			return

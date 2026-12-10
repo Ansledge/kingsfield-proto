@@ -126,9 +126,21 @@ func _construire_contour() -> void:
     materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     var i := 0
     for d in _trous_locaux():
+        var taille: Vector3 = d["taille"]
+        if not d["cyl"]:
+            # Boite en CSG sans collision, marquée « selectionnable » : on peut cliquer dessus pour sélectionner la pièce.
+            var boite_csg := CSGBox3D.new()
+            boite_csg.name = "Contour" + str(i)
+            boite_csg.size = taille
+            boite_csg.material = materiau
+            boite_csg.position = d["centre"]
+            boite_csg.rotation_degrees = d["rot"]
+            boite_csg.set_meta("selectionnable", true)
+            _formes.add_child(boite_csg)
+            i += 1
+            continue
         var maillage := MeshInstance3D.new()
         maillage.name = "Contour" + str(i)
-        var taille: Vector3 = d["taille"]
         if d["cyl"]:
             var cylindre := CylinderMesh.new()
             cylindre.top_radius = taille.x * 0.5

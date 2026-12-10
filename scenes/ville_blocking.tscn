@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="1_joueur"]
 [ext_resource type="Script" uid="uid://d1d6cdlfr8hnc" path="res://scripts/horloge.gd" id="2_horloge"]
-[ext_resource type="PackedScene" path="res://blocking/dalle.tscn" id="3_dalle"]
 [ext_resource type="PackedScene" path="res://blocking/escalier_maison.tscn" id="5_o0uxi"]
 [ext_resource type="PackedScene" path="res://blocking/arche.tscn" id="6_mqgnn"]
 [ext_resource type="PackedScene" path="res://blocking/porte_maison.tscn" id="7_cm77s"]
@@ -10,6 +9,12 @@
 [ext_resource type="PackedScene" uid="uid://bbw7vblynpx6j" path="res://blocking/escalier.tscn" id="8_cm77s"]
 [ext_resource type="PackedScene" path="res://blocking/fenetre_maison.tscn" id="8_elo8k"]
 [ext_resource type="PackedScene" path="res://blocking/toit.tscn" id="8_r1gy1"]
+[ext_resource type="PackedScene" path="res://blocking/levier.tscn" id="12_834l0"]
+[ext_resource type="PackedScene" path="res://blocking/conduit.tscn" id="13_hf5o7"]
+[ext_resource type="PackedScene" path="res://blocking/balcon.tscn" id="14_1rfum"]
+[ext_resource type="PackedScene" path="res://blocking/corniche.tscn" id="15_1rfum"]
+[ext_resource type="PackedScene" path="res://blocking/sol_auto.tscn" id="15_r8by4"]
+[ext_resource type="PackedScene" path="res://blocking/plateau.tscn" id="16_r8by4"]
 [ext_resource type="PackedScene" path="res://blocking/caisse.tscn" id="23_ik3ey"]
 
 [sub_resource type="Environment" id="Environment_ville"]
@@ -43,23 +48,11 @@ possede_planeur = true
 [node name="Decor" type="Node3D" parent="." unique_id=1180253740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
-[node name="Sol" parent="Decor" unique_id=1838581148 instance=ExtResource("3_dalle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.5)
-longueur = 175.0
-largeur = 175.0
-
 [node name="Caisse2" parent="Decor" unique_id=1840454681 instance=ExtResource("23_ik3ey")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3.5, -32.25)
 gabarit = 6
 largeur = 6.0
 profondeur = 23.5
-hauteur = 3.5
-
-[node name="Caisse3" parent="Decor" unique_id=1348207012 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.5, -41)
-gabarit = 6
-largeur = 15.0
-profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse4" parent="Decor" unique_id=88790312 instance=ExtResource("23_ik3ey")]
@@ -77,17 +70,10 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse6" parent="Decor" unique_id=1974352349 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.5, -40)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 3.5, -40)
 gabarit = 6
 largeur = 8.0
 profondeur = 6.0
-hauteur = 3.5
-
-[node name="Caisse7" parent="Decor" unique_id=234228366 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 3.5, -36.5)
-gabarit = 6
-largeur = 13.0
-profondeur = 13.0
 hauteur = 3.5
 
 [node name="Caisse8" parent="Decor" unique_id=1661293844 instance=ExtResource("23_ik3ey")]
@@ -98,21 +84,21 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse9" parent="Decor" unique_id=1571656591 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 1.5, -37.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 1, -37.5)
 gabarit = 6
 largeur = 10.0
 profondeur = 11.0
 hauteur = 3.5
 
 [node name="Caisse11" parent="Decor" unique_id=1401202665 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -40.63604, 1.5, -30.63604)
+transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -40.63604, 1, -30.63604)
 gabarit = 6
 largeur = 11.0
 profondeur = 7.0
 hauteur = 3.5
 
 [node name="Caisse12" parent="Decor" unique_id=1476666220 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -32.373474, 1.5, -22.373476)
+transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -32.373474, 1, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
@@ -136,12 +122,12 @@ profondeur = 5.9
 hauteur = 3.5
 
 [node name="EscalierAuto" parent="Decor/Caisse13" unique_id=1913942859 instance=ExtResource("5_o0uxi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.9000001, 0, 1.8499999)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.9000001, 0, 1.75)
 largeur = 1.5
 hauteur = 3.5
 
 [node name="PorteAuto" parent="Decor/Caisse13" unique_id=27094200 instance=ExtResource("7_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.5, 0.31, -0.4)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 0.5, -0.5)
 hauteur = 2.8000000953674316
 type_porte = 3
 
@@ -251,15 +237,15 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Escalier2" parent="Decor" unique_id=261988358 instance=ExtResource("8_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.600001, 1.5, -4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 1, -4.2)
 largeur = 3.2
 
 [node name="Escalier4" parent="Decor" unique_id=1205374256 instance=ExtResource("8_cm77s")]
-transform = Transform3D(0.7071067, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071067, -38.595837, 1.5, -22.595837)
+transform = Transform3D(0.7071067, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071067, -38.595837, 1, -22.595837)
 largeur = 3.2
 
 [node name="Escalier3" parent="Decor" unique_id=1254037167 instance=ExtResource("8_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 1.5, -4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1, -4.2)
 largeur = 3.5
 
 [node name="Caisse" parent="Decor" unique_id=308258644 instance=ExtResource("23_ik3ey")]
@@ -302,19 +288,19 @@ profondeur = 5.9
 hauteur = 3.5
 
 [node name="PorteAuto" parent="Decor/Caisse32" unique_id=384981473 instance=ExtResource("7_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.3, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.5, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="EscalierAuto" parent="Decor/Caisse32" unique_id=1150779698 instance=ExtResource("5_o0uxi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 0.3, -0.5000001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.5, -0.4000001)
 largeur = 1.5
 hauteur = 3.5
 
 [node name="FenetreAuto1" parent="Decor/Caisse32" unique_id=1047711102 instance=ExtResource("8_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.3, 2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.5, 2.75)
 
 [node name="FenetreAuto2" parent="Decor/Caisse32" unique_id=727952833 instance=ExtResource("8_elo8k")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.0000002, 1.3, 2.8500001)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.8999999, 1.5, 2.7500002)
 
 [node name="Caisse33" parent="Decor" unique_id=633759968 instance=ExtResource("23_ik3ey")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.75, 4, -6.5)
@@ -330,15 +316,8 @@ largeur = 6.5
 profondeur = 11.0
 hauteur = 3.5
 
-[node name="Caisse36" parent="Decor" unique_id=2071151236 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 6.5, -36.5)
-gabarit = 6
-largeur = 13.0
-profondeur = 13.0
-hauteur = 3.5
-
 [node name="Caisse37" parent="Decor" unique_id=1873759863 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6.5, -40)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 6.5, -40)
 gabarit = 6
 largeur = 8.0
 profondeur = 6.0
@@ -352,14 +331,14 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse39" parent="Decor" unique_id=361037870 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 5, -37.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 4.5, -37.5)
 gabarit = 6
 largeur = 10.0
 profondeur = 11.0
 hauteur = 3.5
 
 [node name="Caisse41" parent="Decor" unique_id=1256451334 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -32.373474, 6.5, -22.373476)
+transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, -32.373474, 7, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
@@ -382,16 +361,16 @@ profondeur = 5.9
 hauteur = 3.5
 
 [node name="FenetreAuto4" parent="Decor/Caisse43" unique_id=1818279326 instance=ExtResource("8_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1.5, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Caisse43" unique_id=207019281 instance=ExtResource("8_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1.5, 2.75)
 
 [node name="FenetreAuto2" parent="Decor/Caisse43" unique_id=1372849099 instance=ExtResource("8_elo8k")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.55, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1.5, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Caisse43" unique_id=1822140423 instance=ExtResource("8_elo8k")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.55, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.55, 1.5, 0.100000024)
 
 [node name="Caisse44" parent="Decor" unique_id=2008601814 instance=ExtResource("23_ik3ey")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 6.5, -32.25)
@@ -414,36 +393,19 @@ largeur = 6.0
 profondeur = 23.5
 hauteur = 3.5
 
-[node name="Dalle2" parent="Decor" unique_id=2052722179 instance=ExtResource("3_dalle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.5, -26.25)
-longueur = 37.0
-largeur = 40.5
-hauteur = 3.0
-
 [node name="Caisse47" parent="Decor" unique_id=602975355 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -40.63604, 5, -30.63604)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -40.63604, 4.5, -30.63604)
 gabarit = 6
 largeur = 11.0
 profondeur = 7.0
 hauteur = 3.5
 
-[node name="Dalle3" parent="Decor" unique_id=1729709450 instance=ExtResource("3_dalle")]
-transform = Transform3D(1.6263455, 0, 0.9192387, 0, 1, 0, -1.6263455, 0, 0.9192387, -35.86863, 1.5, -24.86863)
-longueur = 1.5
-largeur = 3.7
-hauteur = 3.0
-
 [node name="Caisse40" parent="Decor" unique_id=388846108 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 5, -22.373476)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 4.5, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
 hauteur = 3.5
-
-[node name="Dalle4" parent="Decor" unique_id=431572512 instance=ExtResource("3_dalle")]
-transform = Transform3D(-1.1802075e-07, 0, 5.1, 0, 1, 0, -2.7, 0, -2.2292808e-07, 20.5, 1.5, -33.75)
-longueur = 9.5
-hauteur = 3.0
 
 [node name="Escalier5" parent="Decor" unique_id=1027638718 instance=ExtResource("8_cm77s")]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 2.3, 1.5, -19.5)
@@ -477,7 +439,7 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Arche2" parent="Decor" unique_id=157001846 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6, 28.7, 1.5, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6, 28.75, 1.5, 4.2)
 passage = 2
 longueur = 4.5
 epaisseur = 4.3999999999999995
@@ -485,7 +447,13 @@ ouverture_largeur = 2.5
 creuse_les_blocs = true
 
 [node name="Arche3" parent="Decor" unique_id=1433106351 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-4.371139e-08, 0, 7.02, 0, 1, 0, -1, 0, -3.0685393e-07, 7, 4.5, -35)
+transform = Transform3D(-4.371139e-08, 0, 7.02, 0, 1, 0, -1, 0, -3.0685393e-07, 7, 4.5, -33.25)
+passage = 2
+longueur = 7.5
+hauteur = 6.0
+ouverture_largeur = 4.0
+ouverture_hauteur = 5.0
+grille = 2
 creuse_les_blocs = true
 
 [node name="Caisse51" parent="Decor" unique_id=966377746 instance=ExtResource("23_ik3ey")]
@@ -559,21 +527,21 @@ profondeur = 5.0
 hauteur = 3.5
 
 [node name="Caisse61" parent="Decor" unique_id=1619905478 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 8.5, -37.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 8, -37.5)
 gabarit = 6
 largeur = 10.0
 profondeur = 11.0
 hauteur = 3.5
 
 [node name="Caisse62" parent="Decor" unique_id=1988544156 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 12, -37.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 11.5, -37.5)
 gabarit = 6
 largeur = 10.0
 profondeur = 11.0
 hauteur = 3.5
 
 [node name="Caisse63" parent="Decor" unique_id=1988802663 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, -42, 15.5, -37.5)
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, -42, 15, -37.5)
 gabarit = 6
 largeur = 10.0
 profondeur = 11.0
@@ -587,38 +555,24 @@ profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse65" parent="Decor" unique_id=760742580 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 10, -22.373476)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 10.5, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
 hauteur = 3.5
 
 [node name="Caisse66" parent="Decor" unique_id=1613604281 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 13.5, -22.373476)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 14, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
 hauteur = 3.5
 
 [node name="Caisse67" parent="Decor" unique_id=584391513 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 17, -22.373476)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 17.5, -22.373476)
 gabarit = 6
 largeur = 7.0
 profondeur = 7.5
-hauteur = 3.5
-
-[node name="Caisse68" parent="Decor" unique_id=561782521 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 10, -36.5)
-gabarit = 6
-largeur = 13.0
-profondeur = 13.0
-hauteur = 3.5
-
-[node name="Caisse69" parent="Decor" unique_id=1836098279 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 13.5, -36.5)
-gabarit = 6
-largeur = 13.0
-profondeur = 13.0
 hauteur = 3.5
 
 [node name="Caisse70" parent="Decor" unique_id=1075792953 instance=ExtResource("23_ik3ey")]
@@ -626,13 +580,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 10, -32.25)
 gabarit = 6
 largeur = 6.0
 profondeur = 23.5
-hauteur = 3.5
-
-[node name="Caisse71" parent="Decor" unique_id=1703853040 instance=ExtResource("23_ik3ey")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 7, -41)
-gabarit = 6
-largeur = 15.0
-profondeur = 6.0
 hauteur = 3.5
 
 [node name="Caisse72" parent="Decor" unique_id=1924721806 instance=ExtResource("23_ik3ey")]
@@ -728,22 +675,15 @@ angle = 20.0
 largeur = 6.5
 longueur = 11.0
 
-[node name="Toit9" parent="Decor" unique_id=236789710 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 17, -36.5)
-pente = 0
-angle = 20.0
-largeur = 13.0
-longueur = 13.0
-
 [node name="Toit10" parent="Decor" unique_id=1896616448 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 20.5, -22.373476)
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.373474, 21, -22.373476)
 pente = 0
 angle = 20.0
 largeur = 6.9999995
 longueur = 7.4999995
 
 [node name="Toit11" parent="Decor" unique_id=1289669318 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(0.7071068, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.7071068, -40.63604, 8.5, -30.63604)
+transform = Transform3D(0.7071068, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.7071068, -40.63604, 8, -30.63604)
 pente = 0
 angle = 20.0
 largeur = 6.9999995
@@ -756,7 +696,7 @@ angle = 20.0
 longueur = 16.0
 
 [node name="Toit13" parent="Decor" unique_id=1731787231 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 19, -37.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 18.5, -37.5)
 pente = 0
 angle = 20.0
 largeur = 9.999999
@@ -769,7 +709,7 @@ angle = 20.0
 longueur = 10.0
 
 [node name="Toit15" parent="Decor" unique_id=1138628306 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7, 10, -40)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.6, 10, -40)
 pente = 0
 angle = 20.0
 
@@ -778,18 +718,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 
 pente = 0
 angle = 20.0
 longueur = 26.0
-
-[node name="Toit17" parent="Decor" unique_id=1211288185 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 13.5, -32.25)
-pente = 0
-angle = 20.0
-longueur = 23.5
-
-[node name="Toit18" parent="Decor" unique_id=257075605 instance=ExtResource("8_r1gy1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 10.5, -41)
-pente = 0
-angle = 20.0
-longueur = 15.0
 
 [node name="Toit19" parent="Decor" unique_id=2068073057 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 13.5, -32.25)
@@ -856,3 +784,135 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 36, 
 pente = 0
 angle = 20.0
 longueur = 17.0
+
+[node name="Caisse3" parent="Decor" unique_id=542406973 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 4.5, -41.5)
+gabarit = 6
+largeur = 15.0
+profondeur = 5.0
+hauteur = 3.5
+
+[node name="Caisse71" parent="Decor" unique_id=651150633 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 8, -41.5)
+gabarit = 6
+largeur = 15.0
+profondeur = 5.0
+hauteur = 3.5
+
+[node name="Toit18" parent="Decor" unique_id=470590992 instance=ExtResource("8_r1gy1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.5, 11.5, -41.5)
+pente = 0
+angle = 20.0
+largeur = 5.0
+longueur = 15.0
+
+[node name="Levier2" parent="Decor" unique_id=737550147 instance=ExtResource("12_834l0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.51, 6.2, -30.5)
+
+[node name="Toit17" parent="Decor" unique_id=2079857088 instance=ExtResource("8_r1gy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 13.5, -32.25)
+pente = 0
+angle = 20.0
+longueur = 23.5
+
+[node name="Conduit2" parent="Decor" unique_id=519665708 instance=ExtResource("13_hf5o7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28, 8.7, -37.15)
+passage = 1
+largeur_libre = 1.1
+hauteur_libre = 1.1
+avec_sol = false
+creuse_les_blocs = true
+
+[node name="Balcon2" parent="Decor" unique_id=856279404 instance=ExtResource("14_1rfum")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 31.75, 4.5, -36.05)
+longueur = 5.5
+epaisseur = 2.5
+garde_corps = false
+
+[node name="Caisse78" parent="Decor" unique_id=2113593866 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -16.5, 4.000001, -44.5)
+maison_creuse = true
+epaisseur_murs = 0.6
+porte_auto = true
+gabarit = 7
+largeur = 6.0
+profondeur = 6.0
+hauteur = 22.0
+
+[node name="PorteAuto" parent="Decor/Caisse78" unique_id=202446827 instance=ExtResource("7_cm77s")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.9000015, 0.5999999, 0)
+epaisseur_mur = 1.0
+type_porte = 4
+
+[node name="Toit29" parent="Decor" unique_id=1080884533 instance=ExtResource("8_r1gy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 26.5, -44.5)
+pente = 3
+angle = 60.0
+longueur = 6.0
+
+[node name="Corniche2" parent="Decor" unique_id=190085374 instance=ExtResource("15_1rfum")]
+transform = Transform3D(1.9470718e-07, 0, 1, 0, 1, 0, -1, 0, 1.9470718e-07, -13.2, 19.5, -46.5)
+
+[node name="Corniche3" parent="Decor" unique_id=882101774 instance=ExtResource("15_1rfum")]
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -15.5, 19.5, -48)
+
+[node name="Balcon3" parent="Decor" unique_id=1442418927 instance=ExtResource("14_1rfum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 22.1, -48.25)
+hauteur_garde_corps = 0.5
+
+[node name="Conduit3" parent="Decor" unique_id=1390435647 instance=ExtResource("13_hf5o7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3, 22.5, -47)
+passage = 1
+longueur = 1.0
+largeur_libre = 1.1
+hauteur_libre = 1.1
+avec_sol = false
+creuse_les_blocs = true
+sans_murs = true
+
+[node name="Caisse7" parent="Decor" unique_id=1654632523 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -15.650001, 4, -37.500004)
+maison_creuse = true
+epaisseur_murs = 0.4
+porte_auto = true
+gabarit = 7
+largeur = 9.2
+profondeur = 8.1
+hauteur = 9.0
+
+[node name="PorteAuto" parent="Decor/Caisse7" unique_id=327719260 instance=ExtResource("7_cm77s")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.5, 0.4000001, -0.09999943)
+epaisseur_mur = 2.0
+
+[node name="SolAuto2" parent="Decor" unique_id=144361716 instance=ExtResource("15_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.2, 0, -40.1)
+marge = 10.0
+
+[node name="Plateau2" parent="Decor" unique_id=364224385 instance=ExtResource("16_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.5, -28)
+longueur = 37.0
+largeur = 44.0
+niveau = 3.0
+
+[node name="Plateau3" parent="Decor" unique_id=1119181271 instance=ExtResource("16_r8by4")]
+transform = Transform3D(0.7071067, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071067, -35.81802, 3.5, -25.31802)
+longueur = 4.5
+largeur = 4.5
+niveau = 3.0
+
+[node name="Plateau4" parent="Decor" unique_id=1884564201 instance=ExtResource("16_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 3.5, -34)
+longueur = 5.0
+largeur = 15.0
+niveau = 3.0
+
+[node name="Plateau5" parent="Decor" unique_id=1651404247 instance=ExtResource("16_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 3.5, -35.5)
+longueur = 34.0
+largeur = 29.0
+niveau = 3.0
+
+[node name="Toit9" parent="Decor" unique_id=542903272 instance=ExtResource("8_r1gy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.650001, 12.999999, -37.500004)
+largeur = 8.1
+longueur = 9.2

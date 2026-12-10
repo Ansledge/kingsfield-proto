@@ -2,7 +2,7 @@
 extends "res://blocking/piece_base.gd"
 
 # Porte de maison : perce un trou dans le mur (comme l'arche) et contient la vraie porte du jeu (scripts/porte.gd),
-# avec ses quatre sortes : normale, interrupteur, clé, secrète.
+# avec ses quatre sortes : normale, interrupteur, clé, secrète. Cinquième choix : « Passage libre », sans porte (juste le trou).
 # L'origine de la pièce est au centre du bas de l'ouverture. La porte pivote sur sa charnière, à gauche.
 
 const PORTE := preload("res://scripts/porte.gd")
@@ -25,8 +25,9 @@ const PORTE := preload("res://scripts/porte.gd")
 		epaisseur_mur = valeur
 		_reconstruire()
 
-## Sorte de porte : normale (touche d'action), interrupteur (ouverte par un interrupteur), clé, ou secrète (s'enfonce dans le sol).
-@export_enum("Normale", "Interrupteur", "Clé", "Secrète") var type_porte := 0:
+## Sorte de porte : normale (touche d'action), interrupteur (ouverte par un interrupteur), clé, secrète (s'enfonce dans le sol),
+## ou passage libre (aucune porte : juste le trou, de la taille réglée ci-dessus).
+@export_enum("Normale", "Interrupteur", "Clé", "Secrète", "Passage libre") var type_porte := 0:
 	set(valeur):
 		type_porte = valeur
 		_reconstruire()
@@ -45,6 +46,26 @@ const PORTE := preload("res://scripts/porte.gd")
 		_reconstruire()
 
 
+# Aimantation : la pièce se cale sur le pas le long du mur (côté et hauteur), mais pas dans l'épaisseur,
+# pour rester dans le mur (dont la surface peut ne pas être sur la grille).
+func _aimanter() -> void:
+	var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+	if pas <= 0.0:
+		return   # aimantation "Libre"
+	var cible := position
+	cible.y = roundf(position.y / pas) * pas
+	var s := sin(rotation.y)
+	var c := cos(rotation.y)
+	if absf(s) > 0.99:
+		cible.z = roundf(position.z / pas) * pas
+	elif absf(c) > 0.99:
+		cible.x = roundf(position.x / pas) * pas
+	if not position.is_equal_approx(cible):
+		_occupe = true
+		position = cible
+		_occupe = false
+
+
 func _empreinte() -> Vector2:
 	return Vector2(largeur, epaisseur_mur)
 
@@ -56,15 +77,16 @@ func _trous_locaux() -> Array:
 
 
 func _construire() -> void:
-	var porte := PORTE.new()
-	porte.name = "Porte"
-	porte.largeur = largeur
-	porte.hauteur = hauteur
-	porte.type_porte = type_porte as PORTE.TypePorte
-	porte.identifiant = identifiant
-	# Le point d'origine de la porte est sa charnière, à mi-hauteur.
-	porte.position = Vector3(-largeur * 0.5, hauteur * 0.5, 0.0)
-	_formes.add_child(porte)
+	if type_porte < 4:
+		var porte := PORTE.new()
+		porte.name = "Porte"
+		porte.largeur = largeur
+		porte.hauteur = hauteur
+		porte.type_porte = type_porte as PORTE.TypePorte
+		porte.identifiant = identifiant
+		# Le point d'origine de la porte est sa charnière, à mi-hauteur.
+		porte.position = Vector3(-largeur * 0.5, hauteur * 0.5, 0.0)
+		_formes.add_child(porte)
 	if Engine.is_editor_hint():
 		# Une boite transparente, seulement dans l'éditeur : elle permet de cliquer sur la pièce pour la sélectionner.
 		var materiau := StandardMaterial3D.new()

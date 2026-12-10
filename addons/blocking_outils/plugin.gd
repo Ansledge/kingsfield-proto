@@ -24,6 +24,10 @@ const PIECES := [
 	["Caisse", "res://blocking/caisse.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
 	["Rampe", "res://blocking/rampe.tscn"],
+	["Levier", "res://blocking/levier.tscn"],
+	["Passage", "res://blocking/passage_maison.tscn"],
+	["Sol auto", "res://blocking/sol_auto.tscn"],
+	["Plateau", "res://blocking/plateau.tscn"],
 ]
 
 var _panneau: VBoxContainer
@@ -124,6 +128,14 @@ func _enter_tree() -> void:
 		bouton_rot.pressed.connect(_choisir_rot.bind(i))
 		ligne_rot.add_child(bouton_rot)
 		_boutons_rot.append(bouton_rot)
+	var case_grille := CheckBox.new()
+	case_grille.text = "Quadrillage 1 m"
+	case_grille.tooltip_text = "Affiche un quadrillage de mesures sur les blocs : trait fin tous les 1 m, trait marqué tous les 5 m. Visible aussi en jeu."
+	var mat_grille := load("res://blocking/mat_grille.tres") as ShaderMaterial
+	if mat_grille != null:
+		case_grille.button_pressed = bool(mat_grille.get_shader_parameter("actif"))
+	case_grille.toggled.connect(_basculer_grille)
+	_panneau.add_child(case_grille)
 	var nettoyer := Button.new()
 	nettoyer.text = "Arrondir les positions"
 	nettoyer.tooltip_text = "Recale sur le pas d'aimantation (0,1 m au minimum) les pièces sélectionnées, ou toutes les pièces si rien n'est sélectionné."
@@ -148,6 +160,15 @@ func _enter_tree() -> void:
 		grille.add_child(bouton)
 		_boutons_pieces.append(bouton)
 	add_control_to_dock(DOCK_SLOT_LEFT_UL, _panneau)
+
+
+# Allume ou éteint le quadrillage (matériau commun, enregistré pour que le jeu suive aussi).
+func _basculer_grille(actif: bool) -> void:
+	var mat := load("res://blocking/mat_grille.tres") as ShaderMaterial
+	if mat == null:
+		return
+	mat.set_shader_parameter("actif", actif)
+	ResourceSaver.save(mat, "res://blocking/mat_grille.tres")
 
 
 func _exit_tree() -> void:
@@ -493,11 +514,13 @@ func _pipette(piece: Node) -> void:
 func _regle_etirement(piece: Node) -> Dictionary:
 	var nom := piece.scene_file_path.get_file().get_basename()
 	match nom:
-		"dalle", "mur", "muret":
-			if nom == "dalle" or int(piece.get("type_piece")) == 0:
+		"dalle", "plateau", "mur", "muret":
+			if nom == "dalle" or nom == "plateau" or int(piece.get("type_piece")) == 0:
 				return {"mode": "rect", "x": ["longueur", 0.0], "z": ["largeur", 0.0]}
 			return {"mode": "ligne", "x": ["longueur", 0.0]}
 		"arche", "corniche":
+			if nom == "arche" and piece.get("sans_murs"):
+				return {"mode": "ligne", "x": ["ouverture_largeur", 0.0]}
 			return {"mode": "ligne", "x": ["longueur", 0.0]}
 		"conduit":
 			return {"mode": "ligne", "z": ["longueur", 0.0]}
@@ -515,6 +538,8 @@ func _regle_etirement(piece: Node) -> Dictionary:
 			return {"mode": "rect", "x": ["largeur", 0.0], "z": ["@rampe", 0.0]}
 		"cheminee":
 			var marge := 2.0 * float(piece.get("epaisseur_murs"))
+			if piece.get("sans_murs"):
+				marge = 0.0
 			return {"mode": "rect", "x": ["largeur_libre", marge], "z": ["profondeur_libre", marge]}
 	return {}
 
@@ -873,6 +898,13 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	# Toit : si on vise le dessus d'un bloc, il prend sa taille et se pose dessus.
 	if _nom_choisi.to_lower() == "toit" and _caler_toit(point as Vector3):
 		return
+	# Levier : si on vise la face d'un mur, il se colle dessus, tourné vers l'extérieur.
+	if _nom_choisi.to_lower() == "levier" and _caler_levier(point as Vector3):
+		return
+	# Passage : il se colle à la face d'un mur et s'enfonce dedans de toute son épaisseur de trou.
+	if _nom_choisi.to_lower() == "passage" \
+			and _caler_levier(point as Vector3, float(_fantome.get("epaisseur_mur")) * 0.5 - 0.02):
+		return
 	# Le curseur tient le coin « haut gauche » de la pièce (pas son centre).
 	var decalage := Vector3.ZERO
 	var regle_fantome := _regle_etirement(_fantome)
@@ -924,6 +956,34 @@ func _caler_toit(point: Vector3) -> bool:
 			_fantome.set("longueur", origine[1])
 		_fantome.remove_meta("auto_toit")
 		_fantome.remove_meta("toit_orig")
+		_fantome.global_rotation.y = _lacet
+	return false
+
+
+# Levier : vise-t-on la face verticale d'un bloc ? Si oui le fantôme s'y colle (renvoie vrai). Sinon il reprend sa rotation normale.
+func _caler_levier(point: Vector3, enfoncement := 0.0) -> bool:
+	var boite := _boite_touchee as CSGBox3D
+	if boite != null and is_instance_valid(boite) and boite.is_inside_tree():
+		var local := boite.global_transform.affine_inverse() * point
+		var demi := boite.size * 0.5
+		var ecart_x := absf(absf(local.x) - demi.x)
+		var ecart_y := absf(absf(local.y) - demi.y)
+		var ecart_z := absf(absf(local.z) - demi.z)
+		var ecart_mur := minf(ecart_x, ecart_z)
+		if ecart_mur < 0.03 and ecart_mur <= ecart_y:
+			var normale_locale := Vector3(signf(local.x), 0.0, 0.0) if ecart_x < ecart_z else Vector3(0.0, 0.0, signf(local.z))
+			var normale := boite.global_basis * normale_locale
+			normale.y = 0.0
+			if normale.length() > 0.001:
+				normale = normale.normalized()
+				_fantome.global_rotation.y = atan2(normale.x, normale.z)
+				_fantome.global_position = point - normale * enfoncement
+				_fantome.set_meta("auto_levier", true)
+				if _fantome.has_method("_aimanter"):
+					_fantome.call("_aimanter")   # cale le long du mur, sans le décoller
+				return true
+	if _fantome.has_meta("auto_levier"):
+		_fantome.remove_meta("auto_levier")
 		_fantome.global_rotation.y = _lacet
 	return false
 
@@ -1092,6 +1152,8 @@ func _empiler() -> void:
 		copie.global_position = Vector3(piece.global_position.x, haut, piece.global_position.z)
 		if "aimanter" in copie:
 			copie.aimanter = true
+		if "fondation_auto" in copie:
+			copie.fondation_auto = false   # une copie empilée repose sur la pièce du dessous : pas de colonne jusqu'au sol
 		if "sol_automatique" in copie and copie.has_method("_reconstruire"):
 			copie.call_deferred("_reconstruire")   # le sol automatique d'une maison dépend de ce qu'il y a dessous
 	var selection := EditorInterface.get_selection()

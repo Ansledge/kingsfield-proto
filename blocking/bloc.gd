@@ -128,6 +128,52 @@ func _maj_fenetres_auto() -> void:
         Creusage.retirer_fenetres(self)
 
 
+## Coche pour remplir le vide sous ce bloc avec une colonne pleine, jusqu'au sol (le dessus du « Sol auto »).
+## Sert à faire des plateaux surélevés : pose le bloc à la hauteur voulue, la fondation descend toute seule.
+## À réserver aux blocs posés sur le sol ou un plateau (pas à un bloc empilé sur un autre, dont l'intérieur serait rempli).
+@export var fondation_auto := false:
+    set(valeur):
+        fondation_auto = valeur
+        if is_inside_tree():
+            Creusage.demander(get_tree())
+
+
+## Pour un plateau : hauteur du DESSUS du bloc au-dessus du sol (le dessus du « Sol auto »).
+## Change le chiffre et le plateau monte ou descend tout seul. Il ne descend jamais sous le sol.
+## Les bâtiments posés dessus et les rues entre eux sont donc au même niveau.
+@export_range(0.0, 200.0, 0.5, "suffix:m") var niveau := 0.0:
+    get:
+        var sol := _niveau_du_sol()
+        if is_nan(sol) or not is_inside_tree():
+            return niveau
+        return snappedf(global_position.y + hauteur - sol, 0.01)
+    set(valeur):
+        niveau = valeur
+        if not _pret or not is_inside_tree() or not Engine.is_editor_hint():
+            return
+        var sol := _niveau_du_sol()
+        if is_nan(sol):
+            return
+        var y := sol + maxf(valeur, hauteur) - hauteur
+        if not is_equal_approx(global_position.y, y):
+            global_position.y = y
+
+
+# Dessus du Sol auto (NAN s'il n'y en a pas dans la scène).
+func _niveau_du_sol() -> float:
+    if not is_inside_tree():
+        return NAN
+    for sol in get_tree().get_nodes_in_group("blocking_sol_auto"):
+        if sol is Node3D and not sol.has_meta("fantome"):
+            return float(sol.call("niveau_sol"))
+    return NAN
+
+
+# Taille de la fondation vue du dessus.
+func empreinte_fondation() -> Vector2:
+    return Vector2(longueur, largeur)
+
+
 # Épaisseur à creuser (0 = bloc plein). Lue par Creusage.
 func epaisseur_creux() -> float:
     return epaisseur_murs if maison_creuse else 0.0
@@ -157,6 +203,25 @@ func _hauteur_du_gabarit() -> float:
         TypePiece.MUR:
             return 2.5 if gabarit == Gabarit.FACILE else 3.0
     return -1.0
+
+
+# Une couleur par hauteur de dalle (dessus au-dessus du Sol auto, par pas de 0,5 m). Sans Sol auto : le gris habituel.
+static var _couleurs_niveau := {}
+
+
+func maj_couleur_niveau(niveau_sol: float) -> void:
+    if not _pret or type_piece != TypePiece.DALLE or _forme == null:
+        return
+    var voulu: Material = MAT_DALLE
+    if not is_nan(niveau_sol):
+        var cran := int(roundf((global_position.y + hauteur - niveau_sol) * 2.0))
+        if not _couleurs_niveau.has(cran) or not is_instance_valid(_couleurs_niveau[cran]):
+            var mat := MAT_DALLE.duplicate() as StandardMaterial3D
+            mat.albedo_color = Color.from_hsv(fposmod(float(cran) * 0.381966 + 0.1, 1.0), 0.45, 0.62)
+            _couleurs_niveau[cran] = mat
+        voulu = _couleurs_niveau[cran]
+    if _forme.material != voulu:
+        _forme.material = voulu
 
 
 func _materiau() -> Material:

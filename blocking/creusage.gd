@@ -40,6 +40,18 @@ static func _executer(arbre: SceneTree) -> void:
                 if interieur.x > 0.1 and interieur.y > 0.1 and interieur.z > 0.1:
                     coupes.append({"t": forme.global_transform, "taille": interieur, "cyl": false,
                             "src": cible, "interieur": true})
+    # Sol auto (dalle qui couvre tout) puis fondations des blocs (colonnes pleines jusqu'au sol).
+    var niveau_sol := NAN
+    for sol in arbre.get_nodes_in_group("blocking_sol_auto"):
+        if sol is Node3D and sol.is_inside_tree() and not sol.has_meta("fantome"):
+            sol.call("recalculer")
+            niveau_sol = float(sol.call("niveau_sol"))
+    for cible in cibles:
+        if cible is Node3D and cible.is_inside_tree() and cible.has_method("maj_couleur_niveau"):
+            cible.call("maj_couleur_niveau", niveau_sol)
+    for cible in cibles:
+        if cible is Node3D and cible.is_inside_tree() and "fondation_auto" in cible:
+            _fondation(cible as Node3D, niveau_sol)
     for cible in cibles:
         if cible is Node3D and cible.is_inside_tree() and not cible.has_meta("fantome"):
             var formes: Array[CSGShape3D] = []
@@ -255,3 +267,56 @@ static func retirer_fenetres(piece: Node3D) -> void:
             fenetre.queue_free()
     if Engine.is_editor_hint():
         EditorInterface.mark_scene_as_unsaved()
+
+
+# Zone (X et Z) couverte par toutes les formes pleines sous `parent`, sans `ignorer` ni les fantômes. Renvoie un Rect2, ou null.
+static func etendue(parent: Node, ignorer: Node) -> Variant:
+    var etat: Array = [Vector2(INF, INF), Vector2(-INF, -INF)]
+    _etendre(parent, ignorer, etat)
+    if (etat[0] as Vector2).x == INF:
+        return null
+    return Rect2(etat[0], (etat[1] as Vector2) - (etat[0] as Vector2))
+
+
+static func _etendre(noeud: Node, ignorer: Node, etat: Array) -> void:
+    for enfant in noeud.get_children():
+        if enfant == ignorer or enfant.has_meta("fantome"):
+            continue
+        if enfant is Node3D and not (enfant as Node3D).visible:
+            continue
+        if enfant is CSGShape3D:
+            var forme := enfant as CSGShape3D
+            if forme.operation != CSGShape3D.OPERATION_UNION or not forme.is_inside_tree():
+                continue
+            var zone: AABB = forme.global_transform * _boite_locale(forme)
+            etat[0] = (etat[0] as Vector2).min(Vector2(zone.position.x, zone.position.z))
+            etat[1] = (etat[1] as Vector2).max(Vector2(zone.end.x, zone.end.z))
+        else:
+            _etendre(enfant, ignorer, etat)
+
+
+# Fondation d'un bloc : une colonne pleine, de la base du bloc jusqu'au niveau du sol (plateaux surélevés).
+# Pas de Sol auto dans la scène (niveau_sol vaut NAN) : pas de fondation.
+static func _fondation(cible: Node3D, niveau_sol: float) -> void:
+    var existante := cible.get_node_or_null("Fondation") as CSGBox3D
+    var hauteur := cible.global_position.y - niveau_sol
+    var voulue: bool = bool(cible.get("fondation_auto")) and not is_nan(niveau_sol) and hauteur > 0.02 \
+            and not cible.has_meta("fantome") and cible.has_method("empreinte_fondation")
+    if not voulue:
+        if existante != null:
+            cible.remove_child(existante)
+            existante.queue_free()
+        return
+    var empreinte: Vector2 = cible.call("empreinte_fondation")
+    if existante == null:
+        existante = CSGBox3D.new()
+        existante.name = "Fondation"
+        existante.use_collision = true
+        existante.material = preload("res://blocking/mat_mur.tres")
+        cible.add_child(existante)   # pas de propriétaire : jamais enregistré dans la scène
+    var taille := Vector3(empreinte.x, hauteur, empreinte.y)
+    if not existante.size.is_equal_approx(taille):
+        existante.size = taille
+    var position_voulue := Vector3(0.0, -hauteur * 0.5, 0.0)
+    if not existante.position.is_equal_approx(position_voulue):
+        existante.position = position_voulue

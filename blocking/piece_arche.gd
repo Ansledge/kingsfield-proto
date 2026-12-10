@@ -5,6 +5,8 @@ extends "res://blocking/piece_base.gd"
 
 enum Passage { DEBOUT, ACCROUPI, PERSONNALISE }
 
+const GRILLE := preload("res://scripts/grille.gd")
+
 var _synchro := false
 
 ## Debout = 1,4 x 2,3 m (une porte). Accroupi = 1,2 x 1,2 m (minimum confirmé en jeu).
@@ -52,12 +54,33 @@ var _synchro := false
         arrondie = valeur
         _reconstruire()
 
+## Grille à barreaux dans le passage (vraie grille du jeu). Fixe : elle ne s'ouvre jamais. Interrupteur : elle se lève quand on actionne
+## le levier de même identifiant. Clé : elle se lève avec la clé de même identifiant. On voit à travers, les carreaux passent entre les barreaux.
+@export_enum("Aucune", "Fixe", "Interrupteur", "Clé") var grille := 0:
+    set(valeur):
+        grille = valeur
+        _reconstruire()
+
+## Pour les grilles interrupteur et clé : le mot qui les relie à leur levier ou à leur clé (par exemple « rouge »).
+@export var identifiant := "rouge":
+    set(valeur):
+        identifiant = valeur
+        _reconstruire()
+
 ## Coche pour que la pièce creuse les blocs pleins qu'elle traverse (caisses, dalles, murs). Elle n'affiche alors que son contour transparent.
 ## Décoché : la pièce est solide, comme avant.
 @export var creuse_les_blocs := false:
     set(valeur):
         creuse_les_blocs = valeur
         _maj_groupe_percage()
+        _reconstruire()
+
+
+## Coche (avec « Creuser les blocs ») pour enlever les murs de la pièce : seul le trou est creusé, et la pièce n'apparaît
+## qu'en contour bleu transparent dans l'éditeur (invisible en jeu). Utile pour percer un bloc sans rien ajouter dedans.
+@export var sans_murs := false:
+    set(valeur):
+        sans_murs = valeur
         _reconstruire()
 
 
@@ -88,6 +111,8 @@ func _ouverture_changee() -> void:
 
 
 func _empreinte() -> Vector2:
+    if sans_murs:
+        return Vector2(ouverture_largeur, epaisseur)
     return Vector2(longueur, epaisseur)
 
 
@@ -105,6 +130,10 @@ func _trous_locaux() -> Array:
 
 
 func _construire() -> void:
+    if sans_murs:
+        _construire_contour()
+        _ajouter_grille(ouverture_largeur, ouverture_hauteur)   # la grille reste, même sans les murs
+        return
     var largeur_o := minf(ouverture_largeur, longueur - 0.8)
     var hauteur_o := minf(ouverture_hauteur, hauteur - 0.4)
     var rayon := largeur_o * 0.5 if arrondie else 0.0
@@ -130,3 +159,18 @@ func _construire() -> void:
         voute.rotation_degrees = Vector3(90.0, 0.0, 0.0)
         voute.position = Vector3(0.0, hauteur_rect - hauteur * 0.5, 0.0)
         mur.add_child(voute)
+
+    _ajouter_grille(largeur_o, hauteur_o)
+
+
+func _ajouter_grille(largeur_o: float, hauteur_o: float) -> void:
+    if grille <= 0:
+        return
+    var barreaux := GRILLE.new()
+    barreaux.name = "Grille"
+    barreaux.largeur = largeur_o
+    barreaux.hauteur = hauteur_o
+    barreaux.arrondie = arrondie
+    barreaux.type_grille = (grille - 1) as GRILLE.TypeGrille
+    barreaux.identifiant = identifiant
+    _formes.add_child(barreaux)

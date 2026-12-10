@@ -79,6 +79,21 @@ func _maj_fenetres_auto() -> void:
         Creusage.retirer_fenetres(self)
 
 
+## Coche pour remplir le vide sous ce bloc avec une colonne pleine, jusqu'au sol (le dessus du « Sol auto »).
+## Sert à faire des plateaux surélevés : pose le bloc à la hauteur voulue, la fondation descend toute seule.
+## À réserver aux blocs posés sur le sol ou un plateau (pas à un bloc empilé sur un autre, dont l'intérieur serait rempli).
+@export var fondation_auto := false:
+    set(valeur):
+        fondation_auto = valeur
+        if is_inside_tree():
+            Creusage.demander(get_tree())
+
+
+# Taille de la fondation vue du dessus.
+func empreinte_fondation() -> Vector2:
+    return Vector2(largeur, profondeur)
+
+
 # Épaisseur à creuser (0 = bloc plein). Lue par Creusage.
 func epaisseur_creux() -> float:
     return epaisseur_murs if maison_creuse else 0.0

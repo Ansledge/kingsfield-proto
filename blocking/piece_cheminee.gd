@@ -71,6 +71,14 @@ var _synchro := false
         _reconstruire()
 
 
+## Coche (avec « Creuser les blocs ») pour enlever les murs de la pièce : seul le trou est creusé, et la pièce n'apparaît
+## qu'en contour bleu transparent dans l'éditeur (invisible en jeu). Utile pour percer un bloc sans rien ajouter dedans.
+@export var sans_murs := false:
+    set(valeur):
+        sans_murs = valeur
+        _reconstruire()
+
+
 func _hauteur_du_gabarit() -> float:
     match gabarit:
         Gabarit.FACILE:
@@ -89,6 +97,8 @@ func _appliquer_gabarit() -> void:
 
 
 func _empreinte() -> Vector2:
+    if sans_murs:
+        return Vector2(largeur_libre, profondeur_libre)
     return Vector2(largeur_libre + 2.0 * epaisseur_murs, profondeur_libre + 2.0 * epaisseur_murs)
 
 
@@ -107,6 +117,9 @@ func _trous_locaux() -> Array:
 
 
 func _construire() -> void:
+    if sans_murs:
+        _construire_contour()
+        return
     # Plus longue montée sans repos : la hauteur entière, ou le plus grand des deux morceaux s'il y a un palier.
     var montee := hauteur
     if palier_hauteur > 0.0 and palier_hauteur < hauteur:

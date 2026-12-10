@@ -58,6 +58,14 @@ var _synchro := false
         _reconstruire()
 
 
+## Coche (avec « Creuser les blocs ») pour enlever les murs de la pièce : seul le trou est creusé, et la pièce n'apparaît
+## qu'en contour bleu transparent dans l'éditeur (invisible en jeu). Utile pour percer un bloc sans rien ajouter dedans.
+@export var sans_murs := false:
+    set(valeur):
+        sans_murs = valeur
+        _reconstruire()
+
+
 func _taille_du_passage() -> Vector2:
     match passage:
         Passage.STANDARD:
@@ -85,6 +93,8 @@ func _taille_changee() -> void:
 
 
 func _empreinte() -> Vector2:
+    if sans_murs:
+        return Vector2(largeur_libre, longueur)
     return Vector2(largeur_libre + 2.0 * epaisseur, longueur)
 
 
@@ -95,6 +105,9 @@ func _trous_locaux() -> Array:
 
 
 func _construire() -> void:
+    if sans_murs:
+        _construire_contour()
+        return
     var materiau := MAT_MUR
     if hauteur_libre < 1.1 - 0.001 or largeur_libre < 1.0 - 0.001:
         materiau = MAT_ROUGE
