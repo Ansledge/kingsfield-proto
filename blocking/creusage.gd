@@ -1,8 +1,9 @@
 @tool
 extends RefCounted
 
-# Creusage : les pièces « passage » (arche, conduit, cheminée) percent leur trou dans les blocs pleins qu'elles traversent.
-# Les trous sont des formes en soustraction ajoutées au bloc (jamais enregistrées dans la scène).
+# Creusage : les pièces « passage » (arche, conduit, cheminée) et les blocs transformés en maison
+# percent leurs trous dans les formes pleines qu'ils traversent (blocs, toits, murs de maison...).
+# Les trous sont des formes en soustraction ajoutées à la forme visée (jamais enregistrées dans la scène).
 # Le calcul est demandé de partout mais fait une seule fois, juste après, pour ne rien reconstruire pendant un mouvement.
 
 static var _demande := false
@@ -19,57 +20,238 @@ static func _executer(arbre: SceneTree) -> void:
     _demande = false
     if arbre == null or not is_instance_valid(arbre):
         return
-    var boites: Array = []
+    var coupes: Array = []
     for passage in arbre.get_nodes_in_group("blocking_percage"):
         if passage is Node3D and passage.is_inside_tree() and passage.is_visible_in_tree() \
                 and not passage.has_meta("fantome") and passage.has_method("boites_de_percage"):
-            boites.append_array(passage.call("boites_de_percage"))
-    for cible in arbre.get_nodes_in_group("blocking_creusable"):
-        if cible is Node3D and cible.is_inside_tree() and cible.has_method("racine_csg"):
-            _creuser(cible.call("racine_csg") as CSGShape3D, boites)
+            for b in passage.call("boites_de_percage"):
+                b["src"] = passage
+                b["interieur"] = false
+                coupes.append(b)
+    var cibles := arbre.get_nodes_in_group("blocking_creusable")
+    # Blocs transformés en maison : leur intérieur est un volume à creuser, pour eux et pour ce qui dépasse dedans.
+    for cible in cibles:
+        if cible is Node3D and cible.is_inside_tree() and not cible.has_meta("fantome") \
+                and cible.has_method("epaisseur_creux") and cible.has_method("racine_csg"):
+            var epaisseur := float(cible.call("epaisseur_creux"))
+            var forme := cible.call("racine_csg") as CSGBox3D
+            if epaisseur > 0.0 and forme != null and forme.is_inside_tree():
+                var interieur := forme.size - Vector3.ONE * 2.0 * epaisseur
+                if interieur.x > 0.1 and interieur.y > 0.1 and interieur.z > 0.1:
+                    coupes.append({"t": forme.global_transform, "taille": interieur, "cyl": false,
+                            "src": cible, "interieur": true})
+    for cible in cibles:
+        if cible is Node3D and cible.is_inside_tree() and not cible.has_meta("fantome"):
+            var formes: Array[CSGShape3D] = []
+            _racines(cible, formes)
+            for forme in formes:
+                _creuser(forme, coupes, cible)
 
 
-static func _creuser(racine: CSGShape3D, boites: Array) -> void:
-    if racine == null or not is_instance_valid(racine) or not racine.is_inside_tree() or not (racine is CSGBox3D):
+# Les formes de base d'une pièce (celles qui ne sont pas elles-mêmes dans une autre forme).
+static func _racines(noeud: Node, liste: Array[CSGShape3D]) -> void:
+    for enfant in noeud.get_children():
+        if enfant is CSGShape3D:
+            if not String(enfant.name).begins_with("Trou"):
+                liste.append(enfant)
+        elif not enfant.has_method("_reconstruire"):
+            _racines(enfant, liste)   # (une pièce enfant, comme l'escalier auto, a ses propres formes : on ne les prend pas)
+
+
+# Boite autour d'une forme, dans son propre repère (calculée à partir de ses réglages, sans attendre l'éditeur).
+static func _boite_locale(forme: CSGShape3D) -> AABB:
+    if forme is CSGBox3D:
+        var taille := (forme as CSGBox3D).size
+        return AABB(-taille * 0.5, taille)
+    if forme is CSGCylinder3D:
+        var cylindre := forme as CSGCylinder3D
+        return AABB(Vector3(-cylindre.radius, -cylindre.height * 0.5, -cylindre.radius),
+                Vector3(cylindre.radius * 2.0, cylindre.height, cylindre.radius * 2.0))
+    if forme is CSGPolygon3D:
+        var polygone := forme as CSGPolygon3D
+        if polygone.polygon.size() > 0 and polygone.mode == CSGPolygon3D.MODE_DEPTH:
+            var petit := polygone.polygon[0]
+            var grand := polygone.polygon[0]
+            for point in polygone.polygon:
+                petit = petit.min(point)
+                grand = grand.max(point)
+            return AABB(Vector3(petit.x, petit.y, -polygone.depth), Vector3(grand.x - petit.x, grand.y - petit.y, polygone.depth))
+    return forme.get_aabb()
+
+
+static func _creuser(forme: CSGShape3D, coupes: Array, cible: Node) -> void:
+    if forme == null or not is_instance_valid(forme) or not forme.is_inside_tree():
         return
-    var taille_racine: Vector3 = (racine as CSGBox3D).size
-    var zone: AABB = racine.global_transform * AABB(-taille_racine * 0.5, taille_racine)
+    var locale := _boite_locale(forme)
+    var zone: AABB = forme.global_transform * locale
     var utiles: Array = []
-    var cle := str(racine.global_transform) + str(taille_racine) + ";"
-    for b in boites:
-        var t: Transform3D = b["t"]
-        var taille: Vector3 = b["taille"]
+    var cle := str(forme.global_transform) + str(locale) + ";"
+    for c in coupes:
+        if c["src"] == cible and not c["interieur"]:
+            continue   # une pièce ne se perce pas elle-même
+        var t: Transform3D = c["t"]
+        var taille: Vector3 = c["taille"]
         var zone_trou: AABB = t * AABB(-taille * 0.5, taille)
-        if zone.grow(0.001).intersects(zone_trou):
-            utiles.append(b)
-            cle += str(t) + str(taille) + str(b["cyl"]) + ";"
+        if not zone.grow(0.001).intersects(zone_trou):
+            continue
+        if c["interieur"] and c["src"] != cible and zone_trou.grow(0.01).encloses(zone):
+            continue   # entièrement dans la maison (meuble, cloison) : on le garde, seul ce qui dépasse est coupé
+        utiles.append(c)
+        cle += str(t) + str(taille) + str(c["cyl"]) + ";"
     # Rien n'a changé depuis la dernière fois : on ne touche à rien.
-    if racine.has_meta("creusage_cle") and racine.get_meta("creusage_cle") == cle:
+    if forme.has_meta("creusage_cle") and forme.get_meta("creusage_cle") == cle:
         return
-    racine.set_meta("creusage_cle", cle)
+    forme.set_meta("creusage_cle", cle)
     var anciens: Array[Node] = []
-    for enfant in racine.get_children():
+    for enfant in forme.get_children():
         if String(enfant.name).begins_with("Trou"):
             anciens.append(enfant)
     for ancien in anciens:
-        racine.remove_child(ancien)
+        forme.remove_child(ancien)
         ancien.queue_free()
     var numero := 0
-    for b in utiles:
-        var forme: CSGShape3D
-        var taille: Vector3 = b["taille"]
-        if b["cyl"]:
+    for c in utiles:
+        var trou: CSGShape3D
+        var taille: Vector3 = c["taille"]
+        if c["cyl"]:
             var cylindre := CSGCylinder3D.new()
             cylindre.radius = taille.x * 0.5
             cylindre.height = taille.y
             cylindre.sides = 24
-            forme = cylindre
+            trou = cylindre
         else:
             var boite := CSGBox3D.new()
             boite.size = taille
-            forme = boite
-        forme.name = "Trou" + str(numero)
-        forme.operation = CSGShape3D.OPERATION_SUBTRACTION
-        racine.add_child(forme)   # pas de propriétaire : jamais enregistré dans la scène
-        forme.global_transform = b["t"]
+            trou = boite
+        trou.name = "Trou" + str(numero)
+        trou.operation = CSGShape3D.OPERATION_SUBTRACTION
+        forme.add_child(trou)   # pas de propriétaire : jamais enregistré dans la scène
+        trou.global_transform = c["t"]
         numero += 1
+
+
+# Escalier automatique d'une maison : un « Escalier maison » ajouté en enfant du bloc, contre le mur du fond,
+# de l'étage creusé jusqu'au sol de l'étage du dessus. Il est enregistré dans la scène, donc tu peux le bouger à la main.
+# `taille` = taille du bloc (X, hauteur, Z), `epaisseur` = épaisseur des murs.
+static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float) -> void:
+    if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
+        return
+    var racine := EditorInterface.get_edited_scene_root()
+    if racine == null or piece.get_node_or_null("EscalierAuto") != null:
+        return
+    var scene := load("res://blocking/escalier_maison.tscn") as PackedScene
+    if scene == null:
+        return
+    var escalier := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+    escalier.name = "EscalierAuto"
+    var interieur := taille - Vector3.ONE * 2.0 * epaisseur
+    piece.add_child(escalier)
+    escalier.owner = racine
+    escalier.set("aimanter", false)
+    escalier.set("largeur", clampf(minf(1.5, interieur.x), 0.5, 50.0))
+    escalier.set("hauteur", clampf(taille.y, 0.5, 100.0))
+    var nombre := maxi(1, roundi(taille.y / float(escalier.get("hauteur_marche"))))
+    # Si l'escalier est trop long pour la pièce, on raccourcit ses marches.
+    var longueur: float = nombre * float(escalier.get("profondeur_marche"))
+    if longueur > interieur.z:
+        escalier.set("profondeur_marche", clampf(interieur.z / nombre, 0.2, 3.0))
+        longueur = nombre * float(escalier.get("profondeur_marche"))
+    var largeur: float = escalier.get("largeur")
+    # Contre le mur du fond (côté Z négatif), dans le coin à gauche. L'escalier monte vers ce mur.
+    escalier.position = Vector3(-interieur.x * 0.5 + largeur * 0.5, epaisseur, -interieur.z * 0.5 + longueur * 0.5)
+    escalier.set("aimanter", true)
+    EditorInterface.mark_scene_as_unsaved()
+
+
+static func retirer_escalier(piece: Node3D) -> void:
+    var escalier := piece.get_node_or_null("EscalierAuto")
+    if escalier != null:
+        piece.remove_child(escalier)
+        escalier.queue_free()
+        if Engine.is_editor_hint():
+            EditorInterface.mark_scene_as_unsaved()
+
+
+# Porte automatique d'une maison : une « Porte maison » ajoutée en enfant du bloc, au centre du mur avant (côté Z négatif),
+# avec un trou dans le mur. Enregistrée dans la scène : tu peux la bouger à la main.
+static func ajouter_porte(piece: Node3D, taille: Vector3, epaisseur: float) -> void:
+    if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
+        return
+    var racine := EditorInterface.get_edited_scene_root()
+    if racine == null or piece.get_node_or_null("PorteAuto") != null:
+        return
+    var scene := load("res://blocking/porte_maison.tscn") as PackedScene
+    if scene == null:
+        return
+    var porte := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+    porte.name = "PorteAuto"
+    var interieur := taille - Vector3.ONE * 2.0 * epaisseur
+    piece.add_child(porte)
+    porte.owner = racine
+    porte.set("aimanter", false)
+    porte.set("largeur", clampf(minf(2.0, interieur.x - 0.4), 0.5, 6.0))
+    porte.set("hauteur", clampf(minf(2.9, interieur.y - 0.1), 1.0, 8.0))
+    porte.set("epaisseur_mur", epaisseur + 0.2)
+    porte.position = Vector3(0.0, epaisseur, -taille.z * 0.5 + epaisseur * 0.5)
+    porte.set("aimanter", true)
+    EditorInterface.mark_scene_as_unsaved()
+
+
+static func retirer_porte(piece: Node3D) -> void:
+    var porte := piece.get_node_or_null("PorteAuto")
+    if porte != null:
+        piece.remove_child(porte)
+        porte.queue_free()
+        if Engine.is_editor_hint():
+            EditorInterface.mark_scene_as_unsaved()
+
+
+# Fenêtres automatiques d'une maison : une « Fenêtre maison » sur chacun des 4 murs, à 1 m du sol (centrée sur les murs
+# du fond, de gauche et de droite ; sur le mur de la porte, à côté de la porte). Enregistrées dans la scène : tu peux les bouger ou les supprimer à la main.
+static func ajouter_fenetres(piece: Node3D, taille: Vector3, epaisseur: float, avec_porte := true) -> void:
+    if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
+        return
+    var racine := EditorInterface.get_edited_scene_root()
+    var scene := load("res://blocking/fenetre_maison.tscn") as PackedScene
+    if racine == null or scene == null:
+        return
+    var interieur := taille - Vector3.ONE * 2.0 * epaisseur
+    var appui := minf(1.0, maxf(interieur.y - 1.0, 0.0))
+    var haut := clampf(minf(1.4, interieur.y - appui - 0.3), 0.3, 10.0)
+    # Mur de la porte (avant) : la fenêtre se met dans la moitié gauche, entre la porte et le coin.
+    var porte_demi := minf(2.0, interieur.x - 0.4) * 0.5 if avec_porte else 0.0
+    var libre_avant := interieur.x * 0.5 - porte_demi
+    var x_avant := -(interieur.x * 0.5 + porte_demi) * 0.5 if avec_porte else 0.0
+    var long_avant := libre_avant * 2.0 if avec_porte else interieur.x
+    # Chaque mur : nom, position, rotation (le côté +Z de la fenêtre regarde l'intérieur), longueur intérieure du mur.
+    var murs := [
+        ["FenetreAuto4", Vector3(x_avant, epaisseur + appui, -taille.z * 0.5 + epaisseur * 0.5), 0.0, long_avant],
+        ["FenetreAuto1", Vector3(0.0, epaisseur + appui, taille.z * 0.5 - epaisseur * 0.5), 180.0, interieur.x],
+        ["FenetreAuto2", Vector3(-taille.x * 0.5 + epaisseur * 0.5, epaisseur + appui, 0.0), 90.0, interieur.z],
+        ["FenetreAuto3", Vector3(taille.x * 0.5 - epaisseur * 0.5, epaisseur + appui, 0.0), -90.0, interieur.z],
+    ]
+    for mur in murs:
+        if piece.get_node_or_null(mur[0]) != null or float(mur[3]) - 0.8 < 0.3:
+            continue   # déjà là, ou mur trop court
+        var fenetre := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+        fenetre.name = mur[0]
+        piece.add_child(fenetre)
+        fenetre.owner = racine
+        fenetre.set("aimanter", false)
+        fenetre.set("largeur", clampf(minf(1.2, float(mur[3]) - 0.8), 0.3, 10.0))
+        fenetre.set("hauteur", haut)
+        fenetre.set("epaisseur_mur", epaisseur + 0.2)
+        fenetre.position = mur[1]
+        fenetre.rotation_degrees = Vector3(0.0, float(mur[2]), 0.0)
+        fenetre.set("aimanter", true)
+    EditorInterface.mark_scene_as_unsaved()
+
+
+static func retirer_fenetres(piece: Node3D) -> void:
+    for nom in ["FenetreAuto1", "FenetreAuto2", "FenetreAuto3", "FenetreAuto4"]:
+        var fenetre := piece.get_node_or_null(nom)
+        if fenetre != null:
+            piece.remove_child(fenetre)
+            fenetre.queue_free()
+    if Engine.is_editor_hint():
+        EditorInterface.mark_scene_as_unsaved()

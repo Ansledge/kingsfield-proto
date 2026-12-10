@@ -1,6 +1,10 @@
 @tool
 extends "res://blocking/piece_base.gd"
 
+
+func _init() -> void:
+    decoupable = true   # ce qui dépasse dans une maison creusée est coupé
+
 # Toit en pente à deux pans : un prisme triangulaire. Il se pose sur le haut d'un mur ou d'un bâtiment.
 # La pente la plus raide qu'on peut marcher est celle de Godot par défaut (45 degrés), à confirmer en jeu.
 

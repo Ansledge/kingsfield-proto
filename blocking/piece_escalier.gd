@@ -8,6 +8,8 @@ extends "res://blocking/piece_base.gd"
 const MAT_INVISIBLE := preload("res://blocking/mat_invisible.tres")
 const MAT_RAMPE_VISIBLE := preload("res://blocking/mat_rampe_visible.tres")
 const EPAISSEUR_RAMPE := 0.4
+# Le trou dans le plancher dépasse d'autant le niveau d'arrivée de l'escalier (pour traverser un sol épais).
+const HAUTEUR_TROU_AU_DESSUS := 1.0
 
 ## Largeur de l'escalier, dans le sens de l'axe rouge (X).
 @export_range(0.5, 50.0, 0.5, "suffix:m") var largeur := 2.0:
@@ -46,6 +48,14 @@ const EPAISSEUR_RAMPE := 0.4
         montrer_rampe = valeur
         _reconstruire()
 
+## Coche pour que l'escalier perce un trou dans le plancher de l'étage au-dessus (blocs, murs, toits) afin de pouvoir monter.
+## La pièce "Escalier maison" de la palette l'a déjà cochée. Les marches ne sont jamais percées.
+@export var perce_l_etage := false:
+    set(valeur):
+        perce_l_etage = valeur
+        _maj_groupe_percage()
+        _reconstruire()
+
 
 func _nombre_de_marches() -> int:
     return maxi(1, roundi(hauteur / hauteur_marche))
@@ -53,6 +63,17 @@ func _nombre_de_marches() -> int:
 
 func _empreinte() -> Vector2:
     return Vector2(largeur, _nombre_de_marches() * profondeur_marche)
+
+
+# Trou dans le plancher du dessus : toute l'emprise de l'escalier, depuis 1,5 m sous son niveau d'arrivée jusqu'à 1 m au dessus.
+func _trous_locaux() -> Array:
+    if not perce_l_etage:
+        return []
+    var bas := maxf(hauteur - 1.5, 0.0)
+    var haut := hauteur + HAUTEUR_TROU_AU_DESSUS
+    return [{"centre": Vector3(0.0, (bas + haut) * 0.5, 0.0),
+            "taille": Vector3(largeur, haut - bas, _nombre_de_marches() * profondeur_marche),
+            "rot": Vector3.ZERO, "cyl": false}]
 
 
 func _construire() -> void:

@@ -1,6 +1,11 @@
 @tool
 extends "res://blocking/piece_base.gd"
 
+
+func _init() -> void:
+    decoupable = true
+    rotation_tous_axes = true   # la corniche peut être inclinée sur tous les axes
+
 # Corniche : une étroite saillie le long d'une façade, pour marcher en hauteur ou atteindre un rebord.
 # L'origine de la pièce est au centre du dessous de la dalle (la base). Colle le côté arrière (Z positif) à la façade.
 

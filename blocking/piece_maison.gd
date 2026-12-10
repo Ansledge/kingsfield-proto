@@ -1,6 +1,10 @@
 @tool
 extends "res://blocking/piece_base.gd"
 
+
+func _init() -> void:
+    decoupable = true   # ce qui dépasse dans une maison creusée est coupé
+
 # Maison creuse : une coque avec un intérieur praticable, une pièce par étage, une porte au rez-de-chaussée,
 # des fenêtres et un dessus plat (qu'on peut parcourir) ou un toit en pente.
 # L'origine de la pièce est au centre de sa base, au niveau du sol. La porte est dans le mur avant (côté Z négatif).

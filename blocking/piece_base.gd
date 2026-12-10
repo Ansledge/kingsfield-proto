@@ -14,6 +14,12 @@ const MAT_LIMITE := preload("res://blocking/mat_limite.tres")
 const MAT_ROUGE := preload("res://blocking/mat_rouge.tres")
 const Creusage := preload("res://blocking/creusage.gd")
 
+## Vrai : la pièce garde sa rotation sur X et Z (sinon l'aimantation la remet à plat).
+var rotation_tous_axes := false
+
+## Vrai : les trous des passages et des maisons coupent aussi les formes de cette pièce (toit, maison, corniche).
+var decoupable := false
+
 ## Pas d'aimantation choisi dans la palette (Libre, 0,1, 0,5 ou 1 m). Le plugin le range dans Engine.
 ## Mis à false par la palette pour le fantôme, qui se cale lui-même.
 var aimanter := true
@@ -25,7 +31,7 @@ var _occupe := false
 
 func _ready() -> void:
     _pret = true
-    if has_method("racine_csg"):
+    if has_method("racine_csg") or decoupable:
         add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _maj_groupe_percage()
     _reconstruire()
@@ -85,9 +91,11 @@ func _exit_tree() -> void:
 # Les pièces « passage » (arche, conduit, cheminée) ont une case « Creuser les blocs » : si elle est cochée,
 # la pièce perce les blocs pleins qu'elle traverse et n'affiche que son contour transparent.
 func _maj_groupe_percage() -> void:
-    if not is_inside_tree() or not ("creuse_les_blocs" in self):
+    if not is_inside_tree():
         return
-    if get("creuse_les_blocs"):
+    var perce: bool = ("creuse_les_blocs" in self and bool(get("creuse_les_blocs"))) \
+            or ("perce_l_etage" in self and bool(get("perce_l_etage")))
+    if perce:
         add_to_group("blocking_percage")
     else:
         remove_from_group("blocking_percage")
@@ -150,6 +158,12 @@ func _aimanter() -> void:
     if pas_rot > 0.0:
         angle = roundf(angle / pas_rot) * pas_rot
     var rotation_cible := Vector3(0.0, angle, 0.0)
+    if rotation_tous_axes:
+        # Pièce inclinable (corniche) : on garde l'inclinaison, arrondie au même pas.
+        var inclinaison := Vector2(rotation_degrees.x, rotation_degrees.z)
+        if pas_rot > 0.0:
+            inclinaison = (inclinaison / pas_rot).round() * pas_rot
+        rotation_cible = Vector3(inclinaison.x, angle, inclinaison.y)
     var cos_a := absf(cos(deg_to_rad(angle)))
     var sin_a := absf(sin(deg_to_rad(angle)))
     var demi := _empreinte() * 0.5

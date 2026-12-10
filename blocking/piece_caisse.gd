@@ -11,6 +11,78 @@ const HAUTEURS := [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]
 
 var _synchro := false
 
+## Coche pour transformer ce bloc en maison : l'intérieur est creusé. Pose ensuite des arches (portes), des fenêtres et des escaliers.
+## Avec l'outil Maison de la palette, un clic sur le bloc fait la même chose.
+@export var maison_creuse := false:
+    set(valeur):
+        maison_creuse = valeur
+        _reconstruire()
+        _maj_escalier_auto()
+        _maj_porte_auto()
+        _maj_fenetres_auto()
+
+## Épaisseur des murs, du sol et du plafond quand le bloc est une maison.
+@export_range(0.1, 2.0, 0.05, "suffix:m") var epaisseur_murs := 0.3:
+    set(valeur):
+        epaisseur_murs = valeur
+        _reconstruire()
+
+
+## Coche (avec « Maison creuse ») pour ajouter automatiquement un escalier dans la maison, contre le mur du fond.
+## Il est enfant de ce bloc : tu peux ensuite le déplacer à la main. Décocher le retire.
+@export var escalier_auto := false:
+    set(valeur):
+        escalier_auto = valeur
+        _maj_escalier_auto()
+
+
+func _maj_escalier_auto() -> void:
+    if not _pret or not Engine.is_editor_hint():
+        return
+    if escalier_auto and maison_creuse:
+        Creusage.ajouter_escalier(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs)
+    else:
+        Creusage.retirer_escalier(self)
+
+
+## Coche (avec « Maison creuse ») pour ajouter automatiquement une porte au centre du mur avant, avec son trou dans le mur.
+## C'est la vraie porte du jeu (normale, interrupteur, clé ou secrète : réglable sur la porte). Tu peux la déplacer à la main.
+@export var porte_auto := false:
+    set(valeur):
+        porte_auto = valeur
+        _maj_porte_auto()
+
+
+func _maj_porte_auto() -> void:
+    if not _pret or not Engine.is_editor_hint():
+        return
+    if porte_auto and maison_creuse:
+        Creusage.ajouter_porte(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs)
+    else:
+        Creusage.retirer_porte(self)
+
+
+## Coche (avec « Maison creuse ») pour ajouter des fenêtres sur les 4 murs (à côté de la porte sur le mur de la porte), avec leur trou dans le mur.
+## Ce sont des enfants de ce bloc : tu peux les déplacer ou les supprimer à la main. Décocher les retire toutes.
+@export var fenetres_auto := false:
+    set(valeur):
+        fenetres_auto = valeur
+        _maj_fenetres_auto()
+
+
+func _maj_fenetres_auto() -> void:
+    if not _pret or not Engine.is_editor_hint():
+        return
+    if fenetres_auto and maison_creuse:
+        Creusage.ajouter_fenetres(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs, porte_auto)
+    else:
+        Creusage.retirer_fenetres(self)
+
+
+# Épaisseur à creuser (0 = bloc plein). Lue par Creusage.
+func epaisseur_creux() -> float:
+    return epaisseur_murs if maison_creuse else 0.0
+
 ## Remplit la hauteur. Petite = 0,5 m, Moyenne = 1 m (se saute facilement), Grande = 1,5 m (limite du saut),
 ## Haute = 2 m, Très haute = 2,5 m (se hisse facilement), Énorme = 3 m (limite du hissage),
 ## Infranchissable = 3,5 m (impossible sans aide). Si tu changes la hauteur à la main, ce menu passe en Personnalisé.

@@ -15,6 +15,7 @@ const PIECES := [
 	["Arche", "res://blocking/arche.tscn"],
 	["Toit", "res://blocking/toit.tscn"],
 	["Escalier", "res://blocking/escalier.tscn"],
+	["Escalier maison", "res://blocking/escalier_maison.tscn"],
 	["Conduit", "res://blocking/conduit.tscn"],
 	["Cheminée", "res://blocking/cheminee.tscn"],
 	["Corniche", "res://blocking/corniche.tscn"],
@@ -243,10 +244,10 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 		return meilleur
 	if noeud is CSGBox3D:
 		var boite := noeud as CSGBox3D
-		if boite.use_collision and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree() \
-				and absf(boite.global_transform.basis.y.y) > 0.999:
-			var zone: AABB = boite.global_transform * AABB(-boite.size * 0.5, boite.size)
-			var t := _rayon_boite(origine, direction, zone)
+		if (boite.use_collision or boite.has_meta("selectionnable")) and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
+			# On teste le rayon dans le repère de la boite : marche aussi pour une boite penchée ou tournée.
+			var inverse := boite.global_transform.affine_inverse()
+			var t := _rayon_boite(inverse * origine, inverse.basis * direction, AABB(-boite.size * 0.5, boite.size))
 			if t >= 0.0 and t < meilleur:
 				meilleur = t
 				_boite_touchee = boite
@@ -504,7 +505,7 @@ func _regle_etirement(piece: Node) -> Dictionary:
 			return {"mode": "rect", "x": ["largeur", 0.0], "z": ["longueur", 0.0]}
 		"maison", "balcon":
 			return {"mode": "rect", "x": ["longueur", 0.0], "z": ["profondeur", 0.0]}
-		"escalier":
+		"escalier", "escalier_maison":
 			# La longueur d'un escalier dépend du nombre de marches : on l'étire en changeant sa hauteur.
 			return {"mode": "rect", "x": ["largeur", 0.0], "z": ["@marches", 0.0]}
 		"caisse":
@@ -807,6 +808,7 @@ func _point_vise(camera: Camera3D, position_ecran: Vector2) -> Variant:
 		return null
 	var origine := camera.project_ray_origin(position_ecran)
 	var direction := camera.project_ray_normal(position_ecran)
+	_boite_touchee = null
 	var t := _meilleur_rayon(racine, origine, direction, INF)
 	if t == INF:
 		# Rien touché : on vise le plan du sol (y = 0).
@@ -814,6 +816,26 @@ func _point_vise(camera: Camera3D, position_ecran: Vector2) -> Variant:
 			return null
 		t = -origine.y / direction.y
 	return origine + direction * t
+
+
+# Outil Maison : le bloc visé (s'il est assez haut) peut être creusé en maison. Renvoie la pièce, ou null.
+func _bloc_creusable_vise() -> Node:
+	var noeud := _boite_touchee
+	while noeud != null and not ("maison_creuse" in noeud):
+		noeud = noeud.get_parent()
+	if noeud == null or float(noeud.get("hauteur")) < 2.0:
+		return null
+	return noeud
+
+
+func _basculer_maison(bloc: Node) -> void:
+	var actuel: bool = bloc.get("maison_creuse")
+	var annuler := get_undo_redo()
+	annuler.create_action("Creuser le bloc en maison" if not actuel else "Reboucher la maison")
+	annuler.add_do_property(bloc, "maison_creuse", not actuel)
+	annuler.add_undo_property(bloc, "maison_creuse", actuel)
+	annuler.commit_action()
+	EditorInterface.mark_scene_as_unsaved()
 
 
 func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
@@ -826,6 +848,12 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	if point == null:
 		if _fantome != null:
 			_fantome.visible = false
+		return
+	if _nom_choisi.to_lower() == "maison" and _bloc_creusable_vise() != null:
+		# On vise un bloc : un clic le creusera, il n'y a pas de maison à poser.
+		if _fantome != null:
+			_fantome.visible = false
+		_dernier_point = Vector3(INF, INF, INF)
 		return
 	if _fantome == null:
 		_fantome = _scene_choisie.instantiate() as Node3D
@@ -842,6 +870,9 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	if (point as Vector3).is_equal_approx(_dernier_point):
 		return
 	_dernier_point = point
+	# Toit : si on vise le dessus d'un bloc, il prend sa taille et se pose dessus.
+	if _nom_choisi.to_lower() == "toit" and _caler_toit(point as Vector3):
+		return
 	# Le curseur tient le coin « haut gauche » de la pièce (pas son centre).
 	var decalage := Vector3.ZERO
 	var regle_fantome := _regle_etirement(_fantome)
@@ -855,6 +886,46 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	_fantome.global_position = (point as Vector3) + decalage
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
+
+
+# Toit : vise-t-on le dessus d'un bloc ? Si oui le fantôme prend l'aire de ce dessus et s'y pose (renvoie vrai).
+# Sinon le fantôme retrouve sa taille normale (renvoie faux).
+func _caler_toit(point: Vector3) -> bool:
+	var boite := _boite_touchee as CSGBox3D
+	if boite != null and is_instance_valid(boite) and boite.is_inside_tree() and boite.global_basis.y.y > 0.999:
+		var taille := boite.size * boite.global_basis.get_scale()
+		var haut := boite.global_position.y + taille.y * 0.5
+		# Seulement le dessus d'un vrai bloc (pas une dalle ou le sol, trop plats).
+		if taille.y > 1.0 and absf(point.y - haut) < 0.03:
+			if not _fantome.has_meta("toit_orig"):
+				_fantome.set_meta("toit_orig", [_fantome.get("largeur"), _fantome.get("longueur")])
+			var yaw := boite.global_rotation.y
+			var largeur := taille.x
+			var longueur := taille.z
+			if taille.x > taille.z + 0.001:
+				# Le faîte suit le grand côté du bloc.
+				largeur = taille.z
+				longueur = taille.x
+				yaw += PI * 0.5
+			largeur = clampf(largeur, 1.0, 100.0)
+			longueur = clampf(longueur, 1.0, 100.0)
+			if not is_equal_approx(float(_fantome.get("largeur")), largeur):
+				_fantome.set("largeur", largeur)
+			if not is_equal_approx(float(_fantome.get("longueur")), longueur):
+				_fantome.set("longueur", longueur)
+			_fantome.global_rotation.y = yaw
+			_fantome.global_position = Vector3(boite.global_position.x, haut, boite.global_position.z)
+			_fantome.set_meta("auto_toit", true)
+			return true
+	if _fantome.has_meta("auto_toit"):
+		var origine: Array = _fantome.get_meta("toit_orig", [])
+		if origine.size() == 2:
+			_fantome.set("largeur", origine[0])
+			_fantome.set("longueur", origine[1])
+		_fantome.remove_meta("auto_toit")
+		_fantome.remove_meta("toit_orig")
+		_fantome.global_rotation.y = _lacet
+	return false
 
 
 func _poser() -> Node3D:
@@ -880,8 +951,16 @@ func _poser() -> Node3D:
 		if propriete_preset != "":
 			piece.set(propriete_preset, _preset_valeur)
 	# Même position que le fantôme (déjà calée sur la grille).
+	var toit_cale := _fantome.has_meta("auto_toit")
+	if toit_cale:
+		# Toit calé sur un bloc : même taille que le fantôme, et on n'y touche pas avec l'aimantation.
+		piece.set("aimanter", false)
+		piece.set("largeur", _fantome.get("largeur"))
+		piece.set("longueur", _fantome.get("longueur"))
 	piece.global_rotation.y = _fantome.global_rotation.y
 	piece.global_position = _fantome.global_position
+	if toit_cale:
+		piece.set("aimanter", true)
 	# La pièce posée devient la sélection (visible dans la liste Scène et dans l'Inspecteur).
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(piece)
@@ -1253,6 +1332,12 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 		return AFTER_GUI_INPUT_PASS
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			if _nom_choisi.to_lower() == "maison":
+				_point_vise(camera, event.position)
+				var bloc := _bloc_creusable_vise()
+				if bloc != null:
+					_basculer_maison(bloc)
+					return AFTER_GUI_INPUT_STOP
 			_mettre_a_jour_fantome(camera, event.position)
 			var posee := _poser()
 			if posee != null and _commencer_etirement(posee):
