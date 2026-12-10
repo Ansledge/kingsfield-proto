@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://blocking/bloc.gd" id="1_bloc"]
+
+[node name="Dalle" type="Node3D"]
+script = ExtResource("1_bloc")
+type_piece = 0
+gabarit = 0
+longueur = 8.0
+largeur = 8.0
+hauteur = 0.5

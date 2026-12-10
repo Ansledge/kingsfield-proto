@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cguw5km6dmex5"]
+
+[ext_resource type="Script" uid="uid://dsgmol8j2nhfn" path="res://blocking/piece_maison.gd" id="1_piece"]
+
+[node name="Maison" type="Node3D" unique_id=1530958344]
+script = ExtResource("1_piece")

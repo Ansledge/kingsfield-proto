@@ -1,0 +1,180 @@
+[gd_scene format=3 uid="uid://b1an5bxmrckb"]
+
+[ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="1_joueur"]
+[ext_resource type="Script" uid="uid://d1d6cdlfr8hnc" path="res://scripts/horloge.gd" id="2_horloge"]
+[ext_resource type="PackedScene" path="res://blocking/dalle.tscn" id="3_dalle"]
+[ext_resource type="PackedScene" path="res://blocking/mur.tscn" id="4_mur"]
+[ext_resource type="PackedScene" path="res://blocking/muret.tscn" id="5_muret"]
+[ext_resource type="Script" uid="uid://b8hklum0b68ov" path="res://blocking/piece_arche.gd" id="5_v3rxa"]
+[ext_resource type="PackedScene" path="res://blocking/arche.tscn" id="6_r1gy1"]
+[ext_resource type="PackedScene" path="res://blocking/toit.tscn" id="7_o0uxi"]
+[ext_resource type="Script" uid="uid://dsgmol8j2nhfn" path="res://blocking/piece_maison.gd" id="7_r1gy1"]
+[ext_resource type="PackedScene" uid="uid://bbw7vblynpx6j" path="res://blocking/escalier.tscn" id="8_cm77s"]
+[ext_resource type="PackedScene" uid="uid://cguw5km6dmex5" path="res://blocking/maison.tscn" id="10_elo8k"]
+[ext_resource type="Script" uid="uid://cjf3sfmsrm2lp" path="res://blocking/piece_escalier.gd" id="12_hf5o7"]
+[ext_resource type="Script" uid="uid://dbhdvkep0u0lh" path="res://blocking/piece_toit.gd" id="14_r8gqi"]
+[ext_resource type="Script" uid="uid://bdtx06tsuabpy" path="res://blocking/bloc.gd" id="15_1rfum"]
+[ext_resource type="PackedScene" path="res://blocking/conduit.tscn" id="15_r8by4"]
+[ext_resource type="PackedScene" path="res://blocking/corniche.tscn" id="15_vjb6c"]
+[ext_resource type="Script" uid="uid://c24ntvnbhgabv" path="res://blocking/piece_corniche.gd" id="16_a42h6"]
+[ext_resource type="Script" uid="uid://bo87eo7iokmy3" path="res://blocking/piece_conduit.gd" id="16_r8gqi"]
+[ext_resource type="PackedScene" path="res://blocking/balcon.tscn" id="17_u4joa"]
+[ext_resource type="Script" uid="uid://dvbrcpovjo3vn" path="res://blocking/piece_balcon.gd" id="18_jgdam"]
+[ext_resource type="PackedScene" path="res://blocking/rampe.tscn" id="21_onk16"]
+[ext_resource type="Script" uid="uid://cxunhiblqlypy" path="res://blocking/piece_rampe.gd" id="22_6gbpd"]
+[ext_resource type="PackedScene" path="res://blocking/caisse.tscn" id="23_ik3ey"]
+[ext_resource type="Script" uid="uid://b64ev1sci3pfk" path="res://blocking/piece_caisse.gd" id="24_ggyik"]
+[ext_resource type="PackedScene" path="res://blocking/colonne.tscn" id="25_opjmg"]
+[ext_resource type="Script" uid="uid://djfnohe6jlni5" path="res://blocking/piece_colonne.gd" id="26_2xs6w"]
+
+[sub_resource type="Environment" id="Environment_ville"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.9, 1)
+ambient_light_energy = 0.6
+
+[node name="VilleBlocking" type="Node3D" unique_id=1214852269]
+
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=903385836]
+transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.7070999, 0, 5, 0)
+
+[node name="Environnement" type="WorldEnvironment" parent="." unique_id=1232781512]
+environment = SubResource("Environment_ville")
+
+[node name="Horloge" type="Node" parent="." unique_id=38425028]
+script = ExtResource("2_horloge")
+
+[node name="Joueur" parent="." unique_id=801552217 instance=ExtResource("1_joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+possede_epee = true
+possede_couteau = true
+possede_arbalete = true
+possede_grappin = true
+possede_lunettes = true
+possede_bottes = true
+possede_planeur = true
+
+[node name="Decor" type="Node3D" parent="." unique_id=1180253740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Sol" parent="Decor" unique_id=1838581148 instance=ExtResource("3_dalle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+longueur = 100.0
+largeur = 100.0
+
+[node name="Mur2" type="Node3D" parent="Decor" unique_id=1944216072 instance=ExtResource("4_mur")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -30.600002, 0, -12.900001)
+script = ExtResource("15_1rfum")
+longueur = 10.0
+hauteur = 6.0
+
+[node name="Muret2" type="Node3D" parent="Decor" unique_id=2029463366 instance=ExtResource("5_muret")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.800001, 0, -4.0000005)
+script = ExtResource("15_1rfum")
+type_piece = 2
+gabarit = 1
+longueur = 6.0
+hauteur = 1.0
+
+[node name="Arche2" type="Node3D" parent="Decor" unique_id=2070250033 instance=ExtResource("6_r1gy1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -39.600002, 0, -7.450001)
+script = ExtResource("5_v3rxa")
+longueur = 6.9
+
+[node name="Toit2" type="Node3D" parent="Decor" unique_id=1643363912 instance=ExtResource("7_o0uxi")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -33.9, 0, 9.6)
+script = ExtResource("14_r8gqi")
+
+[node name="Escalier2" type="Node3D" parent="Decor" unique_id=261988358 instance=ExtResource("8_cm77s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.800001, 0, -20.7)
+script = ExtResource("12_hf5o7")
+
+[node name="Conduit2" type="Node3D" parent="Decor" unique_id=198646627 instance=ExtResource("15_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.1, 0, -5.8)
+script = ExtResource("16_r8gqi")
+longueur = 12.6
+
+[node name="Corniche2" type="Node3D" parent="Decor" unique_id=1022112794 instance=ExtResource("15_vjb6c")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -34, 0, -22.05)
+script = ExtResource("16_a42h6")
+longueur = 10.7
+
+[node name="Corniche3" type="Node3D" parent="Decor" unique_id=1064151307 instance=ExtResource("15_vjb6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.15, 0, -42)
+script = ExtResource("16_a42h6")
+longueur = 14.9
+
+[node name="Balcon2" type="Node3D" parent="Decor" unique_id=583070093 instance=ExtResource("17_u4joa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.5, 0, -37.55)
+script = ExtResource("18_jgdam")
+longueur = 6.6
+profondeur = 4.1
+
+[node name="Maison2" type="Node3D" parent="Decor" unique_id=1530958344 instance=ExtResource("10_elo8k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.900002, 0, -39.7)
+script = ExtResource("7_r1gy1")
+
+[node name="Escalier3" type="Node3D" parent="Decor" unique_id=592444776 instance=ExtResource("8_cm77s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.25, 0, -23.050001)
+script = ExtResource("12_hf5o7")
+largeur = 7.1
+hauteur = 5.75
+
+[node name="Corniche4" type="Node3D" parent="Decor" unique_id=709165728 instance=ExtResource("15_vjb6c")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.9, 0, 0.9)
+script = ExtResource("16_a42h6")
+
+[node name="Mur3" type="Node3D" parent="Decor" unique_id=1716485123 instance=ExtResource("4_mur")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -32.2, 0, -5.7000003)
+script = ExtResource("15_1rfum")
+hauteur = 6.0
+
+[node name="Rampe2" type="Node3D" parent="Decor" unique_id=1397264124 instance=ExtResource("21_onk16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.75, 0, 0.62500006)
+script = ExtResource("22_6gbpd")
+pente = 2
+angle = 45.0
+largeur = 6.5
+hauteur = 2.6500000000000004
+
+[node name="Caisse2" type="Node3D" parent="Decor" unique_id=1338247164 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -42.100002, 0, -2.4)
+script = ExtResource("24_ggyik")
+gabarit = 6
+hauteur = 3.5
+
+[node name="Caisse3" type="Node3D" parent="Decor" unique_id=1765438056 instance=ExtResource("23_ik3ey")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -38.45, 0, 2.8)
+script = ExtResource("24_ggyik")
+gabarit = 6
+largeur = 4.0
+profondeur = 3.5
+hauteur = 3.5
+
+[node name="Colonne2" type="Node3D" parent="Decor" unique_id=1456280434 instance=ExtResource("25_opjmg")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -46.399998, 0, -6.9)
+script = ExtResource("26_2xs6w")
+
+[node name="Colonne3" type="Node3D" parent="Decor" unique_id=1704371860 instance=ExtResource("25_opjmg")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -47.5, 0, -2.1)
+script = ExtResource("26_2xs6w")
+
+[node name="Colonne4" type="Node3D" parent="Decor" unique_id=1229137935 instance=ExtResource("25_opjmg")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -47.800003, 0, -9.5)
+script = ExtResource("26_2xs6w")
+forme = 1
+gabarit = 3
+diametre = 1.6
+
+[node name="Mur4" type="Node3D" parent="Decor" unique_id=1975740714 instance=ExtResource("4_mur")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -21.699999, -0.2999999, 15.15)
+script = ExtResource("15_1rfum")
+longueur = 14.9
+hauteur = 6.0
+
+[node name="Mur5" type="Node3D" parent="Decor" unique_id=212635897 instance=ExtResource("4_mur")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -36.65, 0, -21)
+script = ExtResource("15_1rfum")
+longueur = 26.7
+hauteur = 6.0

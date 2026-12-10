@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://blocking/piece_balcon.gd" id="1_piece"]
+
+[node name="Balcon" type="Node3D"]
+script = ExtResource("1_piece")

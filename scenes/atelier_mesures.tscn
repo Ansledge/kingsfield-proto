@@ -1,0 +1,811 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c4gqpp1e206f3" path="res://scenes/joueur.tscn" id="1_joueur"]
+[ext_resource type="Script" uid="uid://d1d6cdlfr8hnc" path="res://scripts/horloge.gd" id="2_horloge"]
+
+[sub_resource type="Environment" id="Environment_atelier"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_sol"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_mur"]
+albedo_color = Color(0.45, 0.5, 0.62, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_vert"]
+albedo_color = Color(0.25, 0.65, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_jaune"]
+albedo_color = Color(0.85, 0.75, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_rouge"]
+albedo_color = Color(0.85, 0.35, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_repere"]
+albedo_color = Color(0.3, 0.6, 0.9, 1)
+
+[node name="AtelierMesures" type="Node3D"]
+
+[node name="Lumiere" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.7070999, 0, 5, 0)
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_atelier")
+
+[node name="Horloge" type="Node" parent="."]
+script = ExtResource("2_horloge")
+
+[node name="Joueur" parent="." instance=ExtResource("1_joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
+possede_epee = true
+possede_couteau = true
+possede_arbalete = true
+possede_grappin = true
+possede_lunettes = true
+possede_bottes = true
+possede_planeur = true
+
+[node name="Sol" type="Node3D" parent="."]
+
+[node name="Sol" type="CSGBox3D" parent="Sol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -0.1, -25)
+use_collision = true
+size = Vector3(90, 0.2, 70)
+material = SubResource("m_sol")
+
+[node name="TitreDepart" type="Label3D" parent="Sol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 4)
+pixel_size = 0.01
+billboard = 1
+font_size = 56
+outline_size = 12
+text = "ATELIER DES MESURES
+Devant toi : les murets"
+
+[node name="A_Murets" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.2, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 56
+outline_size = 12
+text = "A. MURETS : sauter ou se hisser depuis le sol"
+
+[node name="Muret1" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.25, -8)
+use_collision = true
+size = Vector3(3, 0.5, 1.5)
+material = SubResource("m_vert")
+
+[node name="Texte1" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.2, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "0,5 m"
+
+[node name="Muret2" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -8)
+use_collision = true
+size = Vector3(3, 1, 1.5)
+material = SubResource("m_vert")
+
+[node name="Texte2" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.7, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "1 m"
+
+[node name="Muret3" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.75, -8)
+use_collision = true
+size = Vector3(3, 1.5, 1.5)
+material = SubResource("m_jaune")
+
+[node name="Texte3" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.2, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "1,5 m"
+
+[node name="Muret4" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.9, -8)
+use_collision = true
+size = Vector3(3, 1.8, 1.5)
+material = SubResource("m_jaune")
+
+[node name="Texte4" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.5, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "1,8 m"
+
+[node name="Muret5" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, -8)
+use_collision = true
+size = Vector3(3, 2, 1.5)
+material = SubResource("m_jaune")
+
+[node name="Texte5" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "2 m"
+
+[node name="Muret6" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.15, -8)
+use_collision = true
+size = Vector3(3, 2.3, 1.5)
+material = SubResource("m_jaune")
+
+[node name="Texte6" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "2,3 m"
+
+[node name="Muret7" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.25, -8)
+use_collision = true
+size = Vector3(3, 2.5, 1.5)
+material = SubResource("m_rouge")
+
+[node name="Texte7" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.2, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "2,5 m"
+
+[node name="Muret8" type="CSGBox3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.5, -8)
+use_collision = true
+size = Vector3(3, 3, 1.5)
+material = SubResource("m_rouge")
+
+[node name="Texte8" type="Label3D" parent="A_Murets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.7, -8)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "3 m"
+
+[node name="B_Vides" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 7.5, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 56
+outline_size = 12
+text = "B. VIDES : franchir en courant, avec esquive"
+
+[node name="Depart" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5, -30)
+use_collision = true
+size = Vector3(6, 3, 4)
+material = SubResource("m_vert")
+
+[node name="Acces1" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.25, -23.5)
+use_collision = true
+size = Vector3(4, 0.5, 1)
+material = SubResource("m_mur")
+
+[node name="Acces2" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -24.5)
+use_collision = true
+size = Vector3(4, 1, 1)
+material = SubResource("m_mur")
+
+[node name="Acces3" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.75, -25.5)
+use_collision = true
+size = Vector3(4, 1.5, 1)
+material = SubResource("m_mur")
+
+[node name="Acces4" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1, -26.5)
+use_collision = true
+size = Vector3(4, 2, 1)
+material = SubResource("m_mur")
+
+[node name="Acces5" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.25, -27.5)
+use_collision = true
+size = Vector3(4, 2.5, 1)
+material = SubResource("m_mur")
+
+[node name="Vide1" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "2 m"
+
+[node name="Plateforme1" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_vert")
+
+[node name="Vide2" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "2,5 m"
+
+[node name="Plateforme2" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_vert")
+
+[node name="Vide3" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "3 m"
+
+[node name="Plateforme3" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_vert")
+
+[node name="Vide4" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "3,5 m"
+
+[node name="Plateforme4" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_jaune")
+
+[node name="Vide5" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "4 m"
+
+[node name="Plateforme5" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_jaune")
+
+[node name="Vide6" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "4,5 m"
+
+[node name="Plateforme6" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_rouge")
+
+[node name="Vide7" type="Label3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 4.6, -30)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "5 m"
+
+[node name="Plateforme7" type="CSGBox3D" parent="B_Vides"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 1.5, -30)
+use_collision = true
+size = Vector3(4, 3, 4)
+material = SubResource("m_rouge")
+
+[node name="C_Conduits" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -47)
+pixel_size = 0.01
+billboard = 1
+font_size = 56
+outline_size = 12
+text = "C. CONDUITS : passer accroupi"
+
+[node name="Conduit1Gauche" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0.8, -47)
+use_collision = true
+size = Vector3(0.4, 1.6, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit1Droite" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.8, -47)
+use_collision = true
+size = Vector3(0.4, 1.6, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit1Toit" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.4, -47)
+use_collision = true
+size = Vector3(2, 0.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit1Texte" type="Label3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.4, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 40
+outline_size = 12
+text = "large 1,2
+haut 1,2"
+
+[node name="Conduit2Gauche" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.7, -47)
+use_collision = true
+size = Vector3(0.4, 1.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit2Droite" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.7, -47)
+use_collision = true
+size = Vector3(0.4, 1.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit2Toit" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.2, -47)
+use_collision = true
+size = Vector3(1.8, 0.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit2Texte" type="Label3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 40
+outline_size = 12
+text = "large 1
+haut 1"
+
+[node name="Conduit3Gauche" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.8, -47)
+use_collision = true
+size = Vector3(0.4, 1.6, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit3Droite" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.8, -47)
+use_collision = true
+size = Vector3(0.4, 1.6, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit3Toit" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.4, -47)
+use_collision = true
+size = Vector3(1.6, 0.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit3Texte" type="Label3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.4, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 40
+outline_size = 12
+text = "large 0,8
+haut 1,2"
+
+[node name="Conduit4Gauche" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0.6, -47)
+use_collision = true
+size = Vector3(0.4, 1.2, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit4Droite" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.6, -47)
+use_collision = true
+size = Vector3(0.4, 1.2, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit4Toit" type="CSGBox3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, -47)
+use_collision = true
+size = Vector3(1.8, 0.4, 6)
+material = SubResource("m_mur")
+
+[node name="Conduit4Texte" type="Label3D" parent="C_Conduits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 40
+outline_size = 12
+text = "large 1
+haut 0,8"
+
+[node name="D_Cheminees" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 10.5, -47)
+pixel_size = 0.01
+billboard = 1
+font_size = 56
+outline_size = 12
+text = "D. CHEMINEES : sauts de mur au couteau"
+
+[node name="CheminéeABloc" type="CSGBox3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.5, -47)
+use_collision = true
+size = Vector3(3, 5, 6)
+material = SubResource("m_mur")
+
+[node name="CheminéeAMur" type="CSGBox3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 2.5, -47)
+use_collision = true
+size = Vector3(0.4, 5, 6)
+material = SubResource("m_mur")
+
+[node name="CheminéeATexte" type="Label3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 6.2, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 44
+outline_size = 12
+text = "largeur 2,0 m
+hauteur 5 m"
+
+[node name="CheminéeBBloc" type="CSGBox3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 4, -47)
+use_collision = true
+size = Vector3(3, 8, 6)
+material = SubResource("m_mur")
+
+[node name="CheminéeBMur" type="CSGBox3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.2, 4, -47)
+use_collision = true
+size = Vector3(0.4, 8, 6)
+material = SubResource("m_mur")
+
+[node name="CheminéeBTexte" type="Label3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 9.2, -43.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 44
+outline_size = 12
+text = "largeur 2,0 m
+hauteur 8 m"
+
+[node name="CheminéeBPalier" type="CSGBox3D" parent="D_Cheminees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 3.8, -47)
+use_collision = true
+size = Vector3(0.8, 0.4, 6)
+material = SubResource("m_jaune")
+
+[node name="E_Grappin" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.8, 3)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "E. GRAPPIN : cibles a 8, 11 et 13 m
+(portee actuelle : 12 m)"
+
+[node name="Repere" type="CSGBox3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.05, 0)
+use_collision = true
+size = Vector3(1.5, 0.1, 1.5)
+material = SubResource("m_repere")
+
+[node name="Cible8" type="CSGBox3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2884, 5.5, -7.4501)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("m_vert")
+
+[node name="Cible8Texte" type="Label3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2884, 7.4, -7.4501)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "8 m"
+
+[node name="Cible11" type="CSGBox3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 5.5, -11.247)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("m_jaune")
+
+[node name="Cible11Texte" type="Label3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 7.4, -11.247)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "11 m"
+
+[node name="Cible13" type="CSGBox3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5726, 5.5, -12.563)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("m_rouge")
+
+[node name="Cible13Texte" type="Label3D" parent="E_Grappin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5726, 7.4, -12.563)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "13 m"
+
+[node name="F_Chutes" type="Node3D" parent="."]
+
+[node name="Titre" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.2, 10.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "F. CHUTES : monte l'escalier,
+saute du bord"
+
+[node name="Marche1" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0.25, 7.5)
+use_collision = true
+size = Vector3(6, 0.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche2" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0.5, 6.5)
+use_collision = true
+size = Vector3(6, 1, 1)
+material = SubResource("m_mur")
+
+[node name="Marche3" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0.75, 5.5)
+use_collision = true
+size = Vector3(6, 1.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche4" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1, 4.5)
+use_collision = true
+size = Vector3(6, 2, 1)
+material = SubResource("m_mur")
+
+[node name="Marche5" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.25, 3.5)
+use_collision = true
+size = Vector3(6, 2.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche6" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.5, 2.5)
+use_collision = true
+size = Vector3(6, 3, 1)
+material = SubResource("m_mur")
+
+[node name="Marche7" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.75, 1.5)
+use_collision = true
+size = Vector3(6, 3.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche8" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2, 0.5)
+use_collision = true
+size = Vector3(6, 4, 1)
+material = SubResource("m_mur")
+
+[node name="Marche9" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2.25, -0.5)
+use_collision = true
+size = Vector3(6, 4.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche10" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2.5, -1.5)
+use_collision = true
+size = Vector3(6, 5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche11" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2.75, -2.5)
+use_collision = true
+size = Vector3(6, 5.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche12" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3, -3.5)
+use_collision = true
+size = Vector3(6, 6, 1)
+material = SubResource("m_mur")
+
+[node name="Marche13" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.25, -4.5)
+use_collision = true
+size = Vector3(6, 6.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche14" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.5, -5.5)
+use_collision = true
+size = Vector3(6, 7, 1)
+material = SubResource("m_mur")
+
+[node name="Marche15" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.75, -6.5)
+use_collision = true
+size = Vector3(6, 7.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche16" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4, -7.5)
+use_collision = true
+size = Vector3(6, 8, 1)
+material = SubResource("m_mur")
+
+[node name="Marche17" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.25, -8.5)
+use_collision = true
+size = Vector3(6, 8.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche18" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.5, -9.5)
+use_collision = true
+size = Vector3(6, 9, 1)
+material = SubResource("m_mur")
+
+[node name="Marche19" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.75, -10.5)
+use_collision = true
+size = Vector3(6, 9.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche20" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5, -11.5)
+use_collision = true
+size = Vector3(6, 10, 1)
+material = SubResource("m_mur")
+
+[node name="Marche21" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5.25, -12.5)
+use_collision = true
+size = Vector3(6, 10.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche22" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5.5, -13.5)
+use_collision = true
+size = Vector3(6, 11, 1)
+material = SubResource("m_mur")
+
+[node name="Marche23" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5.75, -14.5)
+use_collision = true
+size = Vector3(6, 11.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche24" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6, -15.5)
+use_collision = true
+size = Vector3(6, 12, 1)
+material = SubResource("m_mur")
+
+[node name="Marche25" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6.25, -16.5)
+use_collision = true
+size = Vector3(6, 12.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche26" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6.5, -17.5)
+use_collision = true
+size = Vector3(6, 13, 1)
+material = SubResource("m_mur")
+
+[node name="Marche27" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6.75, -18.5)
+use_collision = true
+size = Vector3(6, 13.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche28" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 7, -19.5)
+use_collision = true
+size = Vector3(6, 14, 1)
+material = SubResource("m_mur")
+
+[node name="Marche29" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 7.25, -20.5)
+use_collision = true
+size = Vector3(6, 14.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche30" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 7.5, -21.5)
+use_collision = true
+size = Vector3(6, 15, 1)
+material = SubResource("m_mur")
+
+[node name="Marche31" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 7.75, -22.5)
+use_collision = true
+size = Vector3(6, 15.5, 1)
+material = SubResource("m_mur")
+
+[node name="Marche32" type="CSGBox3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 8, -23.5)
+use_collision = true
+size = Vector3(6, 16, 1)
+material = SubResource("m_mur")
+
+[node name="Etage10" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 6.3, -1.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "5 m : sans degats"
+
+[node name="Etage14" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 8.3, -5.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "7 m : limite sans degats"
+
+[node name="Etage20" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 11.3, -11.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "10 m : degats"
+
+[node name="Etage30" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 16.3, -21.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "15 m : mortel"
+
+[node name="Etage32" type="Label3D" parent="F_Chutes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 17.3, -23.5)
+pixel_size = 0.01
+billboard = 1
+font_size = 48
+outline_size = 12
+text = "16 m : sommet"

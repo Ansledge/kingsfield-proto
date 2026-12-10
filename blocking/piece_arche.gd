@@ -1,0 +1,111 @@
+@tool
+extends "res://blocking/piece_base.gd"
+
+# Arche : un mur percé d'un passage. Le haut du mur reste praticable (on peut passer par dessus).
+
+enum Passage { DEBOUT, ACCROUPI, PERSONNALISE }
+
+var _synchro := false
+
+## Debout = 1,4 x 2,3 m (une porte). Accroupi = 1,2 x 1,2 m (minimum confirmé en jeu).
+## Personnalisé : les chiffres d'ouverture restent libres. Si tu les changes à la main, ce menu passe en Personnalisé.
+@export var passage := Passage.DEBOUT:
+    set(valeur):
+        passage = valeur
+        if _pret:
+            _appliquer_passage()
+        _reconstruire()
+
+## Longueur totale du mur, dans le sens de l'axe rouge (X).
+@export_range(1.0, 100.0, 0.5, "suffix:m") var longueur := 4.0:
+    set(valeur):
+        longueur = valeur
+        _reconstruire()
+
+## Hauteur totale du mur, de la base vers le haut.
+@export_range(1.0, 100.0, 0.5, "suffix:m") var hauteur := 4.0:
+    set(valeur):
+        hauteur = valeur
+        _reconstruire()
+
+## Épaisseur du mur, dans le sens de l'axe bleu (Z). Plus c'est épais, plus le dessus est facile à marcher.
+@export_range(0.1, 20.0, 0.1, "suffix:m") var epaisseur := 1.0:
+    set(valeur):
+        epaisseur = valeur
+        _reconstruire()
+
+## Largeur libre du passage.
+@export_range(0.5, 50.0, 0.1, "suffix:m") var ouverture_largeur := 1.4:
+    set(valeur):
+        ouverture_largeur = valeur
+        _ouverture_changee()
+
+## Hauteur libre du passage (au point le plus haut).
+@export_range(0.5, 50.0, 0.1, "suffix:m") var ouverture_hauteur := 2.3:
+    set(valeur):
+        ouverture_hauteur = valeur
+        _ouverture_changee()
+
+## Coche pour arrondir le haut du passage (demi-cercle).
+@export var arrondie := false:
+    set(valeur):
+        arrondie = valeur
+        _reconstruire()
+
+
+func _ouverture_du_passage() -> Vector2:
+    match passage:
+        Passage.DEBOUT:
+            return Vector2(1.4, 2.3)
+        Passage.ACCROUPI:
+            return Vector2(1.2, 1.2)
+    return Vector2(-1.0, -1.0)
+
+
+func _appliquer_passage() -> void:
+    var o := _ouverture_du_passage()
+    if o.x > 0.0:
+        _synchro = true
+        ouverture_largeur = o.x
+        ouverture_hauteur = o.y
+        _synchro = false
+
+
+func _ouverture_changee() -> void:
+    if _pret and not _synchro and passage != Passage.PERSONNALISE:
+        var o := _ouverture_du_passage()
+        if not is_equal_approx(ouverture_largeur, o.x) or not is_equal_approx(ouverture_hauteur, o.y):
+            passage = Passage.PERSONNALISE
+    _reconstruire()
+
+
+func _empreinte() -> Vector2:
+    return Vector2(longueur, epaisseur)
+
+
+func _construire() -> void:
+    var largeur_o := minf(ouverture_largeur, longueur - 0.8)
+    var hauteur_o := minf(ouverture_hauteur, hauteur - 0.4)
+    var rayon := largeur_o * 0.5 if arrondie else 0.0
+    var hauteur_rect := maxf(hauteur_o - rayon, 0.1)
+
+    var mur := _boite(_formes, "Mur", Vector3(0.0, hauteur * 0.5, 0.0), Vector3(longueur, hauteur, epaisseur), MAT_MUR)
+
+    # Les formes en soustraction sont des enfants du mur, positionnées par rapport à son centre.
+    var trou := CSGBox3D.new()
+    trou.name = "Passage"
+    trou.operation = CSGShape3D.OPERATION_SUBTRACTION
+    trou.size = Vector3(largeur_o, hauteur_rect + 0.1, epaisseur + 0.2)
+    trou.position = Vector3(0.0, (hauteur_rect - 0.1) * 0.5 - hauteur * 0.5, 0.0)
+    mur.add_child(trou)
+
+    if arrondie:
+        var voute := CSGCylinder3D.new()
+        voute.name = "Voute"
+        voute.operation = CSGShape3D.OPERATION_SUBTRACTION
+        voute.radius = rayon
+        voute.height = epaisseur + 0.2
+        voute.sides = 24
+        voute.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+        voute.position = Vector3(0.0, hauteur_rect - hauteur * 0.5, 0.0)
+        mur.add_child(voute)

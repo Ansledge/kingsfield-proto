@@ -20,7 +20,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/selection_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/blocking_outils/plugin.cfg", "res://addons/selection_3d/plugin.cfg")
 
 [rendering]
 
