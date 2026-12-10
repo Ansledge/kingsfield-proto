@@ -188,6 +188,7 @@ func _ready() -> void:
         add_child(_forme)
     _forme.use_collision = true
     _pret = true
+    _rotation_connue = rotation_degrees
     add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _appliquer()
     if Engine.is_editor_hint():
@@ -265,6 +266,10 @@ func _notification(quoi: int) -> void:
         _aimanter()
 
 
+# Dernière rotation vue par l'aimantation (pour ne caler que quand on tourne vraiment).
+var _rotation_connue := Vector3(INF, INF, INF)
+
+
 func _aimanter() -> void:
     var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
     if pas <= 0.0:
@@ -273,9 +278,11 @@ func _aimanter() -> void:
     # Rotation : par pas réglable depuis la palette (90, 45, 15 degrés, ou libre = on n'y touche pas).
     var pas_rot := float(Engine.get_meta("blocking_rot", 90.0))
     var angle := rotation_degrees.y
-    if pas_rot > 0.0:
+    # On ne cale la rotation que si elle vient de changer : un simple déplacement garde l'angle (45, 30...) tel qu'il est.
+    var tourne := not rotation_degrees.is_equal_approx(_rotation_connue)
+    if pas_rot > 0.0 and tourne:
         angle = roundf(angle / pas_rot) * pas_rot
-    var rotation_cible := Vector3(0.0, angle, 0.0)
+    var rotation_cible := Vector3(0.0, angle, 0.0) if tourne else rotation_degrees
     var cos_a := absf(cos(deg_to_rad(angle)))
     var sin_a := absf(sin(deg_to_rad(angle)))
     # Taille de la pièce vue du dessus : elle s'échange après un quart de tour.
@@ -289,4 +296,5 @@ func _aimanter() -> void:
         rotation_degrees = rotation_cible
     if not position.is_equal_approx(position_cible):
         position = position_cible
+    _rotation_connue = rotation_degrees
     _occupe = false

@@ -31,6 +31,7 @@ var _occupe := false
 
 func _ready() -> void:
     _pret = true
+    _rotation_connue = rotation_degrees
     if has_method("racine_csg") or decoupable:
         add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _maj_groupe_percage()
@@ -159,6 +160,10 @@ func _construire_contour() -> void:
         i += 1
 
 
+# Dernière rotation vue par l'aimantation (pour ne caler que quand on tourne vraiment).
+var _rotation_connue := Vector3(INF, INF, INF)
+
+
 func _aimanter() -> void:
     var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
     if pas <= 0.0:
@@ -167,10 +172,14 @@ func _aimanter() -> void:
     # Rotation : par pas réglable depuis la palette (90, 45, 15 degrés, ou libre = on n'y touche pas).
     var pas_rot := float(Engine.get_meta("blocking_rot", 90.0))
     var angle := rotation_degrees.y
-    if pas_rot > 0.0:
+    # On ne cale la rotation que si elle vient de changer : un simple déplacement garde l'angle tel qu'il est.
+    var tourne := not rotation_degrees.is_equal_approx(_rotation_connue)
+    if pas_rot > 0.0 and tourne:
         angle = roundf(angle / pas_rot) * pas_rot
     var rotation_cible := Vector3(0.0, angle, 0.0)
-    if rotation_tous_axes:
+    if not tourne:
+        rotation_cible = rotation_degrees
+    elif rotation_tous_axes:
         # Pièce inclinable (corniche) : on garde l'inclinaison, arrondie au même pas.
         var inclinaison := Vector2(rotation_degrees.x, rotation_degrees.z)
         if pas_rot > 0.0:
@@ -188,4 +197,5 @@ func _aimanter() -> void:
         rotation_degrees = rotation_cible
     if not position.is_equal_approx(position_cible):
         position = position_cible
+    _rotation_connue = rotation_degrees
     _occupe = false

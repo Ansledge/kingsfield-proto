@@ -873,7 +873,6 @@ sans_murs = true
 [node name="Caisse7" parent="Decor" unique_id=1654632523 instance=ExtResource("23_ik3ey")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -15.650001, 4, -37.500004)
 maison_creuse = true
-epaisseur_murs = 0.4
 porte_auto = true
 gabarit = 7
 largeur = 9.2
