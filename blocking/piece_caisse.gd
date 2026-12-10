@@ -67,6 +67,10 @@ func _empreinte() -> Vector2:
     return Vector2(largeur, profondeur)
 
 
+func racine_csg() -> CSGShape3D:
+    return get_node_or_null("Formes/Caisse") as CSGShape3D
+
+
 func _construire() -> void:
     var materiau := MAT_MUR
     if hauteur > 3.0 + 0.01:

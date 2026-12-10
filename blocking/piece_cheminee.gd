@@ -62,6 +62,14 @@ var _synchro := false
         palier_hauteur = valeur
         _reconstruire()
 
+## Coche pour que la pièce creuse les blocs pleins qu'elle traverse (caisses, dalles, murs). Elle n'affiche alors que son contour transparent.
+## Décoché : la pièce est solide, comme avant.
+@export var creuse_les_blocs := false:
+    set(valeur):
+        creuse_les_blocs = valeur
+        _maj_groupe_percage()
+        _reconstruire()
+
 
 func _hauteur_du_gabarit() -> float:
     match gabarit:
@@ -82,6 +90,20 @@ func _appliquer_gabarit() -> void:
 
 func _empreinte() -> Vector2:
     return Vector2(largeur_libre + 2.0 * epaisseur_murs, profondeur_libre + 2.0 * epaisseur_murs)
+
+
+# Volumes creusés dans un bloc : le tube vertical, et l'entrée au pied (à travers l'épaisseur du mur avant).
+# Le palier de repos n'est pas pris en compte quand la pièce creuse.
+func _trous_locaux() -> Array:
+    var resultat: Array = [{"centre": Vector3(0.0, (hauteur - 0.05) * 0.5, 0.0),
+            "taille": Vector3(largeur_libre, hauteur + 0.05, profondeur_libre), "rot": Vector3.ZERO, "cyl": false}]
+    if entree != Entree.AUCUNE:
+        var taille := Vector2(1.4, 2.3) if entree == Entree.DEBOUT else Vector2(1.2, 1.2)
+        var largeur_trou := minf(taille.x, largeur_libre - 0.2)
+        var hauteur_trou := minf(taille.y, hauteur - 0.4)
+        resultat.append({"centre": Vector3(0.0, (hauteur_trou - 0.05) * 0.5, -(profondeur_libre * 0.5 + epaisseur_murs * 0.5)),
+                "taille": Vector3(largeur_trou, hauteur_trou + 0.05, epaisseur_murs + 0.04), "rot": Vector3.ZERO, "cyl": false})
+    return resultat
 
 
 func _construire() -> void:

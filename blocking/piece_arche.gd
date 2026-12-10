@@ -52,6 +52,14 @@ var _synchro := false
         arrondie = valeur
         _reconstruire()
 
+## Coche pour que la pièce creuse les blocs pleins qu'elle traverse (caisses, dalles, murs). Elle n'affiche alors que son contour transparent.
+## Décoché : la pièce est solide, comme avant.
+@export var creuse_les_blocs := false:
+    set(valeur):
+        creuse_les_blocs = valeur
+        _maj_groupe_percage()
+        _reconstruire()
+
 
 func _ouverture_du_passage() -> Vector2:
     match passage:
@@ -81,6 +89,19 @@ func _ouverture_changee() -> void:
 
 func _empreinte() -> Vector2:
     return Vector2(longueur, epaisseur)
+
+
+# Volume creusé dans un bloc : l'ouverture de l'arche, sur toute l'épaisseur.
+func _trous_locaux() -> Array:
+    var rayon := ouverture_largeur * 0.5 if arrondie else 0.0
+    var hauteur_rect := maxf(ouverture_hauteur - rayon, 0.1)
+    var profondeur := epaisseur + 0.04
+    var resultat: Array = [{"centre": Vector3(0.0, (hauteur_rect - 0.05) * 0.5, 0.0),
+            "taille": Vector3(ouverture_largeur, hauteur_rect + 0.05, profondeur), "rot": Vector3.ZERO, "cyl": false}]
+    if arrondie:
+        resultat.append({"centre": Vector3(0.0, hauteur_rect, 0.0), "taille": Vector3(rayon * 2.0, profondeur, rayon * 2.0),
+                "rot": Vector3(90.0, 0.0, 0.0), "cyl": true})
+    return resultat
 
 
 func _construire() -> void:

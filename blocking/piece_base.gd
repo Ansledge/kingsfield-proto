@@ -12,6 +12,7 @@ const MAT_MUR := preload("res://blocking/mat_mur.tres")
 const MAT_FACILE := preload("res://blocking/mat_facile.tres")
 const MAT_LIMITE := preload("res://blocking/mat_limite.tres")
 const MAT_ROUGE := preload("res://blocking/mat_rouge.tres")
+const Creusage := preload("res://blocking/creusage.gd")
 
 ## Pas d'aimantation choisi dans la palette (Libre, 0,1, 0,5 ou 1 m). Le plugin le range dans Engine.
 ## Mis à false par la palette pour le fantôme, qui se cale lui-même.
@@ -24,6 +25,9 @@ var _occupe := false
 
 func _ready() -> void:
     _pret = true
+    if has_method("racine_csg"):
+        add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
+    _maj_groupe_percage()
     _reconstruire()
     if Engine.is_editor_hint():
         set_notify_transform(true)
@@ -42,6 +46,7 @@ func _reconstruire() -> void:
     add_child(_formes)
     _construire()
     _occupe = false
+    Creusage.demander(get_tree())
 
 
 # À remplacer dans chaque pièce : construit les formes dans _formes.
@@ -66,9 +71,72 @@ func _boite(parent: Node, nom: String, centre: Vector3, taille: Vector3, materia
 
 
 func _notification(quoi: int) -> void:
+    if quoi == NOTIFICATION_TRANSFORM_CHANGED and _pret:
+        Creusage.demander(get_tree())
     if quoi == NOTIFICATION_TRANSFORM_CHANGED and aimanter and _pret and not _occupe \
             and Engine.is_editor_hint():
         _aimanter()
+
+
+func _exit_tree() -> void:
+    Creusage.demander(get_tree())
+
+
+# Les pièces « passage » (arche, conduit, cheminée) ont une case « Creuser les blocs » : si elle est cochée,
+# la pièce perce les blocs pleins qu'elle traverse et n'affiche que son contour transparent.
+func _maj_groupe_percage() -> void:
+    if not is_inside_tree() or not ("creuse_les_blocs" in self):
+        return
+    if get("creuse_les_blocs"):
+        add_to_group("blocking_percage")
+    else:
+        remove_from_group("blocking_percage")
+
+
+# À remplacer dans les pièces « passage » : liste des volumes à creuser, dans le repère de la pièce.
+# Chaque élément : {"centre": Vector3, "taille": Vector3, "rot": Vector3 (degrés), "cyl": bool}.
+func _trous_locaux() -> Array:
+    return []
+
+
+# Les volumes à creuser, dans le repère du monde (lus par Creusage).
+func boites_de_percage() -> Array:
+    var resultat: Array = []
+    for d in _trous_locaux():
+        var base := Basis.from_euler((d["rot"] as Vector3) * (PI / 180.0))
+        resultat.append({"t": global_transform * Transform3D(base, d["centre"]), "taille": d["taille"], "cyl": d["cyl"]})
+    return resultat
+
+
+# Contour transparent des volumes à creuser (visible seulement dans l'éditeur).
+func _construire_contour() -> void:
+    if not Engine.is_editor_hint():
+        return
+    var materiau := StandardMaterial3D.new()
+    materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    materiau.albedo_color = Color(0.25, 0.85, 1.0, 0.3)
+    materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    var i := 0
+    for d in _trous_locaux():
+        var maillage := MeshInstance3D.new()
+        maillage.name = "Contour" + str(i)
+        var taille: Vector3 = d["taille"]
+        if d["cyl"]:
+            var cylindre := CylinderMesh.new()
+            cylindre.top_radius = taille.x * 0.5
+            cylindre.bottom_radius = taille.x * 0.5
+            cylindre.height = taille.y
+            cylindre.radial_segments = 24
+            maillage.mesh = cylindre
+        else:
+            var boite := BoxMesh.new()
+            boite.size = taille
+            maillage.mesh = boite
+        maillage.material_override = materiau
+        maillage.position = d["centre"]
+        maillage.rotation_degrees = d["rot"]
+        _formes.add_child(maillage)
+        i += 1
 
 
 func _aimanter() -> void:
@@ -76,11 +144,16 @@ func _aimanter() -> void:
     if pas <= 0.0:
         return   # aimantation "Libre"
     _occupe = true
-    var quarts := roundi(rotation_degrees.y / 90.0)
-    var rotation_cible := Vector3(0.0, quarts * 90.0, 0.0)
+    # Rotation : par pas réglable depuis la palette (90, 45, 15 degrés, ou libre = on n'y touche pas).
+    var pas_rot := float(Engine.get_meta("blocking_rot", 90.0))
+    var angle := rotation_degrees.y
+    if pas_rot > 0.0:
+        angle = roundf(angle / pas_rot) * pas_rot
+    var rotation_cible := Vector3(0.0, angle, 0.0)
+    var cos_a := absf(cos(deg_to_rad(angle)))
+    var sin_a := absf(sin(deg_to_rad(angle)))
     var demi := _empreinte() * 0.5
-    if posmod(quarts, 2) == 1:
-        demi = Vector2(demi.y, demi.x)
+    demi = Vector2(cos_a * demi.x + sin_a * demi.y, sin_a * demi.x + cos_a * demi.y)   # emprise vue du dessus
     var coin := Vector2(position.x, position.z) - demi
     coin = (coin / pas).round() * pas
     var position_cible := Vector3(coin.x + demi.x, roundf(position.y / pas) * pas, coin.y + demi.y)

@@ -14,6 +14,7 @@ const MAT_DALLE := preload("res://blocking/mat_dalle.tres")
 const MAT_MUR := preload("res://blocking/mat_mur.tres")
 const MAT_FACILE := preload("res://blocking/mat_facile.tres")
 const MAT_LIMITE := preload("res://blocking/mat_limite.tres")
+const Creusage := preload("res://blocking/creusage.gd")
 
 ## Dalle (sol, plateforme), mur ou muret. Change la couleur et le sens du menu Facile / Limite.
 @export var type_piece := TypePiece.MUR:
@@ -69,6 +70,7 @@ func _ready() -> void:
         add_child(_forme)
     _forme.use_collision = true
     _pret = true
+    add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _appliquer()
     if Engine.is_editor_hint():
         set_notify_transform(true)
@@ -107,9 +109,20 @@ func _appliquer() -> void:
     _forme.position = Vector3(0.0, hauteur * 0.5, 0.0)
     _forme.material = _materiau()
     _occupe = false
+    Creusage.demander(get_tree())
+
+
+func racine_csg() -> CSGShape3D:
+    return _forme
+
+
+func _exit_tree() -> void:
+    Creusage.demander(get_tree())
 
 
 func _notification(quoi: int) -> void:
+    if quoi == NOTIFICATION_TRANSFORM_CHANGED and _pret:
+        Creusage.demander(get_tree())
     if quoi == NOTIFICATION_TRANSFORM_CHANGED and aimanter and _pret and not _occupe \
             and Engine.is_editor_hint():
         _aimanter()
@@ -120,12 +133,17 @@ func _aimanter() -> void:
     if pas <= 0.0:
         return   # aimantation "Libre"
     _occupe = true
-    var quarts := roundi(rotation_degrees.y / 90.0)
-    var rotation_cible := Vector3(0.0, quarts * 90.0, 0.0)
+    # Rotation : par pas réglable depuis la palette (90, 45, 15 degrés, ou libre = on n'y touche pas).
+    var pas_rot := float(Engine.get_meta("blocking_rot", 90.0))
+    var angle := rotation_degrees.y
+    if pas_rot > 0.0:
+        angle = roundf(angle / pas_rot) * pas_rot
+    var rotation_cible := Vector3(0.0, angle, 0.0)
+    var cos_a := absf(cos(deg_to_rad(angle)))
+    var sin_a := absf(sin(deg_to_rad(angle)))
     # Taille de la pièce vue du dessus : elle s'échange après un quart de tour.
     var demi := Vector2(longueur, largeur) * 0.5
-    if posmod(quarts, 2) == 1:
-        demi = Vector2(demi.y, demi.x)
+    demi = Vector2(cos_a * demi.x + sin_a * demi.y, sin_a * demi.x + cos_a * demi.y)   # emprise vue du dessus
     var coin := Vector2(position.x, position.z) - demi
     coin = (coin / pas).round() * pas
     var position_cible := Vector3(coin.x + demi.x, roundf(position.y / pas) * pas, coin.y + demi.y)

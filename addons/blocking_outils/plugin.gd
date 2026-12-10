@@ -7,6 +7,7 @@ extends EditorPlugin
 # Échap (ou re-cliquer sur le bouton) arrête la pose.
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
+const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
 const PIECES := [
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
@@ -42,6 +43,7 @@ var _boutons_pieces: Array[Button] = []
 var _etire: Node3D = null
 var _etire_regle := {}
 var _etire_centre := Vector3.ZERO
+var _etire_ancre := Vector3.ZERO   # coin de départ de la pièce (le point cliqué)
 var _etire_lacet := 0.0
 var _etire_e0 := Vector2.ZERO
 var _etire_dernier := Vector2(-1.0, -1.0)
@@ -56,10 +58,19 @@ var _red_signe := Vector2.ONE
 var _red_fixe := Vector2.ZERO
 var _red_ecran0 := Vector2.ZERO
 var _red_actif := false
+var _red_avant := {}
 var _red_dernier := Vector2(-1.0, -1.0)
 var _mode_pas := 2   # 0 libre, 1 = 0,1 m, 2 = 0,5 m, 3 = 1 m
 var _groupe_pas := ButtonGroup.new()
 var _boutons_pas: Array[Button] = []
+var _mode_rot := 0   # 0 = 90 degrés, 1 = 45, 2 = 15, 3 = libre
+var _groupe_rot := ButtonGroup.new()
+var _boutons_rot: Array[Button] = []
+var _etire_aligne := true
+var _lasso_actif := false   # un clic dans la vue 3D est en cours : simple clic ou rectangle de sélection
+var _lasso_debut := Vector2.ZERO
+var _lasso_piece: Node = null
+var _lasso_maj := false
 
 
 func _enter_tree() -> void:
@@ -96,6 +107,22 @@ func _enter_tree() -> void:
 		bouton_pas.pressed.connect(_choisir_pas.bind(i))
 		ligne_pas.add_child(bouton_pas)
 		_boutons_pas.append(bouton_pas)
+	var titre_rot := Label.new()
+	titre_rot.text = "Rotation (R tourne, Maj + R dans l'autre sens) :"
+	titre_rot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre_rot.custom_minimum_size = Vector2(160, 0)
+	_panneau.add_child(titre_rot)
+	var ligne_rot := HBoxContainer.new()
+	_panneau.add_child(ligne_rot)
+	for i in range(MODES_ROT.size()):
+		var bouton_rot := Button.new()
+		bouton_rot.text = MODES_ROT[i][0]
+		bouton_rot.toggle_mode = true
+		bouton_rot.button_group = _groupe_rot
+		bouton_rot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bouton_rot.pressed.connect(_choisir_rot.bind(i))
+		ligne_rot.add_child(bouton_rot)
+		_boutons_rot.append(bouton_rot)
 	var nettoyer := Button.new()
 	nettoyer.text = "Arrondir les positions"
 	nettoyer.tooltip_text = "Recale sur le pas d'aimantation (0,1 m au minimum) les pièces sélectionnées, ou toutes les pièces si rien n'est sélectionné."
@@ -104,6 +131,9 @@ func _enter_tree() -> void:
 	var enregistre: Variant = EditorInterface.get_editor_settings().get_project_metadata("blocking_outils", "mode_pas", 2)
 	_mode_pas = clampi(int(enregistre), 0, MODES_PAS.size() - 1)
 	_choisir_pas(_mode_pas)
+	var enregistre_rot: Variant = EditorInterface.get_editor_settings().get_project_metadata("blocking_outils", "mode_rot", 0)
+	_mode_rot = clampi(int(enregistre_rot), 0, MODES_ROT.size() - 1)
+	_choisir_rot(_mode_rot)
 	var grille := GridContainer.new()
 	grille.columns = 2
 	_panneau.add_child(grille)
@@ -317,6 +347,23 @@ func _choisir_pas(index: int) -> void:
 		_fantome.call("_aimanter")
 
 
+# Choisit le pas de rotation (lu par les pièces et par la touche R) : 90, 45, 15 degrés ou libre.
+func _choisir_rot(index: int) -> void:
+	_mode_rot = index
+	Engine.set_meta("blocking_rot", float(MODES_ROT[index][1]))
+	EditorInterface.get_editor_settings().set_project_metadata("blocking_outils", "mode_rot", index)
+	for i in range(_boutons_rot.size()):
+		_boutons_rot[i].set_pressed_no_signal(i == index)
+	var pas_rot := float(MODES_ROT[index][1])
+	if pas_rot > 0.0:
+		_lacet = snappedf(_lacet, deg_to_rad(pas_rot))
+	if _fantome != null and is_instance_valid(_fantome):
+		_fantome.global_rotation.y = _lacet
+		_dernier_point = Vector3(INF, INF, INF)
+		if _fantome.has_method("_aimanter"):
+			_fantome.call("_aimanter")
+
+
 func _pas_suivant() -> void:
 	_choisir_pas((_mode_pas + 1) % MODES_PAS.size())
 
@@ -334,6 +381,50 @@ func _souris_sur_vue() -> bool:
 
 
 # Recale les pièces sur le pas d'aimantation (au moins 0,1 m), pour supprimer les positions à trois décimales.
+# Photographie des réglages et de la position d'une pièce (pour l'annulation Ctrl+Z).
+func _etat_de(piece: Node3D) -> Dictionary:
+	var etat := {}
+	for p in piece.get_property_list():
+		var usage := int(p["usage"])
+		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_EDITOR) != 0 \
+				and (usage & PROPERTY_USAGE_STORAGE) != 0 and typeof(piece.get(p["name"])) != TYPE_CALLABLE:
+			etat[p["name"]] = piece.get(p["name"])
+	etat["@position"] = piece.position
+	etat["@rotation"] = piece.rotation
+	return etat
+
+
+# Remet une pièce dans l'état photographié. Le menu de preset est remis en dernier pour ne pas écraser les chiffres.
+func _appliquer_etat(piece: Node3D, etat: Dictionary) -> void:
+	if piece == null or not is_instance_valid(piece):
+		return
+	var preset := _propriete_preset(piece)
+	for nom in etat:
+		if str(nom).begins_with("@") or nom == preset:
+			continue
+		piece.set(nom, etat[nom])
+	if preset != "" and etat.has(preset):
+		piece.set(preset, etat[preset])
+	piece.position = etat["@position"]
+	piece.rotation = etat["@rotation"]
+
+
+# Enregistre dans l'historique de Godot un changement déjà fait (Ctrl+Z le défait, Ctrl+Y le refait).
+func _enregistrer_annulation(titre: String, pieces: Array, avant: Array, apres: Array) -> void:
+	var change := false
+	for i in range(pieces.size()):
+		if avant[i] != apres[i]:
+			change = true
+	if not change:
+		return
+	var annuler := get_undo_redo()
+	annuler.create_action(titre)
+	for i in range(pieces.size()):
+		annuler.add_do_method(self, "_appliquer_etat", pieces[i], apres[i])
+		annuler.add_undo_method(self, "_appliquer_etat", pieces[i], avant[i])
+	annuler.commit_action(false)
+
+
 func _arrondir_pieces() -> void:
 	var racine := EditorInterface.get_edited_scene_root()
 	if racine == null:
@@ -352,9 +443,16 @@ func _arrondir_pieces() -> void:
 	var pas_avant: Variant = Engine.get_meta("blocking_pas", 0.5)
 	if float(pas_avant) < 0.1:
 		Engine.set_meta("blocking_pas", 0.1)
+	var avant: Array = []
+	for piece in pieces:
+		avant.append(_etat_de(piece))
 	for piece in pieces:
 		piece.call("_aimanter")
 	Engine.set_meta("blocking_pas", pas_avant)
+	var apres: Array = []
+	for piece in pieces:
+		apres.append(_etat_de(piece))
+	_enregistrer_annulation("Arrondir les positions", pieces, avant, apres)
 	EditorInterface.mark_scene_as_unsaved()
 
 
@@ -439,6 +537,13 @@ func _commencer_etirement(piece: Node3D) -> bool:
 		else:
 			e0.y = float(piece.get(regle["z"][0])) + float(regle["z"][1])
 	_etire_e0 = e0
+	_etire_aligne = absf(sin(piece.global_rotation.y * 2.0)) < 0.002
+	if _etire_aligne:
+		var ew0 := _etendue_monde(piece.global_basis, e0)
+		_etire_ancre = piece.global_position - Vector3(ew0.x * 0.5, 0.0, ew0.y * 0.5)
+	else:
+		# Angle libre : on garde le coin de la pièce elle-même comme point d'ancrage.
+		_etire_ancre = piece.global_position + piece.global_basis * Vector3(-e0.x * 0.5, 0.0, -e0.y * 0.5)
 	_etire_dernier = Vector2(-1.0, -1.0)
 	if "aimanter" in piece:
 		piece.aimanter = false   # on cale nous-mêmes pendant l'étirement
@@ -465,6 +570,26 @@ func _etendre_axe(m: float, e0: float, pas: float) -> Array:
 	return [(lo + hi) * 0.5, n]
 
 
+# Étire une pièce depuis son coin d'ancrage (le point cliqué). Renvoie [centre, étendue] sur l'axe.
+# Sans pipette, la pièce ne rétrécit pas sous sa taille de départ. Après une pipette, elle peut être plus petite.
+# Taille de la pièce vue de dessus dans le repère du monde (X, Z), quelle que soit sa rotation.
+func _etendue_monde(b: Basis, e: Vector2) -> Vector2:
+	return Vector2(absf(b.x.x) * e.x + absf(b.z.x) * e.y, absf(b.x.z) * e.x + absf(b.z.z) * e.y)
+
+
+func _axe_etire(m: float, e0: float, pas: float, petit: bool, positif: bool) -> Array:
+	if petit:
+		return [e0 * 0.5, e0]
+	var p := pas if pas > 0.0 else 0.01
+	var n := snappedf(absf(m), p)
+	if _modele.is_empty():
+		n = maxf(e0, n)
+	else:
+		n = maxf(maxf(p, 0.25), n)
+	var s := 1.0 if (positif or m >= 0.0) else -1.0
+	return [s * n * 0.5, n]
+
+
 func _etirer(camera: Camera3D, position_ecran: Vector2) -> void:
 	if _etire == null or not is_instance_valid(_etire):
 		_etire = null
@@ -476,21 +601,22 @@ func _etirer(camera: Camera3D, position_ecran: Vector2) -> void:
 	var t := (_etire_centre.y - origine.y) / direction.y
 	if t <= 0.0:
 		return
-	var delta := origine + direction * t - _etire_centre
+	var delta := origine + direction * t - _etire_ancre
 	delta.y = 0.0
 	var pas := float(Engine.get_meta("blocking_pas", 0.5))
 	var lacet := _etire_lacet
+	var petit := delta.length() < 0.3
 	var ligne := String(_etire_regle["mode"]) == "ligne"
 	var long_z := ligne and _etire_regle.has("z")
 	var utilise_x: bool = _etire_regle.has("x")
 	var utilise_z: bool = _etire_regle.has("z")
-	if ligne and delta.length() > 0.3:
-		# Une ligne (mur, conduit...) se tourne vers la direction du glissement.
-		var meilleur := -1.0
+	if ligne and not petit:
+		# Une ligne (mur, conduit...) se tourne vers la direction du glissement, depuis son point de départ.
+		var meilleur := -2.0
 		for k in range(4):
 			var b := Basis(Vector3.UP, _etire_lacet + k * PI * 0.5)
 			var axe := b.z if long_z else b.x
-			var score := absf(axe.dot(delta.normalized()))
+			var score := axe.dot(delta.normalized())
 			if score > meilleur + 0.0001:
 				meilleur = score
 				lacet = _etire_lacet + k * PI * 0.5
@@ -498,16 +624,22 @@ func _etirer(camera: Camera3D, position_ecran: Vector2) -> void:
 	var cx := 0.0
 	var cz := 0.0
 	var etendue := _etire_e0
+	var sgx := 1.0
+	var sgz := 1.0
+	if _etire_aligne and not (ligne and not petit):
+		# La pièce grandit vers le bas et la droite de l'écran (vers +X et +Z du monde), loin du coin d'ancrage.
+		sgx = 1.0 if base.x.x + base.x.z >= -0.0001 else -1.0
+		sgz = 1.0 if base.z.x + base.z.z >= -0.0001 else -1.0
 	if utilise_x:
-		var rx := _etendre_axe(base.x.dot(delta), _etire_e0.x, pas)
-		cx = rx[0]
+		var rx := _axe_etire(sgx * base.x.dot(delta), _etire_e0.x, pas, petit, ligne)
+		cx = sgx * rx[0]
 		etendue.x = rx[1]
 	if utilise_z:
 		var pas_z := pas
 		if _etire_regle["z"][0] == "@marches":
 			pas_z = float(_etire.get("profondeur_marche"))   # l'escalier grandit marche par marche
-		var rz := _etendre_axe(base.z.dot(delta), _etire_e0.y, pas_z)
-		cz = rz[0]
+		var rz := _axe_etire(sgz * base.z.dot(delta), _etire_e0.y, pas_z, petit, ligne)
+		cz = sgz * rz[0]
 		etendue.y = rz[1]
 	if etendue != _etire_dernier:
 		_etire_dernier = etendue
@@ -523,7 +655,7 @@ func _etirer(camera: Camera3D, position_ecran: Vector2) -> void:
 			else:
 				_etire.set(_etire_regle["z"][0], etendue.y - float(_etire_regle["z"][1]))
 	_etire.global_rotation.y = lacet
-	_etire.global_position = _etire_centre + base * Vector3(cx, 0.0, cz)
+	_etire.global_position = Vector3(_etire_ancre.x, _etire_centre.y, _etire_ancre.z) + base * Vector3(cx, 0.0, cz)
 
 
 # Relâchement du clic : la pièce reprend l'aimantation normale. La pose s'arrête, sauf si Maj était maintenu.
@@ -598,6 +730,7 @@ func _debut_redim(piece: Node3D, camera: Camera3D, ecran: Vector2) -> bool:
 		return false
 	var locale: Vector3 = piece.global_basis.inverse() * ((point as Vector3) - piece.global_position)
 	_red_piece = piece
+	_red_avant = _etat_de(piece)
 	_red_regle = regle
 	_red_e0 = _etendue_de(piece, regle)
 	_red_centre = piece.global_position
@@ -654,9 +787,11 @@ func _fin_redim(relache: bool) -> void:
 			piece.aimanter = true
 		if piece.has_method("_aimanter"):
 			piece.call("_aimanter")
+		_enregistrer_annulation("Redimensionner " + piece.name, [piece], [_red_avant], [_etat_de(piece)])
 		EditorInterface.mark_scene_as_unsaved()
 	elif relache:
-		EditorInterface.get_selection().add_node(piece)   # simple Maj + clic : ajout à la sélection
+		EditorInterface.get_selection().clear()   # simple Espace + clic : on sélectionne la pièce
+		EditorInterface.get_selection().add_node(piece)
 
 
 func _supprimer_fantome() -> void:
@@ -697,6 +832,9 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		if "aimanter" in _fantome:
 			_fantome.aimanter = false   # on cale le fantôme nous-mêmes, plus bas
 		_appliquer_preset(_fantome)
+		_fantome.set_meta("fantome", true)   # le fantôme ne creuse pas les blocs
+		if _modele.is_empty() and "creuse_les_blocs" in _fantome:
+			_fantome.creuse_les_blocs = true
 		decor.add_child(_fantome)   # pas de propriétaire : jamais enregistré dans la scène
 		_fantome.global_rotation.y = _lacet
 		_dernier_point = Vector3(INF, INF, INF)
@@ -704,7 +842,17 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	if (point as Vector3).is_equal_approx(_dernier_point):
 		return
 	_dernier_point = point
-	_fantome.global_position = point
+	# Le curseur tient le coin « haut gauche » de la pièce (pas son centre).
+	var decalage := Vector3.ZERO
+	var regle_fantome := _regle_etirement(_fantome)
+	if not regle_fantome.is_empty():
+		var ef := _etendue_de(_fantome, regle_fantome)
+		if absf(sin(_fantome.global_rotation.y * 2.0)) < 0.002:
+			var ew := _etendue_monde(_fantome.global_basis, ef)
+			decalage = Vector3(ew.x * 0.5, 0.0, ew.y * 0.5)
+		else:
+			decalage = _fantome.global_basis * Vector3(ef.x * 0.5, 0.0, ef.y * 0.5)
+	_fantome.global_position = (point as Vector3) + decalage
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
 
@@ -714,8 +862,11 @@ func _poser() -> Node3D:
 	var decor := _trouver_decor()
 	if racine == null or decor == null or _fantome == null or not is_instance_valid(_fantome) or not _fantome.visible:
 		return null
-	var piece := _scene_choisie.instantiate() as Node3D
+	# Comme un glisser-déposer de Godot : la pièce reste liée à sa scène, sans copie du script dans le fichier de la ville.
+	var piece := _scene_choisie.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	_appliquer_preset(piece)
+	if _modele.is_empty() and "creuse_les_blocs" in piece:
+		piece.creuse_les_blocs = true   # arche, conduit, cheminée : creusent les blocs qu'elles traversent
 	var annuler := get_undo_redo()
 	annuler.create_action("Poser " + _nom_choisi)
 	annuler.add_do_method(decor, "add_child", piece, true)
@@ -738,18 +889,52 @@ func _poser() -> Node3D:
 	return piece
 
 
+# Cherche les boutons Sélection / Déplacement / Rotation / Échelle de la barre d'outils 3D (par leurs touches Q, W, E, R).
+func _chercher_boutons_mode(noeud: Node, resultat: Dictionary) -> void:
+	if noeud is Button and (noeud as Button).toggle_mode and (noeud as Button).shortcut != null \
+			and (noeud as Button).is_visible_in_tree():
+		for evenement in (noeud as Button).shortcut.events:
+			if evenement is InputEventKey and not (evenement as InputEventKey).ctrl_pressed \
+					and not (evenement as InputEventKey).shift_pressed and not (evenement as InputEventKey).alt_pressed:
+				var touche := int((evenement as InputEventKey).keycode)
+				if touche == 0:
+					touche = int((evenement as InputEventKey).physical_keycode)
+				var index := [KEY_Q, KEY_W, KEY_E, KEY_R].find(touche)
+				if index >= 0 and not resultat.has(index):
+					resultat[index] = noeud
+	for enfant in noeud.get_children():
+		_chercher_boutons_mode(enfant, resultat)
+
+
+# Mode actuel du gizmo : 0 sélection, 1 déplacement, 2 rotation, 3 échelle, -1 si on ne le trouve pas.
+func _mode_gizmo() -> int:
+	var boutons := {}
+	_chercher_boutons_mode(EditorInterface.get_editor_main_screen(), boutons)
+	if boutons.size() < 4:
+		return -1
+	for index in boutons:
+		if (boutons[index] as Button).button_pressed:
+			return int(index)
+	return -1
+
+
 # Vrai si le point de l'écran est sur les flèches de déplacement (ou les carrés de plan) de la pièce.
-func _sur_fleches(camera: Camera3D, noeud: Node3D, ecran: Vector2, echelle: float) -> bool:
+func _sur_fleches(camera: Camera3D, noeud: Node3D, ecran: Vector2, echelle: float, mode := -1) -> bool:
+	if mode == 0:
+		return false   # mode Sélection : pas de gizmo
 	var origine := noeud.global_position
 	if camera.is_position_behind(origine):
 		return false
 	var p0: Vector2 = camera.unproject_position(origine)
-	if p0.distance_to(ecran) < 60.0 * echelle:
+	if mode != 2 and p0.distance_to(ecran) < (45.0 if mode > 0 else 60.0) * echelle:
 		return true
 	var longueur := 170.0 * echelle
 	var axes: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK,
 			noeud.global_basis.x.normalized(), noeud.global_basis.y.normalized(), noeud.global_basis.z.normalized()]
-	for axe in axes:
+	var axes_utiles: Array[Vector3] = []
+	if mode != 2:
+		axes_utiles = axes   # en mode rotation, ce ne sont pas les flèches qu'on protège mais les cercles
+	for axe in axes_utiles:
 		var p1: Vector2 = camera.unproject_position(origine + axe)
 		var direction := p1 - p0
 		if direction.length() < 0.001:
@@ -758,7 +943,167 @@ func _sur_fleches(camera: Camera3D, noeud: Node3D, ecran: Vector2, echelle: floa
 		var proche := Geometry2D.get_closest_point_to_segment(ecran, p0, bout)
 		if proche.distance_to(ecran) < 22.0 * echelle:
 			return true
+	# Cercles du mode rotation : trois plans (repère du monde et de la pièce) et le cercle face à la caméra.
+	var px_par_unite := p0.distance_to(camera.unproject_position(origine + camera.global_basis.x.normalized()))
+	if px_par_unite > 0.001 and (mode == 2 or mode < 0):
+		var plans: Array = [
+			[Vector3.RIGHT, Vector3.UP], [Vector3.UP, Vector3.BACK], [Vector3.RIGHT, Vector3.BACK],
+			[noeud.global_basis.x.normalized(), noeud.global_basis.y.normalized()],
+			[noeud.global_basis.y.normalized(), noeud.global_basis.z.normalized()],
+			[noeud.global_basis.x.normalized(), noeud.global_basis.z.normalized()],
+			[camera.global_basis.x.normalized(), camera.global_basis.y.normalized()]]
+		for rayon_px in [117.0, 135.0]:
+			var rayon_monde: float = float(rayon_px) * echelle / px_par_unite
+			for plan in plans:
+				var precedent := Vector2.ZERO
+				var a_precedent := false
+				for i in range(41):
+					var angle := TAU * float(i) / 40.0
+					var point3d: Vector3 = origine + (plan[0] * cos(angle) + plan[1] * sin(angle)) * rayon_monde
+					if camera.is_position_behind(point3d):
+						a_precedent = false
+						continue
+					var point2d: Vector2 = camera.unproject_position(point3d)
+					if a_precedent:
+						var proche_cercle := Geometry2D.get_closest_point_to_segment(ecran, precedent, point2d)
+						if proche_cercle.distance_to(ecran) < 18.0 * echelle:
+							return true
+					precedent = point2d
+					a_precedent = true
 	return false
+
+
+# Touche + : ajoute, juste au-dessus de chaque pièce sélectionnée, une pièce identique (mêmes réglages, même rotation).
+func _empiler() -> void:
+	var racine := EditorInterface.get_edited_scene_root()
+	if racine == null:
+		return
+	var pieces: Array[Node3D] = []
+	for noeud in EditorInterface.get_selection().get_selected_nodes():
+		if noeud is Node3D and noeud.has_method("_aimanter") and noeud.owner == racine and noeud.scene_file_path != "" \
+				and noeud != _fantome and noeud.get_parent() != null:
+			pieces.append(noeud as Node3D)
+	if pieces.is_empty():
+		return
+	var copies: Array[Node3D] = []
+	var annuler := get_undo_redo()
+	annuler.create_action("Empiler une pièce identique")
+	for piece in pieces:
+		var copie := (load(piece.scene_file_path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+		if "aimanter" in copie:
+			copie.aimanter = false   # on place la copie nous-mêmes, sans la recaler
+		annuler.add_do_method(piece.get_parent(), "add_child", copie, true)
+		annuler.add_do_method(copie, "set_owner", racine)
+		annuler.add_do_reference(copie)
+		annuler.add_undo_method(piece.get_parent(), "remove_child", copie)
+		copies.append(copie)
+	annuler.commit_action()
+	for i in range(pieces.size()):
+		var piece := pieces[i]
+		var copie := copies[i]
+		_appliquer_etat(copie, _etat_de(piece))
+		var zones: Array[AABB] = []
+		_aabb_pieces(piece, zones)
+		var haut := piece.global_position.y + 1.0
+		if not zones.is_empty():
+			var boite := zones[0]
+			for z in zones:
+				boite = boite.merge(z)
+			haut = boite.end.y
+		copie.global_position = Vector3(piece.global_position.x, haut, piece.global_position.z)
+		if "aimanter" in copie:
+			copie.aimanter = true
+		if "sol_automatique" in copie and copie.has_method("_reconstruire"):
+			copie.call_deferred("_reconstruire")   # le sol automatique d'une maison dépend de ce qu'il y a dessous
+	var selection := EditorInterface.get_selection()
+	selection.clear()
+	for copie in copies:
+		selection.add_node(copie)
+	EditorInterface.mark_scene_as_unsaved()
+
+
+# Convertit une position de souris (fenêtre) en position dans la vue 3D.
+func _ecran_depuis(position: Vector2) -> Vector2:
+	var vue := EditorInterface.get_editor_viewport_3d(0)
+	var conteneur := vue.get_parent() as Control
+	if conteneur == null:
+		return position
+	return (position - conteneur.get_global_rect().position) * (Vector2(vue.size) / conteneur.size)
+
+
+# Liste les pièces de la scène (celles qui ont un script de pièce), sans entrer dans les pièces elles-mêmes.
+func _collecter_pieces(noeud: Node, racine: Node, liste: Array[Node3D]) -> void:
+	for enfant in noeud.get_children():
+		if enfant == _fantome:
+			continue
+		if enfant is Node3D and enfant.has_method("_aimanter") and enfant.owner == racine:
+			liste.append(enfant as Node3D)
+		elif enfant.owner == racine or enfant == racine:
+			_collecter_pieces(enfant, racine, liste)
+
+
+func _aabb_pieces(noeud: Node, zones: Array[AABB]) -> void:
+	if noeud is CSGShape3D and (noeud as CSGShape3D).is_visible_in_tree():
+		var forme := noeud as CSGShape3D
+		var zone := forme.global_transform * forme.get_aabb()
+		if zone.size != Vector3.ZERO:
+			zones.append(zone)
+	for enfant in noeud.get_children():
+		_aabb_pieces(enfant, zones)
+
+
+# Fin d'un clic ou d'un glissement dans la vue 3D : sélectionne la pièce cliquée, ou toutes celles du rectangle.
+func _finir_lasso(fin: Vector2, debut: Vector2, piece: Node, maj: bool) -> void:
+	var selection := EditorInterface.get_selection()
+	if debut.distance_to(fin) < 6.0:
+		if piece != null and is_instance_valid(piece):
+			if not maj:
+				selection.clear()
+			selection.add_node(piece)
+		return
+	var vue := EditorInterface.get_editor_viewport_3d(0)
+	var camera := vue.get_camera_3d()
+	var racine := EditorInterface.get_edited_scene_root()
+	if camera == null or racine == null:
+		return
+	var rectangle := Rect2(debut, Vector2.ZERO).expand(fin)
+	var pieces: Array[Node3D] = []
+	_collecter_pieces(racine, racine, pieces)
+	var trouvees: Array[Node3D] = []
+	for p in pieces:
+		if not p.is_visible_in_tree():
+			continue
+		var zones: Array[AABB] = []
+		_aabb_pieces(p, zones)
+		if zones.is_empty():
+			continue
+		var boite := zones[0]
+		for z in zones:
+			boite = boite.merge(z)
+		if camera.is_position_behind(boite.get_center()):
+			continue
+		var coins := Rect2(camera.unproject_position(boite.get_center()), Vector2.ZERO)
+		var tous := Rect2()
+		var premier := true
+		for i in range(8):
+			var coin3d := boite.get_endpoint(i)
+			if camera.is_position_behind(coin3d):
+				continue
+			var coin2d := camera.unproject_position(coin3d)
+			if premier:
+				tous = Rect2(coin2d, Vector2.ZERO)
+				premier = false
+			else:
+				tous = tous.expand(coin2d)
+		# Une pièce est prise si son centre est dans le rectangle, ou si elle y tient en entier.
+		if rectangle.has_point(coins.position) or (not premier and rectangle.encloses(tous)):
+			trouvees.append(p)
+	if trouvees.is_empty():
+		return
+	if not maj:
+		selection.clear()
+	for p in trouvees:
+		selection.add_node(p)
 
 
 # Clic sur une pièce dans la vue 3D, quand aucune pièce n'est en cours de pose.
@@ -794,11 +1139,22 @@ func _input(event: InputEvent) -> void:
 			_pas_suivant()
 			get_viewport().set_input_as_handled()
 			return
+	if event is InputEventKey and event.pressed and not event.echo and _scene_choisie == null \
+			and (event.keycode == KEY_KP_ADD or event.keycode == KEY_PLUS or event.unicode == 43) \
+			and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
+		var focus_plus := get_viewport().gui_get_focus_owner()
+		if not (focus_plus is LineEdit or focus_plus is TextEdit) and _souris_sur_vue():
+			_empiler()
+			get_viewport().set_input_as_handled()
+			return
+	if _lasso_actif and event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_lasso_actif = false
+		# Après Godot : il traite lui-même le relâchement, puis on fixe la sélection.
+		_finir_lasso.call_deferred(_ecran_depuis(event.position), _lasso_debut, _lasso_piece, _lasso_maj)
+		return
 	if _scene_choisie != null:
 		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
-		return
-	if event.alt_pressed:
 		return
 	var vue := EditorInterface.get_editor_viewport_3d(0)
 	var conteneur := vue.get_parent() as Control
@@ -817,33 +1173,54 @@ func _input(event: InputEvent) -> void:
 	var ecran: Vector2 = (event.position - conteneur.get_global_rect().position) * echelle
 	# Si le clic tombe sur les flèches de déplacement d'une pièce sélectionnée, on laisse Godot faire.
 	var selection := EditorInterface.get_selection()
+	var mode_gizmo := _mode_gizmo()
 	for noeud in selection.get_selected_nodes():
-		if noeud is Node3D and _sur_fleches(camera, noeud as Node3D, ecran, echelle.x):
+		if noeud is Node3D and _sur_fleches(camera, noeud as Node3D, ecran, echelle.x, mode_gizmo):
 			return
 	var racine := EditorInterface.get_edited_scene_root()
 	if racine == null:
 		return
 	_boite_touchee = null
 	var t := _meilleur_rayon(racine, camera.project_ray_origin(ecran), camera.project_ray_normal(ecran), INF)
-	if t == INF or _boite_touchee == null:
-		return
-	var piece: Node = _boite_touchee
-	while piece != null and piece.owner != racine:
-		piece = piece.get_parent()
-	if piece == null or piece == racine:
+	var piece: Node = null
+	if t != INF and _boite_touchee != null:
+		piece = _boite_touchee
+		while piece != null and piece.owner != racine:
+			piece = piece.get_parent()
+		if piece == racine:
+			piece = null
+	if piece == null:
+		# Aucune de nos pièces sous la souris : un glissement dessinera un rectangle de sélection (Godot le dessine).
+		if not (event.ctrl_pressed or Input.is_key_pressed(KEY_SPACE)):
+			_lasso_actif = true
+			_lasso_debut = ecran
+			_lasso_piece = null
+			_lasso_maj = event.shift_pressed
 		return
 	if event.ctrl_pressed:
 		_pipette(piece)
 		get_viewport().set_input_as_handled()
 		return
-	if event.shift_pressed:
+	if Input.is_key_pressed(KEY_SPACE):
+		# Espace + clic maintenu : redimensionner la pièce. Sans glisser, elle est simplement sélectionnée.
 		if not _debut_redim(piece as Node3D, camera, ecran):
-			selection.add_node(piece)   # pièce sans taille réglable : simple ajout à la sélection
+			selection.clear()
+			selection.add_node(piece)
 		get_viewport().set_input_as_handled()
 		return
-	selection.clear()
-	selection.add_node(piece)
-	get_viewport().set_input_as_handled()
+	if event.shift_pressed:
+		# Maj + clic : ajoute la pièce à la sélection (ou la retire si elle y était déjà).
+		if piece in selection.get_selected_nodes():
+			selection.remove_node(piece)
+		else:
+			selection.add_node(piece)
+		get_viewport().set_input_as_handled()
+		return
+	# Clic simple sur une pièce : on la sélectionne au relâchement. Un glissement fait un rectangle de sélection.
+	_lasso_actif = true
+	_lasso_debut = ecran
+	_lasso_piece = piece
+	_lasso_maj = false
 
 
 func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
@@ -857,7 +1234,12 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 			_changer_preset()
 			return AFTER_GUI_INPUT_STOP
 		if event.keycode == KEY_R and not event.echo:
-			_lacet += PI * 0.5
+			var pas_rot_deg := float(MODES_ROT[_mode_rot][1])
+			if pas_rot_deg <= 0.0:
+				pas_rot_deg = 15.0   # en rotation libre, R tourne par 15 degrés
+			else:
+				_lacet = snappedf(_lacet, deg_to_rad(pas_rot_deg))
+			_lacet += deg_to_rad(pas_rot_deg) * (-1.0 if event.shift_pressed else 1.0)
 			if _fantome != null and is_instance_valid(_fantome):
 				_fantome.global_rotation.y = _lacet
 				if _fantome.has_method("_aimanter"):
