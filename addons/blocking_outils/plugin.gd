@@ -41,6 +41,7 @@ var _scene_choisie: PackedScene = null
 var _nom_choisi := ""
 var _fantome: Node3D = null
 var _lacet := 0.0
+const CURSEUR_AU_COIN := false
 var _toit_quart := 0   # toit calé sur un bloc : quarts de tour choisis avec R (0 à 3)
 var _toit_point := Vector3.ZERO
 var _dernier_point := Vector3.ZERO
@@ -93,7 +94,7 @@ func _enter_tree() -> void:
 	_panneau = VBoxContainer.new()
 	_panneau.name = "Pièces"
 	_aide = Label.new()
-	_aide.text = "Choisis une pièce, puis clique dans la vue 3D. R tourne la pièce, T change son preset. Ctrl + clic sur une pièce posée : la reprendre comme modèle. Sélectionne un bloc et tire sur ses poignées pour l'étirer. Maj + clic en pose plusieurs. Échap arrête."
+	_aide.text = "Choisis une pièce, puis clique dans la vue 3D. R tourne la pièce, T change son preset. Ctrl + clic sur une pièce posée : la reprendre comme modèle. Sélectionne un bloc et tire sur ses poignées pour l'étirer. On pose en continu : Échap arrête, Maj + clic pose une dernière pièce puis arrête."
 	_aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aide.custom_minimum_size = Vector2(160, 0)
 	_panneau.add_child(_aide)
@@ -225,7 +226,7 @@ func _montrer_statut() -> void:
 		return
 	if _scene_choisie != null:
 		var detail: String = (" (" + _preset_nom + ")") if _preset_nom != "" else ""
-		_statut.text = "POSE EN COURS : " + _nom_choisi + detail + ". Clique dans la vue 3D pour la poser. R tourne, T change le preset."
+		_statut.text = "POSE EN COURS : " + _nom_choisi + detail + ". Clique pour poser en continu, Échap pour arrêter. R tourne, T change le preset."
 	else:
 		_statut.text = "Aucune pièce choisie : la vue 3D est normale."
 
@@ -330,7 +331,7 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 # Nom de la propriété "preset" de la pièce (gabarit, passage ou pente), ou "".
 func _propriete_preset(objet: Object) -> String:
 	for p in objet.get_property_list():
-		if p["name"] in ["format", "gabarit", "passage", "pente"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
 			return p["name"]
 	return ""
 
@@ -1016,10 +1017,10 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	if _nom_choisi.to_lower() == "passage" \
 			and _caler_levier(point as Vector3, float(_fantome.get("epaisseur_mur")) * 0.5 - 0.02):
 		return
-	# Le curseur tient le coin « haut gauche » de la pièce (pas son centre).
+	# Le curseur tient le centre de la pièce. (Mettre CURSEUR_AU_COIN à true pour tenir le coin « haut gauche ».)
 	var decalage := Vector3.ZERO
 	var regle_fantome := _regle_etirement(_fantome)
-	if not regle_fantome.is_empty():
+	if CURSEUR_AU_COIN and not regle_fantome.is_empty():
 		var ef := _etendue_de(_fantome, regle_fantome)
 		if absf(sin(_fantome.global_rotation.y * 2.0)) < 0.002:
 			var ew := _etendue_monde(_fantome.global_basis, ef)
@@ -1203,6 +1204,12 @@ func _poser() -> Node3D:
 	return piece
 
 
+# Le centre d'un bloc est-il au dessus de l'empreinte du plateau ? Marche aussi quand le plateau est tourné.
+func _centre_sur_plateau(plateau: Node3D, centre: Vector3) -> bool:
+	var local := plateau.global_transform.affine_inverse() * centre
+	return absf(local.x) <= float(plateau.get("longueur")) * 0.5 and absf(local.z) <= float(plateau.get("largeur")) * 0.5
+
+
 # Les blocs qui reposent sur un plateau (base au niveau de son dessus, avec les étages empilés au dessus).
 # Renvoie {"haut": dessus du plateau, "poses": [[noeud, boite], ...]}.
 func _poses_sur(plateau: Node3D) -> Dictionary:
@@ -1223,7 +1230,7 @@ func _poses_sur(plateau: Node3D) -> Dictionary:
 			continue
 		var boite := boite_variant as AABB
 		var centre := boite.get_center()
-		if centre.x >= zone.position.x and centre.x <= zone.end.x and centre.z >= zone.position.z and centre.z <= zone.end.z:
+		if _centre_sur_plateau(plateau, centre):
 			candidats.append([enfant, boite])
 	candidats.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as AABB).position.y < (b[1] as AABB).position.y)
 	var poses: Array = []
@@ -1370,7 +1377,7 @@ func _remonter_blocs(plateau: Node3D, action_commune: Object = null) -> void:
 			continue
 		var boite := boite_variant as AABB
 		var centre := boite.get_center()
-		if centre.x >= zone.position.x and centre.x <= zone.end.x and centre.z >= zone.position.z and centre.z <= zone.end.z:
+		if _centre_sur_plateau(plateau, centre):
 			candidats.append([enfant, boite])
 	candidats.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as AABB).position.y < (b[1] as AABB).position.y)
 	var decales: Array = []   # [noeud, boite avant, écart]
@@ -1706,11 +1713,13 @@ func _input(event: InputEvent) -> void:
 	# Si le clic tombe sur les flèches de déplacement d'une pièce sélectionnée, on laisse Godot faire.
 	var selection := EditorInterface.get_selection()
 	var mode_gizmo := _mode_gizmo()
-	for noeud in selection.get_selected_nodes():
-		if noeud is Node3D and _sur_fleches(camera, noeud as Node3D, ecran, echelle.x, mode_gizmo):
-			return
-		if noeud is Node3D and _sur_poignee(camera, noeud as Node3D, ecran, echelle.x):
-			return
+	# Avec Maj on veut choisir des pièces : les flèches et les poignées des pièces déjà choisies ne doivent pas bloquer le clic.
+	if not event.shift_pressed:
+		for noeud in selection.get_selected_nodes():
+			if noeud is Node3D and _sur_fleches(camera, noeud as Node3D, ecran, echelle.x, mode_gizmo):
+				return
+			if noeud is Node3D and _sur_poignee(camera, noeud as Node3D, ecran, echelle.x):
+				return
 	var racine := EditorInterface.get_edited_scene_root()
 	if racine == null:
 		return
@@ -1793,7 +1802,8 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 					return AFTER_GUI_INPUT_STOP
 			_mettre_a_jour_fantome(camera, event.position)
 			_poser()
-			if not event.shift_pressed:
+			# Pose successive par défaut : on continue à poser jusqu'à Échap. Maj + clic pose la pièce puis s'arrête.
+			if event.shift_pressed:
 				_arreter.call_deferred()
 		return AFTER_GUI_INPUT_STOP
 	return AFTER_GUI_INPUT_PASS

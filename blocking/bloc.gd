@@ -56,6 +56,9 @@ const Creusage := preload("res://blocking/creusage.gd")
 ## Mis à false par la palette pour le fantôme, qui se cale lui-même.
 var aimanter := true
 
+## Plateau : l'angle reste libre (pas de calage sur 90, 45 ou 15 degrés), la position reste calée sur la grille.
+@export var rotation_libre := false
+
 var _forme: CSGBox3D
 var _pret := false
 var _occupe := false
@@ -293,7 +296,7 @@ func _aimanter() -> void:
     var angle := rotation_degrees.y
     # On ne cale la rotation que si elle vient de changer : un simple déplacement garde l'angle (45, 30...) tel qu'il est.
     var tourne := not rotation_degrees.is_equal_approx(_rotation_connue)
-    if pas_rot > 0.0 and tourne:
+    if pas_rot > 0.0 and tourne and not rotation_libre:
         angle = roundf(angle / pas_rot) * pas_rot
     var rotation_cible := Vector3(0.0, angle, 0.0) if tourne else rotation_degrees
     var cos_a := absf(cos(deg_to_rad(angle)))

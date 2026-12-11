@@ -8,6 +8,37 @@ extends "res://blocking/piece_base.gd"
 
 const MAT_SOL := preload("res://blocking/mat_sol.tres")
 
+enum Taille { AUCUNE, PETIT, MOYEN, GRAND, TRES_GRAND, PERSONNALISE }
+
+# Côté du carré de base de chaque preset (en mètres). Aucune : le sol suit seulement les pièces.
+const COTES := [0.0, 50.0, 100.0, 200.0, 400.0]
+
+var _synchro := false
+
+## Taille de base du sol : il couvre au moins ce carré, centré sur la pièce Sol auto, même s'il y a peu de pièces.
+## Aucune = le sol suit seulement les pièces. Si tu changes les tailles à la main, ce menu passe en Personnalisé.
+@export var taille_base := Taille.AUCUNE:
+	set(valeur):
+		taille_base = valeur
+		if _pret and valeur != Taille.PERSONNALISE:
+			_synchro = true
+			base_largeur = COTES[valeur]
+			base_profondeur = COTES[valeur]
+			_synchro = false
+		_redemander()
+
+## Largeur de la base, dans le sens de l'axe rouge (X). 0 = pas de base.
+@export_range(0.0, 2000.0, 1.0, "suffix:m") var base_largeur := 0.0:
+	set(valeur):
+		base_largeur = valeur
+		_base_modifiee()
+
+## Profondeur de la base, dans le sens de l'axe bleu (Z). 0 = pas de base.
+@export_range(0.0, 2000.0, 1.0, "suffix:m") var base_profondeur := 0.0:
+	set(valeur):
+		base_profondeur = valeur
+		_base_modifiee()
+
 ## Dépassement du sol autour des pièces, de chaque côté.
 @export_range(0.0, 100.0, 0.5, "suffix:m") var marge := 3.0:
 	set(valeur):
@@ -20,6 +51,20 @@ const MAT_SOL := preload("res://blocking/mat_sol.tres")
 	set(valeur):
 		epaisseur = valeur
 		_reconstruire()
+
+
+func _redemander() -> void:
+	if is_inside_tree():
+		Creusage.demander(get_tree())
+
+
+# Les tailles ont changé : si elles ne correspondent plus au preset, le menu passe en Personnalisé.
+func _base_modifiee() -> void:
+	if _pret and not _synchro and taille_base != Taille.PERSONNALISE:
+		var cote: float = COTES[taille_base]
+		if not is_equal_approx(base_largeur, cote) or not is_equal_approx(base_profondeur, cote):
+			taille_base = Taille.PERSONNALISE
+	_redemander()
 
 
 func _ready() -> void:
@@ -46,9 +91,14 @@ func recalculer() -> void:
 	if forme == null or not is_inside_tree() or get_parent() == null:
 		return
 	var etendue: Variant = Creusage.etendue(get_parent(), self)
-	if etendue == null:
+	var rect := Rect2()
+	if etendue != null:
+		rect = (etendue as Rect2).grow(marge)
+	if base_largeur > 0.0 and base_profondeur > 0.0:
+		var base := Rect2(global_position.x - base_largeur * 0.5, global_position.z - base_profondeur * 0.5, base_largeur, base_profondeur)
+		rect = base if etendue == null else rect.merge(base)
+	elif etendue == null:
 		return
-	var rect := (etendue as Rect2).grow(marge)
 	var taille := Vector3(rect.size.x, epaisseur, rect.size.y)
 	if not forme.size.is_equal_approx(taille):
 		forme.size = taille

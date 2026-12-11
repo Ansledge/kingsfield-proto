@@ -10,3 +10,4 @@ longueur = 16.0
 largeur = 16.0
 hauteur = 0.5
 fondation_auto = true
+rotation_libre = true
