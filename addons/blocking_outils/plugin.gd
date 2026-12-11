@@ -8,26 +8,29 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
+# Les 6 premières sont les pièces de la macro (palette courte). Les suivantes sont repliées dans « Détails ».
+const NB_PRINCIPALES := 6
 const PIECES := [
+	["Sol auto", "res://blocking/sol_auto.tscn"],
+	["Plateau", "res://blocking/plateau.tscn"],
+	["Bâtiment", "res://blocking/batiment.tscn"],
+	["Toit", "res://blocking/toit.tscn"],
+	["Escalier", "res://blocking/escalier.tscn"],
+	["Rampe", "res://blocking/rampe.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
+	["Caisse", "res://blocking/caisse.tscn"],
 	["Arche", "res://blocking/arche.tscn"],
-	["Toit", "res://blocking/toit.tscn"],
-	["Escalier", "res://blocking/escalier.tscn"],
 	["Escalier maison", "res://blocking/escalier_maison.tscn"],
 	["Conduit", "res://blocking/conduit.tscn"],
 	["Cheminée", "res://blocking/cheminee.tscn"],
 	["Corniche", "res://blocking/corniche.tscn"],
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Maison", "res://blocking/maison.tscn"],
-	["Caisse", "res://blocking/caisse.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
-	["Rampe", "res://blocking/rampe.tscn"],
 	["Levier", "res://blocking/levier.tscn"],
 	["Passage", "res://blocking/passage_maison.tscn"],
-	["Sol auto", "res://blocking/sol_auto.tscn"],
-	["Plateau", "res://blocking/plateau.tscn"],
 ]
 
 var _panneau: VBoxContainer
@@ -38,12 +41,19 @@ var _scene_choisie: PackedScene = null
 var _nom_choisi := ""
 var _fantome: Node3D = null
 var _lacet := 0.0
+var _toit_quart := 0   # toit calé sur un bloc : quarts de tour choisis avec R (0 à 3)
+var _toit_point := Vector3.ZERO
 var _dernier_point := Vector3.ZERO
 var _boite_touchee: Node = null
 var _preset_valeur := -1   # preset choisi avec T (-1 = celui par défaut de la pièce)
 var _preset_nom := ""
 var _modele := {}   # réglages copiés par la pipette (Ctrl + clic sur une pièce)
 var _boutons_pieces: Array[Button] = []
+var _menu_tailles: OptionButton
+var _poignees: EditorNode3DGizmoPlugin
+const POIGNEES := preload("res://addons/blocking_outils/poignees.gd")
+const CREUSAGE := preload("res://blocking/creusage.gd")
+var _y_support := 0.0   # hauteur du dessus du sol ou du plateau visé (outil Plateau)
 # Étirement : clic gauche maintenu après la pose (la pièce grandit vers la souris).
 var _etire: Node3D = null
 var _etire_regle := {}
@@ -83,7 +93,7 @@ func _enter_tree() -> void:
 	_panneau = VBoxContainer.new()
 	_panneau.name = "Pièces"
 	_aide = Label.new()
-	_aide.text = "Choisis une pièce, puis clique dans la vue 3D. R tourne la pièce, T change son preset. Ctrl + clic sur une pièce posée : la reprendre comme modèle. Clic maintenu : la pièce s'étire vers la souris. Maj + clic en pose plusieurs. Échap arrête."
+	_aide.text = "Choisis une pièce, puis clique dans la vue 3D. R tourne la pièce, T change son preset. Ctrl + clic sur une pièce posée : la reprendre comme modèle. Sélectionne un bloc et tire sur ses poignées pour l'étirer. Maj + clic en pose plusieurs. Échap arrête."
 	_aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aide.custom_minimum_size = Vector2(160, 0)
 	_panneau.add_child(_aide)
@@ -150,16 +160,34 @@ func _enter_tree() -> void:
 	var grille := GridContainer.new()
 	grille.columns = 2
 	_panneau.add_child(grille)
-	for p in PIECES:
+	_menu_tailles = OptionButton.new()
+	_menu_tailles.tooltip_text = "Taille toute faite de la pièce choisie (comme la touche T)."
+	_menu_tailles.item_selected.connect(_menu_taille_choisie)
+	_menu_tailles.visible = false
+	_panneau.add_child(_menu_tailles)
+	var bouton_details := Button.new()
+	bouton_details.text = "Détails (autres pièces)"
+	bouton_details.toggle_mode = true
+	_panneau.add_child(bouton_details)
+	var grille_details := GridContainer.new()
+	grille_details.columns = 2
+	grille_details.visible = false
+	_panneau.add_child(grille_details)
+	bouton_details.toggled.connect(func(ouvert: bool) -> void: grille_details.visible = ouvert)
+	for i in range(PIECES.size()):
+		var p: Array = PIECES[i]
 		var bouton := Button.new()
 		bouton.text = p[0]
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe
 		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bouton.toggled.connect(_bouton_change.bind(p[0], p[1]))
-		grille.add_child(bouton)
+		(grille if i < NB_PRINCIPALES else grille_details).add_child(bouton)
 		_boutons_pieces.append(bouton)
 	add_control_to_dock(DOCK_SLOT_LEFT_UL, _panneau)
+	_poignees = POIGNEES.new()
+	_poignees.editeur = self
+	add_node_3d_gizmo_plugin(_poignees)
 
 
 # Allume ou éteint le quadrillage (matériau commun, enregistré pour que le jeu suive aussi).
@@ -172,6 +200,9 @@ func _basculer_grille(actif: bool) -> void:
 
 
 func _exit_tree() -> void:
+	if _poignees != null:
+		remove_node_3d_gizmo_plugin(_poignees)
+		_poignees = null
 	if Engine.has_meta("blocking_pas"):
 		Engine.remove_meta("blocking_pas")
 	_supprimer_fantome()
@@ -207,6 +238,7 @@ func _bouton_change(actif: bool, nom: String, chemin: String) -> void:
 		_modele.clear()
 		_scene_choisie = load(chemin)
 		_nom_choisi = nom
+		_remplir_menu_tailles()
 		# Il faut qu'un noeud soit sélectionné pour que la vue 3D nous envoie les clics.
 		var decor := _trouver_decor()
 		if decor != null:
@@ -216,6 +248,7 @@ func _bouton_change(actif: bool, nom: String, chemin: String) -> void:
 		_supprimer_fantome()
 		_scene_choisie = null
 		_nom_choisi = ""
+		_menu_tailles.visible = false
 	_montrer_statut()
 
 
@@ -227,6 +260,7 @@ func _arreter() -> void:
 		pressed.button_pressed = false
 	_scene_choisie = null
 	_nom_choisi = ""
+	_menu_tailles.visible = false
 	_montrer_statut()
 
 
@@ -296,7 +330,7 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 # Nom de la propriété "preset" de la pièce (gabarit, passage ou pente), ou "".
 func _propriete_preset(objet: Object) -> String:
 	for p in objet.get_property_list():
-		if p["name"] in ["gabarit", "passage", "pente"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+		if p["name"] in ["format", "gabarit", "passage", "pente"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
 			return p["name"]
 	return ""
 
@@ -330,6 +364,37 @@ func _appliquer_preset(piece: Object) -> void:
 		piece.set(propriete, _preset_valeur)
 
 
+# Remplit le menu de tailles de la palette avec les presets de la pièce choisie (caché s'il n'y en a pas).
+func _remplir_menu_tailles() -> void:
+	_menu_tailles.clear()
+	_menu_tailles.visible = false
+	if _scene_choisie == null:
+		return
+	var essai := _scene_choisie.instantiate()
+	var propriete := _propriete_preset(essai)
+	if propriete != "":
+		for element in _liste_presets(essai, propriete):
+			_menu_tailles.add_item(element[0], int(element[1]))
+	essai.free()
+	if _menu_tailles.item_count > 0:
+		_menu_tailles.selected = -1
+		_menu_tailles.visible = true
+
+
+# Un preset choisi dans le menu : même effet que la touche T.
+func _menu_taille_choisie(index: int) -> void:
+	_modele.clear()
+	_preset_valeur = _menu_tailles.get_item_id(index)
+	_preset_nom = _menu_tailles.get_item_text(index)
+	if _fantome != null and is_instance_valid(_fantome):
+		var propriete := _propriete_preset(_fantome)
+		if propriete != "":
+			_fantome.set(propriete, _preset_valeur)
+			if _fantome.has_method("_aimanter"):
+				_fantome.call("_aimanter")
+	_montrer_statut()
+
+
 func _changer_preset() -> void:
 	if _fantome == null or not is_instance_valid(_fantome):
 		return
@@ -350,6 +415,9 @@ func _changer_preset() -> void:
 			break
 	_preset_valeur = presets[suivant][1]
 	_preset_nom = presets[suivant][0]
+	for i in range(_menu_tailles.item_count):
+		if _menu_tailles.get_item_id(i) == _preset_valeur:
+			_menu_tailles.selected = i
 	_fantome.set(propriete, _preset_valeur)
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
@@ -531,7 +599,7 @@ func _regle_etirement(piece: Node) -> Dictionary:
 		"escalier", "escalier_maison":
 			# La longueur d'un escalier dépend du nombre de marches : on l'étire en changeant sa hauteur.
 			return {"mode": "rect", "x": ["largeur", 0.0], "z": ["@marches", 0.0]}
-		"caisse":
+		"caisse", "batiment":
 			return {"mode": "rect", "x": ["largeur", 0.0], "z": ["profondeur", 0.0]}
 		"rampe":
 			# La longueur d'une rampe dépend de sa hauteur et de son angle : on l'étire en changeant sa hauteur.
@@ -863,13 +931,53 @@ func _basculer_maison(bloc: Node) -> void:
 	EditorInterface.mark_scene_as_unsaved()
 
 
+# Outil Plateau : on ne vise que le Sol auto et les autres plateaux. Le plateau se pose sur leur dessus.
+# Si on ne touche ni l'un ni l'autre (en dehors du sol), on vise le plan du dessus du sol.
+func _point_plateau(camera: Camera3D, position_ecran: Vector2) -> Variant:
+	var racine := EditorInterface.get_edited_scene_root()
+	var decor := _trouver_decor()
+	if racine == null or decor == null:
+		return null
+	var origine := camera.project_ray_origin(position_ecran)
+	var direction := camera.project_ray_normal(position_ecran)
+	var niveau_sol := 0.0
+	var supports: Array[Node] = []
+	for enfant in decor.get_children():
+		if enfant.has_meta("fantome"):
+			continue
+		if enfant.is_in_group("blocking_sol_auto"):
+			niveau_sol = float(enfant.call("niveau_sol"))
+			supports.append(enfant)
+		elif enfant.scene_file_path.get_file() == "plateau.tscn":
+			supports.append(enfant)
+	var meilleur := INF
+	var boite_haute: CSGBox3D = null
+	for support in supports:
+		_boite_touchee = null
+		var t := _meilleur_rayon(support, origine, direction, meilleur)
+		if t < meilleur and _boite_touchee is CSGBox3D:
+			meilleur = t
+			boite_haute = _boite_touchee as CSGBox3D
+	if boite_haute != null:
+		var point := origine + direction * meilleur
+		_y_support = boite_haute.global_position.y + boite_haute.size.y * boite_haute.global_basis.get_scale().y * 0.5
+		return Vector3(point.x, _y_support, point.z)
+	# Rien touché : plan du dessus du sol.
+	if direction.y >= -0.0001:
+		return null
+	_y_support = niveau_sol
+	var t_plan := (niveau_sol - origine.y) / direction.y
+	return origine + direction * t_plan
+
+
 func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	var decor := _trouver_decor()
 	if decor == null:
 		return
 	if _fantome != null and not is_instance_valid(_fantome):
 		_fantome = null
-	var point: Variant = _point_vise(camera, position_ecran)
+	var est_plateau := _nom_choisi.to_lower() == "plateau"
+	var point: Variant = _point_plateau(camera, position_ecran) if est_plateau else _point_vise(camera, position_ecran)
 	if point == null:
 		if _fantome != null:
 			_fantome.visible = false
@@ -898,6 +1006,9 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	# Toit : si on vise le dessus d'un bloc, il prend sa taille et se pose dessus.
 	if _nom_choisi.to_lower() == "toit" and _caler_toit(point as Vector3):
 		return
+	# Escalier / rampe : si on vise la face d'un mur, ils se posent au pied du mur et montent jusqu'en haut du bloc.
+	if _nom_choisi.to_lower() in ["escalier", "rampe"] and _caler_escalier(point as Vector3):
+		return
 	# Levier : si on vise la face d'un mur, il se colle dessus, tourné vers l'extérieur.
 	if _nom_choisi.to_lower() == "levier" and _caler_levier(point as Vector3):
 		return
@@ -918,6 +1029,8 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	_fantome.global_position = (point as Vector3) + decalage
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
+	if est_plateau:
+		_fantome.global_position.y = _y_support   # le plateau repose exactement sur le sol ou sur le plateau visé
 
 
 # Toit : vise-t-on le dessus d'un bloc ? Si oui le fantôme prend l'aire de ce dessus et s'y pose (renvoie vrai).
@@ -931,14 +1044,17 @@ func _caler_toit(point: Vector3) -> bool:
 		if taille.y > 1.0 and absf(point.y - haut) < 0.03:
 			if not _fantome.has_meta("toit_orig"):
 				_fantome.set_meta("toit_orig", [_fantome.get("largeur"), _fantome.get("longueur")])
+			_toit_point = point
 			var yaw := boite.global_rotation.y
+			# Par défaut le faîte suit le grand côté du bloc. R ajoute des quarts de tour (90 degrés).
+			var quart := 1 if taille.x > taille.z + 0.001 else 0
+			quart = (quart + _toit_quart) % 4
 			var largeur := taille.x
 			var longueur := taille.z
-			if taille.x > taille.z + 0.001:
-				# Le faîte suit le grand côté du bloc.
+			if quart % 2 == 1:
 				largeur = taille.z
 				longueur = taille.x
-				yaw += PI * 0.5
+			yaw += PI * 0.5 * quart
 			largeur = clampf(largeur, 1.0, 100.0)
 			longueur = clampf(longueur, 1.0, 100.0)
 			if not is_equal_approx(float(_fantome.get("largeur")), largeur):
@@ -956,6 +1072,56 @@ func _caler_toit(point: Vector3) -> bool:
 			_fantome.set("longueur", origine[1])
 		_fantome.remove_meta("auto_toit")
 		_fantome.remove_meta("toit_orig")
+		_fantome.global_rotation.y = _lacet
+	return false
+
+
+# Escalier / rampe : vise-t-on la face verticale d'un bloc haut ? Si oui la pièce se pose au sol, face au mur, et sa hauteur
+# devient celle du bloc : elle arrive pile en haut. Le long du mur, elle suit le curseur (calé sur le pas d'aimantation).
+func _caler_escalier(point: Vector3) -> bool:
+	var boite := _boite_touchee as CSGBox3D
+	if boite != null and is_instance_valid(boite) and boite.is_inside_tree() and boite.name != "Fondation" \
+			and boite.global_basis.y.y > 0.999 and boite.size.y > 1.0:
+		var local := boite.global_transform.affine_inverse() * point
+		var demi := boite.size * 0.5
+		var ecart_x := absf(absf(local.x) - demi.x)
+		var ecart_y := absf(absf(local.y) - demi.y)
+		var ecart_z := absf(absf(local.z) - demi.z)
+		var ecart_mur := minf(ecart_x, ecart_z)
+		if ecart_mur < 0.03 and ecart_mur <= ecart_y:
+			var sur_x := ecart_x < ecart_z
+			var normale := boite.global_basis * (Vector3(signf(local.x), 0.0, 0.0) if sur_x else Vector3(0.0, 0.0, signf(local.z)))
+			normale.y = 0.0
+			if normale.length() > 0.001:
+				normale = normale.normalized()
+				var tangente := (boite.global_basis.z if sur_x else boite.global_basis.x).normalized()
+				var demi_mur := demi.z if sur_x else demi.x
+				var demi_face := demi.x if sur_x else demi.z
+				if not _fantome.has_meta("esc_orig"):
+					_fantome.set_meta("esc_orig", _fantome.get("hauteur"))
+				var bas := boite.global_position.y - demi.y
+				var hauteur_voulue := boite.size.y
+				if _nom_choisi.to_lower() == "rampe":
+					hauteur_voulue = maxf(0.25, snappedf(hauteur_voulue, 0.25))
+				_fantome.set("hauteur", clampf(hauteur_voulue, 0.5, 100.0))
+				var longueur := float((_fantome.call("_empreinte") as Vector2).y)
+				var largeur := float(_fantome.get("largeur"))
+				var pas := float(Engine.get_meta("blocking_pas", 0.5))
+				var lateral := (point - boite.global_position).dot(tangente)
+				if pas > 0.0:
+					lateral = snappedf(lateral, pas)
+				var marge := demi_mur - largeur * 0.5
+				lateral = clampf(lateral, -marge, marge) if marge > 0.0 else 0.0
+				var pied := boite.global_position + normale * demi_face + tangente * lateral
+				_fantome.global_rotation.y = atan2(normale.x, normale.z)
+				_fantome.global_position = Vector3(pied.x, bas, pied.z) + normale * (longueur * 0.5)
+				_fantome.set_meta("auto_escalier", true)
+				return true
+	if _fantome.has_meta("auto_escalier"):
+		_fantome.remove_meta("auto_escalier")
+		if _fantome.has_meta("esc_orig"):
+			_fantome.set("hauteur", _fantome.get_meta("esc_orig"))
+			_fantome.remove_meta("esc_orig")
 		_fantome.global_rotation.y = _lacet
 	return false
 
@@ -1017,15 +1183,226 @@ func _poser() -> Node3D:
 		piece.set("aimanter", false)
 		piece.set("largeur", _fantome.get("largeur"))
 		piece.set("longueur", _fantome.get("longueur"))
+	if _fantome.has_meta("auto_escalier"):
+		# Escalier / rampe calés sur un mur : même hauteur que le fantôme, sans aimantation qui les décollerait du mur.
+		piece.set("aimanter", false)
+		piece.set("hauteur", _fantome.get("hauteur"))
+	var est_plateau := _nom_choisi.to_lower() == "plateau"
+	if est_plateau:
+		piece.set("aimanter", false)
 	piece.global_rotation.y = _fantome.global_rotation.y
 	piece.global_position = _fantome.global_position
-	if toit_cale:
+	if toit_cale or est_plateau:
 		piece.set("aimanter", true)
+	if est_plateau:
+		_remonter_blocs(piece)
 	# La pièce posée devient la sélection (visible dans la liste Scène et dans l'Inspecteur).
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(piece)
 	EditorInterface.mark_scene_as_unsaved()
 	return piece
+
+
+# Les blocs qui reposent sur un plateau (base au niveau de son dessus, avec les étages empilés au dessus).
+# Renvoie {"haut": dessus du plateau, "poses": [[noeud, boite], ...]}.
+func _poses_sur(plateau: Node3D) -> Dictionary:
+	var resultat := {"haut": 0.0, "poses": []}
+	var decor := plateau.get_parent()
+	var zone_variant: Variant = CREUSAGE.boite_monde(plateau, true)
+	if decor == null or zone_variant == null:
+		return resultat
+	var zone := zone_variant as AABB
+	resultat["haut"] = zone.end.y
+	var candidats: Array = []
+	for enfant in decor.get_children():
+		if enfant == plateau or not (enfant is Node3D) or enfant.has_meta("fantome") \
+				or enfant.is_in_group("blocking_sol_auto") or enfant.scene_file_path.get_file() == "plateau.tscn":
+			continue
+		var boite_variant: Variant = CREUSAGE.boite_monde(enfant, true)
+		if boite_variant == null:
+			continue
+		var boite := boite_variant as AABB
+		var centre := boite.get_center()
+		if centre.x >= zone.position.x and centre.x <= zone.end.x and centre.z >= zone.position.z and centre.z <= zone.end.z:
+			candidats.append([enfant, boite])
+	candidats.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as AABB).position.y < (b[1] as AABB).position.y)
+	var poses: Array = []
+	for c in candidats:
+		var boite := c[1] as AABB
+		var repose := absf(boite.position.y - zone.end.y) < 0.2
+		if not repose:
+			for d in poses:
+				var autre := d[1] as AABB
+				if boite.position.x < autre.end.x and boite.end.x > autre.position.x \
+						and boite.position.z < autre.end.z and boite.end.z > autre.position.z \
+						and absf(boite.position.y - autre.end.y) < 0.05:
+					repose = true
+					break
+		if repose:
+			poses.append(c)
+	resultat["poses"] = poses
+	return resultat
+
+
+var _poses_notees := {}   # plateau -> blocs qui reposaient dessus au début de l'étirement
+
+
+# Début d'un étirement par les poignées : si c'est un plateau, on note les blocs posés dessus.
+func _trace(texte: String) -> void:
+	EditorInterface.get_editor_toaster().push_toast("[poignées] " + texte, EditorToaster.SEVERITY_INFO)
+
+
+func _noter_poses(noeud: Node3D) -> void:
+	if noeud.scene_file_path.get_file() != "plateau.tscn":
+		return
+	var maintenant := Time.get_ticks_msec()
+	# Godot relance parfois le geste à chaque mouvement : on garde la liste de départ tant que le geste continue.
+	if _poses_notees.has(noeud) and maintenant - int(_poses_notees[noeud]["t"]) < 2000 and not (_poses_notees[noeud]["origines"] as Dictionary).is_empty():
+		_poses_notees[noeud]["t"] = maintenant
+		return
+	var info := _poses_sur(noeud)
+	var origines := {}
+	for d in info["poses"]:
+		origines[d[0]] = (d[0] as Node3D).global_position
+	info["origines"] = origines
+	info["t"] = maintenant
+	print("[poignees] plateau ", noeud.name, " : dessus ", info["haut"], ", blocs posés dessus : ", origines.size())
+	_poses_notees[noeud] = info
+
+
+# Pendant l'étirement : les blocs posés sur le plateau suivent son dessus en direct.
+func _suivre_direct(noeud: Node3D) -> void:
+	if not _poses_notees.has(noeud):
+		return
+	var info: Dictionary = _poses_notees[noeud]
+	var zone_variant: Variant = CREUSAGE.boite_monde(noeud, true)
+	if zone_variant == null:
+		return
+	info["t"] = Time.get_ticks_msec()
+	var ecart := (zone_variant as AABB).end.y - float(info["haut"])
+	for bloc in (info["origines"] as Dictionary):
+		if is_instance_valid(bloc):
+			(bloc as Node3D).global_position = (info["origines"][bloc] as Vector3) + Vector3(0.0, ecart, 0.0)
+
+
+# Étirement annulé en cours de geste : les blocs posés reprennent leur place de départ.
+func _annuler_suivi(noeud: Node3D) -> void:
+	if not _poses_notees.has(noeud):
+		return
+	var origines: Dictionary = _poses_notees[noeud]["origines"]
+	for bloc in origines:
+		if is_instance_valid(bloc):
+			(bloc as Node3D).global_position = origines[bloc]
+	_poses_notees.erase(noeud)
+
+
+var _id_etirement := 0
+var _dernier_etirement := 0
+
+
+# Fin d'un étirement par les poignées : une seule action annulable (Ctrl+Z / Ctrl+Y) pour la taille du bloc,
+# les blocs posés dessus qui le suivent, et ceux d'en dessous qui remontent.
+func _enregistrer_etirement(noeud: Node3D, taille0: Vector3, origine0: Vector3, taille1: Vector3, position1: Vector3) -> void:
+	var maintenant := Time.get_ticks_msec()
+	if maintenant - _dernier_etirement > 1500:
+		_id_etirement += 1
+	_dernier_etirement = maintenant
+	var annuler := get_undo_redo()
+	annuler.create_action("Étirer une face " + str(_id_etirement), UndoRedo.MERGE_ALL)
+	annuler.add_do_method(noeud, "fixer_taille_poignees", taille1)
+	annuler.add_do_property(noeud, "global_position", position1)
+	annuler.add_undo_method(noeud, "fixer_taille_poignees", taille0)
+	annuler.add_undo_property(noeud, "global_position", origine0)
+	if _poses_notees.has(noeud):
+		var info: Dictionary = _poses_notees[noeud]
+		_poses_notees.erase(noeud)
+		var zone_variant: Variant = CREUSAGE.boite_monde(noeud, true)
+		if zone_variant != null:
+			var ecart := (zone_variant as AABB).end.y - float(info["haut"])
+			if absf(ecart) >= 0.01:
+				for bloc in (info["origines"] as Dictionary):
+					if is_instance_valid(bloc):
+						annuler.add_do_property(bloc, "global_position", (info["origines"][bloc] as Vector3) + Vector3(0.0, ecart, 0.0))
+						annuler.add_undo_property(bloc, "global_position", info["origines"][bloc])
+		if noeud.scene_file_path.get_file() == "plateau.tscn":
+			_remonter_blocs(noeud, annuler)
+	annuler.commit_action()
+	print("[poignees] annulation enregistrée : ", noeud.name, ", taille ", taille0, " -> ", taille1)
+
+
+# Après un étirement de plateau : les blocs qui reposaient dessus suivent son dessus, en haut comme en bas.
+func _suivre_plateau(plateau: Node3D, avant: Dictionary) -> void:
+	var zone_variant: Variant = CREUSAGE.boite_monde(plateau, true)
+	if zone_variant == null:
+		return
+	var ecart := (zone_variant as AABB).end.y - float(avant["haut"])
+	if absf(ecart) < 0.01 or (avant["poses"] as Array).is_empty():
+		return
+	var annuler := get_undo_redo()
+	annuler.create_action("Les blocs suivent le plateau", UndoRedo.MERGE_ALL)
+	for d in avant["poses"]:
+		var noeud := d[0] as Node3D
+		if noeud == null or not is_instance_valid(noeud):
+			continue
+		var depart := noeud.global_position
+		annuler.add_do_property(noeud, "global_position", depart + Vector3(0.0, ecart, 0.0))
+		annuler.add_undo_property(noeud, "global_position", depart)
+	annuler.commit_action()
+	EditorInterface.get_editor_toaster().push_toast(str((avant["poses"] as Array).size()) + " bloc(s) suivent le plateau.", EditorToaster.SEVERITY_INFO)
+
+
+# Après la pose d'un plateau : les blocs dont le centre est sous le plateau et dont la base est plus basse que son dessus
+# remontent à son sommet. Un bloc posé sur un bloc remonté (étage) monte du même écart. Annulable avec la pose (Ctrl+Z).
+func _remonter_blocs(plateau: Node3D, action_commune: Object = null) -> void:
+	var decor := plateau.get_parent()
+	var zone_variant: Variant = CREUSAGE.boite_monde(plateau, true)
+	if decor == null or zone_variant == null:
+		return
+	var zone := zone_variant as AABB
+	var haut := zone.end.y
+	var candidats: Array = []
+	for enfant in decor.get_children():
+		if enfant == plateau or not (enfant is Node3D) or enfant.has_meta("fantome") \
+				or enfant.is_in_group("blocking_sol_auto") or enfant.scene_file_path.get_file() == "plateau.tscn":
+			continue
+		var boite_variant: Variant = CREUSAGE.boite_monde(enfant, true)
+		if boite_variant == null:
+			continue
+		var boite := boite_variant as AABB
+		var centre := boite.get_center()
+		if centre.x >= zone.position.x and centre.x <= zone.end.x and centre.z >= zone.position.z and centre.z <= zone.end.z:
+			candidats.append([enfant, boite])
+	candidats.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as AABB).position.y < (b[1] as AABB).position.y)
+	var decales: Array = []   # [noeud, boite avant, écart]
+	for c in candidats:
+		var boite := c[1] as AABB
+		var ecart := 0.0
+		if boite.position.y < haut - 0.02:
+			ecart = haut - boite.position.y
+		else:
+			for d in decales:
+				var autre := d[1] as AABB
+				var recouvre := boite.position.x < autre.end.x and boite.end.x > autre.position.x \
+						and boite.position.z < autre.end.z and boite.end.z > autre.position.z
+				if recouvre and absf(boite.position.y - autre.end.y) < 0.05:
+					ecart = float(d[2])
+					break
+		if ecart > 0.0:
+			decales.append([c[0], boite, ecart])
+	if decales.is_empty():
+		return
+	var annuler: Object = action_commune
+	if annuler == null:
+		annuler = get_undo_redo()
+		annuler.create_action("Remonter les blocs sous le plateau", UndoRedo.MERGE_ALL)
+	for d in decales:
+		var noeud := d[0] as Node3D
+		var avant := noeud.global_position
+		annuler.add_do_property(noeud, "global_position", avant + Vector3(0.0, float(d[2]), 0.0))
+		annuler.add_undo_property(noeud, "global_position", avant)
+	if action_commune == null:
+		annuler.commit_action()
+	EditorInterface.get_editor_toaster().push_toast(str(decales.size()) + " bloc(s) remonté(s) sur le plateau.", EditorToaster.SEVERITY_INFO)
 
 
 # Cherche les boutons Sélection / Déplacement / Rotation / Échelle de la barre d'outils 3D (par leurs touches Q, W, E, R).
@@ -1055,6 +1432,20 @@ func _mode_gizmo() -> int:
 		if (boutons[index] as Button).button_pressed:
 			return int(index)
 	return -1
+
+
+# Vrai si le point de l'écran est sur une poignée de face d'un bloc sélectionné (c'est Godot qui la gère).
+func _sur_poignee(camera: Camera3D, noeud: Node3D, ecran: Vector2, echelle: float) -> bool:
+	if not noeud.has_method("taille_poignees"):
+		return false
+	var positions: Array = POIGNEES.positions_locales(noeud.call("taille_poignees"))
+	for id in POIGNEES.ids_poignees():
+		var monde: Vector3 = noeud.global_transform * (positions[id] as Vector3)
+		if camera.is_position_behind(monde):
+			continue
+		if camera.unproject_position(monde).distance_to(ecran) < 18.0 * echelle:
+			return true
+	return false
 
 
 # Vrai si le point de l'écran est sur les flèches de déplacement (ou les carrés de plan) de la pièce.
@@ -1318,6 +1709,8 @@ func _input(event: InputEvent) -> void:
 	for noeud in selection.get_selected_nodes():
 		if noeud is Node3D and _sur_fleches(camera, noeud as Node3D, ecran, echelle.x, mode_gizmo):
 			return
+		if noeud is Node3D and _sur_poignee(camera, noeud as Node3D, ecran, echelle.x):
+			return
 	var racine := EditorInterface.get_edited_scene_root()
 	if racine == null:
 		return
@@ -1340,13 +1733,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.ctrl_pressed:
 		_pipette(piece)
-		get_viewport().set_input_as_handled()
-		return
-	if Input.is_key_pressed(KEY_SPACE):
-		# Espace + clic maintenu : redimensionner la pièce. Sans glisser, elle est simplement sélectionnée.
-		if not _debut_redim(piece as Node3D, camera, ecran):
-			selection.clear()
-			selection.add_node(piece)
 		get_viewport().set_input_as_handled()
 		return
 	if event.shift_pressed:
@@ -1373,6 +1759,11 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 			return AFTER_GUI_INPUT_STOP
 		if event.keycode == KEY_T and not event.echo:
 			_changer_preset()
+			return AFTER_GUI_INPUT_STOP
+		if event.keycode == KEY_R and not event.echo and _fantome != null and is_instance_valid(_fantome) and _fantome.has_meta("auto_toit"):
+			# Toit posé sur un bloc : R le tourne par quarts de tour (90 degrés), Maj + R dans l'autre sens.
+			_toit_quart = (_toit_quart + (3 if event.shift_pressed else 1)) % 4
+			_caler_toit(_toit_point)
 			return AFTER_GUI_INPUT_STOP
 		if event.keycode == KEY_R and not event.echo:
 			var pas_rot_deg := float(MODES_ROT[_mode_rot][1])
@@ -1401,10 +1792,8 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 					_basculer_maison(bloc)
 					return AFTER_GUI_INPUT_STOP
 			_mettre_a_jour_fantome(camera, event.position)
-			var posee := _poser()
-			if posee != null and _commencer_etirement(posee):
-				_etire_maj = event.shift_pressed   # la pose s'arrête au relâchement
-			elif not event.shift_pressed:
+			_poser()
+			if not event.shift_pressed:
 				_arreter.call_deferred()
 		return AFTER_GUI_INPUT_STOP
 	return AFTER_GUI_INPUT_PASS

@@ -247,7 +247,20 @@ func _appliquer() -> void:
     _forme.position = Vector3(0.0, hauteur * 0.5, 0.0)
     _forme.material = _materiau()
     _occupe = false
+    if Engine.is_editor_hint():
+        update_gizmos()
     Creusage.demander(get_tree())
+
+
+# Poignées sur les faces (voir addons/blocking_outils/poignees.gd) : taille X, hauteur, Z.
+func taille_poignees() -> Vector3:
+    return Vector3(longueur, hauteur, largeur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    longueur = t.x
+    hauteur = t.y
+    largeur = t.z
 
 
 func racine_csg() -> CSGShape3D:

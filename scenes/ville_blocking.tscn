@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://blocking/corniche.tscn" id="15_1rfum"]
 [ext_resource type="PackedScene" path="res://blocking/sol_auto.tscn" id="15_r8by4"]
 [ext_resource type="PackedScene" path="res://blocking/plateau.tscn" id="16_r8by4"]
+[ext_resource type="PackedScene" path="res://blocking/batiment.tscn" id="17_r8gqi"]
 [ext_resource type="PackedScene" path="res://blocking/caisse.tscn" id="23_ik3ey"]
 
 [sub_resource type="Environment" id="Environment_ville"]
@@ -915,3 +916,15 @@ niveau = 3.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.650001, 12.999999, -37.500004)
 largeur = 8.1
 longueur = 9.2
+
+[node name="Batiment2" parent="Decor" unique_id=1131388738 instance=ExtResource("17_r8gqi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 4.5, 7.75)
+format = 5
+gabarit = 7
+profondeur = 6.5
+hauteur = 8.0
+
+[node name="Plateau6" parent="Decor" unique_id=796363019 instance=ExtResource("16_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 1, 10)
+hauteur = 3.5
+niveau = 3.5

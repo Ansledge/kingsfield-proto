@@ -320,3 +320,20 @@ static func _fondation(cible: Node3D, niveau_sol: float) -> void:
     var position_voulue := Vector3(0.0, -hauteur * 0.5, 0.0)
     if not existante.position.is_equal_approx(position_voulue):
         existante.position = position_voulue
+
+
+# Boite (dans le monde) autour des formes pleines d'une pièce, sans ses pièces enfants. Renvoie un AABB, ou null.
+static func boite_monde(noeud: Node, sans_fondation := false) -> Variant:
+    var formes: Array[CSGShape3D] = []
+    _racines(noeud, formes)
+    var boite := AABB()
+    var premiere := true
+    for forme in formes:
+        if not forme.is_inside_tree() or (sans_fondation and forme.name == "Fondation"):
+            continue
+        var zone: AABB = forme.global_transform * _boite_locale(forme)
+        boite = zone if premiere else boite.merge(zone)
+        premiere = false
+    if premiere:
+        return null
+    return boite

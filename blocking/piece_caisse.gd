@@ -154,6 +154,17 @@ func _empreinte() -> Vector2:
     return Vector2(largeur, profondeur)
 
 
+# Poignées sur les faces (voir addons/blocking_outils/poignees.gd) : largeur, hauteur, profondeur.
+func taille_poignees() -> Vector3:
+    return Vector3(largeur, hauteur, profondeur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    largeur = t.x
+    hauteur = t.y
+    profondeur = t.z
+
+
 func racine_csg() -> CSGShape3D:
     return get_node_or_null("Formes/Caisse") as CSGShape3D
 

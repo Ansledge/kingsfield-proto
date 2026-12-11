@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://blocking/piece_batiment.gd" id="1_piece"]
+
+[node name="Batiment" type="Node3D"]
+script = ExtResource("1_piece")
+largeur = 12.0
+profondeur = 6.0
+hauteur = 3.5

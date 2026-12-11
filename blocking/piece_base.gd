@@ -53,6 +53,8 @@ func _reconstruire() -> void:
     add_child(_formes)
     _construire()
     _occupe = false
+    if Engine.is_editor_hint():
+        update_gizmos()
     Creusage.demander(get_tree())
 
 
