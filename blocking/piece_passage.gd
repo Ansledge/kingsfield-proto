@@ -21,7 +21,7 @@ const FORMATS := [
     [1.4, 2.3, 0.5, false, false, 0.5, false],
     [1.2, 1.2, 0.5, false, false, 0.5, false],
     [1.2, 1.2, 6.0, false, true, 0.5, true],
-    [2.0, 6.0, 2.0, true, true, 1.0, false],
+    [1.2, 6.0, 1.2, true, true, 0.5, false],
 ]
 
 var _synchro := false
@@ -64,6 +64,7 @@ var _synchro := false
 @export var avec_murs := false:
     set(valeur):
         avec_murs = valeur
+        _maj_creusable()
         _modifie()
 
 ## Épaisseur des murs ajoutés (si « Avec murs »).
@@ -78,6 +79,19 @@ var _synchro := false
         avec_sol = valeur
         _modifie()
 
+## Conduit : coche pour boucher le bout « entrée » (côté Z négatif, derrière la pièce) par un mur. Sert à faire un cul-de-sac ou un coude.
+## Cheminée : bouche le bas du puits. Décoché, le bout est ouvert : s'il rencontre un autre conduit ou une autre cheminée, il s'ouvre dedans tout seul.
+@export var ferme_entree := false:
+    set(valeur):
+        ferme_entree = valeur
+        _reconstruire()
+
+## Conduit : coche pour boucher le bout « sortie » (côté Z positif, devant la pièce) par un mur. Cheminée : bouche le haut du puits.
+@export var ferme_sortie := false:
+    set(valeur):
+        ferme_sortie = valeur
+        _reconstruire()
+
 ## Coche pour que la pièce creuse les blocs pleins qu'elle traverse. Décoché : pas de trou.
 @export var creuse_les_blocs := true:
     set(valeur):
@@ -89,7 +103,20 @@ var _synchro := false
 func _ready() -> void:
     if format != PERSONNALISE:
         _appliquer_format()
+    _maj_creusable()
     super()
+
+
+# Une pièce avec murs (conduit, cheminée) peut être percée par les autres passages : deux conduits qui se touchent s'ouvrent l'un dans l'autre.
+# Son propre trou ne perce pas ses propres murs.
+func _maj_creusable() -> void:
+    decoupable = avec_murs
+    if not is_inside_tree():
+        return
+    if avec_murs:
+        add_to_group("blocking_creusable")
+    else:
+        remove_from_group("blocking_creusable")
 
 
 func _appliquer_format() -> void:
@@ -181,6 +208,15 @@ func _construire_conduit() -> void:
     _boite(_formes, "Toit", Vector3(0.0, hauteur + epaisseur * 0.5, 0.0), Vector3(largeur, epaisseur, longueur), materiau)
     if avec_sol:
         _boite(_formes, "Sol", Vector3(0.0, -epaisseur * 0.5, 0.0), Vector3(largeur + 2.0 * epaisseur, epaisseur, longueur), MAT_MUR)
+    # Bouts bouchés (cul-de-sac, coude) : un mur en travers, juste après le bout de l'ouverture.
+    var bas := -epaisseur if avec_sol else 0.0
+    var haut_bouche := hauteur + epaisseur - bas
+    var centre_y := bas + haut_bouche * 0.5
+    var decalage_z := longueur * 0.5 + epaisseur * 0.5
+    if ferme_entree:
+        _boite(_formes, "BoucheEntree", Vector3(0.0, centre_y, -decalage_z), Vector3(largeur + 2.0 * epaisseur, haut_bouche, epaisseur), materiau)
+    if ferme_sortie:
+        _boite(_formes, "BoucheSortie", Vector3(0.0, centre_y, decalage_z), Vector3(largeur + 2.0 * epaisseur, haut_bouche, epaisseur), materiau)
 
 
 func _construire_puits() -> void:
@@ -195,6 +231,12 @@ func _construire_puits() -> void:
     _boite(_formes, "MurDroit", Vector3(decalage_x, hauteur * 0.5, 0.0), Vector3(epaisseur, hauteur, longueur + 2.0 * epaisseur), materiau)
     _boite(_formes, "MurArriere", Vector3(0.0, hauteur * 0.5, decalage_z), Vector3(largeur, hauteur, epaisseur), materiau)
     _boite(_formes, "MurAvant", Vector3(0.0, hauteur * 0.5, -decalage_z), Vector3(largeur, hauteur, epaisseur), materiau)
+    # Bouts bouchés : un fond sous le puits (entrée) et un couvercle dessus (sortie).
+    var taille_bouche := Vector3(largeur + 2.0 * epaisseur, epaisseur, longueur + 2.0 * epaisseur)
+    if ferme_entree:
+        _boite(_formes, "BoucheEntree", Vector3(0.0, -epaisseur * 0.5, 0.0), taille_bouche, materiau)
+    if ferme_sortie:
+        _boite(_formes, "BoucheSortie", Vector3(0.0, hauteur + epaisseur * 0.5, 0.0), taille_bouche, materiau)
 
 
 # Poignées de taille (lues par l'outil) : la taille libre du trou, dans l'ordre largeur, hauteur, longueur.

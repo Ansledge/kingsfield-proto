@@ -8,8 +8,9 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 9 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
-const NB_PRINCIPALES := 10
+# Les 12 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
+const NB_PRINCIPALES := 12
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -19,6 +20,8 @@ const PIECES := [
 	["Rampe", "res://blocking/rampe.tscn"],
 	["Arche", "res://blocking/arche.tscn"],
 	["Passage", "res://blocking/passage.tscn"],
+	["Conduit", "res://blocking/passage.tscn", 4],
+	["Cheminée", "res://blocking/passage.tscn", 5],
 	["Pont", "res://blocking/pont.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
@@ -26,8 +29,6 @@ const PIECES := [
 	["Muret", "res://blocking/muret.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
 	["Escalier maison", "res://blocking/escalier_maison.tscn"],
-	["Conduit", "res://blocking/conduit.tscn"],
-	["Cheminée", "res://blocking/cheminee.tscn"],
 	["Corniche", "res://blocking/corniche.tscn"],
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Maison", "res://blocking/maison.tscn"],
@@ -61,6 +62,7 @@ var _xray_clic := false    # vrai : les blocs transparents sont ignorés (on cli
 var _xray_cercle: Control
 var _xray_bouton: Button
 var _xray_temps := 0
+var _xray_etat := {}
 var _xray_derniere := Vector4(INF, INF, INF, INF)
 var _preset_valeur := -1   # preset choisi avec T (-1 = celui par défaut de la pièce)
 var _preset_nom := ""
@@ -223,7 +225,7 @@ func _enter_tree() -> void:
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe
 		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bouton.toggled.connect(_bouton_change.bind(p[0], p[1]))
+		bouton.toggled.connect(_bouton_change.bind(p[0], p[1], int(p[2]) if p.size() > 2 else -1))
 		(grille if i < NB_PRINCIPALES else grille_details).add_child(bouton)
 		_boutons_pieces.append(bouton)
 	# Le panneau est dans une zone qui défile : un ascenseur apparaît quand les boutons dépassent.
@@ -280,11 +282,11 @@ func _montrer_statut() -> void:
 		_statut.text = "Aucune pièce choisie : la vue 3D est normale."
 
 
-func _bouton_change(actif: bool, nom: String, chemin: String) -> void:
+func _bouton_change(actif: bool, nom: String, chemin: String, preset: int = -1) -> void:
 	if actif:
 		_supprimer_fantome()
-		_preset_valeur = -1
-		_preset_nom = ""
+		_preset_valeur = preset
+		_preset_nom = nom if preset >= 0 else ""
 		_modele.clear()
 		_scene_choisie = load(chemin)
 		_nom_choisi = nom
@@ -2167,6 +2169,7 @@ func _xray_regler(actif: bool) -> void:
 				_xray_cercle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				_xray_cercle.draw.connect(_xray_dessiner)
 		_xray_derniere = Vector4(INF, INF, INF, INF)
+		_xray_etat = {}
 	else:
 		_xray_restaurer()
 		if _xray_cercle != null and is_instance_valid(_xray_cercle):
@@ -2243,8 +2246,27 @@ func _save_external_data() -> void:
 	_xray_derniere = Vector4(INF, INF, INF, INF)
 
 
+# Position et taille des blocs sélectionnés : si l'un change, c'est qu'on le déplace ou le redimensionne.
+func _xray_selection_bouge() -> bool:
+	var bouge := false
+	var nouveau := {}
+	for noeud in EditorInterface.get_selection().get_selected_nodes():
+		if not (noeud is Node3D) or not is_instance_valid(noeud):
+			continue
+		var etat: Array = [noeud.global_transform, noeud.taille_poignees() if noeud.has_method("taille_poignees") else Vector3.ZERO]
+		nouveau[noeud.get_instance_id()] = etat
+		if _xray_etat.has(noeud.get_instance_id()) and _xray_etat[noeud.get_instance_id()] != etat:
+			bouge = true
+	_xray_etat = nouveau
+	return bouge
+
+
 func _process(_delta: float) -> void:
 	if not _xray or _xray_cercle == null or not is_instance_valid(_xray_cercle):
+		return
+	# Déplacer ou redimensionner un bloc coupe la vision rayons X (elle gênait ces gestes).
+	if _scene_choisie == null and _xray_selection_bouge():
+		_xray_regler(false)
 		return
 	if not _souris_sur_vue():
 		return

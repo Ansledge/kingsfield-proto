@@ -41,8 +41,13 @@ static func _executer(arbre: SceneTree) -> void:
             var forme := cible.call("racine_csg") as CSGBox3D
             if epaisseur > 0.0 and forme != null and forme.is_inside_tree():
                 var interieur := forme.size - Vector3.ONE * 2.0 * epaisseur
+                var transfo := forme.global_transform
+                if cible.has_method("sans_sol") and bool(cible.call("sans_sol")):
+                    # Pas de sol : le creux descend jusqu'au bas du bloc (un peu en dessous, pour ne pas avoir deux faces au même endroit).
+                    interieur.y += epaisseur + 0.05
+                    transfo = transfo * Transform3D(Basis.IDENTITY, Vector3(0.0, -(epaisseur + 0.05) * 0.5, 0.0))
                 if interieur.x > 0.1 and interieur.y > 0.1 and interieur.z > 0.1:
-                    coupes.append({"t": forme.global_transform, "taille": interieur, "cyl": false,
+                    coupes.append({"t": transfo, "taille": interieur, "cyl": false,
                             "src": cible, "interieur": true})
     # Sol auto (dalle qui couvre tout) puis fondations des blocs (colonnes pleines jusqu'au sol).
     var niveau_sol := NAN
@@ -162,7 +167,7 @@ static func _materiau_des_trous(forme: CSGShape3D) -> void:
 # Escalier automatique d'une maison : un « Escalier maison » ajouté en enfant du bloc, contre le mur du fond,
 # de l'étage creusé jusqu'au sol de l'étage du dessus. Il est enregistré dans la scène, donc tu peux le bouger à la main.
 # `taille` = taille du bloc (X, hauteur, Z), `epaisseur` = épaisseur des murs.
-static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float) -> void:
+static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float, avec_sol := true) -> void:
     if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
         return
     var racine := EditorInterface.get_edited_scene_root()
@@ -187,7 +192,7 @@ static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float) -
         longueur = nombre * float(escalier.get("profondeur_marche"))
     var largeur: float = escalier.get("largeur")
     # Contre le mur du fond (côté Z négatif), dans le coin à gauche. L'escalier monte vers ce mur.
-    escalier.position = Vector3(-interieur.x * 0.5 + largeur * 0.5, epaisseur, -interieur.z * 0.5 + longueur * 0.5)
+    escalier.position = Vector3(-interieur.x * 0.5 + largeur * 0.5, epaisseur if avec_sol else 0.0, -interieur.z * 0.5 + longueur * 0.5)
     escalier.set("aimanter", true)
     EditorInterface.mark_scene_as_unsaved()
 
@@ -203,7 +208,7 @@ static func retirer_escalier(piece: Node3D) -> void:
 
 # Porte automatique d'une maison : une « Porte maison » ajoutée en enfant du bloc, au centre du mur avant (côté Z négatif),
 # avec un trou dans le mur. Enregistrée dans la scène : tu peux la bouger à la main.
-static func ajouter_porte(piece: Node3D, taille: Vector3, epaisseur: float) -> void:
+static func ajouter_porte(piece: Node3D, taille: Vector3, epaisseur: float, avec_sol := true) -> void:
     if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
         return
     var racine := EditorInterface.get_edited_scene_root()
@@ -215,13 +220,15 @@ static func ajouter_porte(piece: Node3D, taille: Vector3, epaisseur: float) -> v
     var porte := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
     porte.name = "PorteAuto"
     var interieur := taille - Vector3.ONE * 2.0 * epaisseur
+    if not avec_sol:
+        interieur.y += epaisseur
     piece.add_child(porte)
     porte.owner = racine
     porte.set("aimanter", false)
     porte.set("largeur", clampf(minf(2.0, interieur.x - 0.4), 0.5, 6.0))
     porte.set("hauteur", clampf(minf(2.9, interieur.y - 0.1), 1.0, 8.0))
     porte.set("epaisseur_mur", epaisseur + 0.2)
-    porte.position = Vector3(0.0, epaisseur, -taille.z * 0.5 + epaisseur * 0.5)
+    porte.position = Vector3(0.0, epaisseur if avec_sol else 0.0, -taille.z * 0.5 + epaisseur * 0.5)
     porte.set("aimanter", true)
     EditorInterface.mark_scene_as_unsaved()
 
@@ -237,7 +244,7 @@ static func retirer_porte(piece: Node3D) -> void:
 
 # Fenêtres automatiques d'une maison : une « Fenêtre maison » sur chacun des 4 murs, à 1 m du sol (centrée sur les murs
 # du fond, de gauche et de droite ; sur le mur de la porte, à côté de la porte). Enregistrées dans la scène : tu peux les bouger ou les supprimer à la main.
-static func ajouter_fenetres(piece: Node3D, taille: Vector3, epaisseur: float, avec_porte := true) -> void:
+static func ajouter_fenetres(piece: Node3D, taille: Vector3, epaisseur: float, avec_porte := true, avec_sol := true) -> void:
     if not Engine.is_editor_hint() or not piece.is_inside_tree() or piece.has_meta("fantome"):
         return
     var racine := EditorInterface.get_edited_scene_root()
@@ -245,6 +252,9 @@ static func ajouter_fenetres(piece: Node3D, taille: Vector3, epaisseur: float, a
     if racine == null or scene == null:
         return
     var interieur := taille - Vector3.ONE * 2.0 * epaisseur
+    if not avec_sol:
+        interieur.y += epaisseur
+    var e_sol := epaisseur if avec_sol else 0.0
     var appui := minf(1.0, maxf(interieur.y - 1.0, 0.0))
     var haut := clampf(minf(1.4, interieur.y - appui - 0.3), 0.3, 10.0)
     # Mur de la porte (avant) : la fenêtre se met dans la moitié gauche, entre la porte et le coin.
@@ -254,10 +264,10 @@ static func ajouter_fenetres(piece: Node3D, taille: Vector3, epaisseur: float, a
     var long_avant := libre_avant * 2.0 if avec_porte else interieur.x
     # Chaque mur : nom, position, rotation (le côté +Z de la fenêtre regarde l'intérieur), longueur intérieure du mur.
     var murs := [
-        ["FenetreAuto4", Vector3(x_avant, epaisseur + appui, -taille.z * 0.5 + epaisseur * 0.5), 0.0, long_avant],
-        ["FenetreAuto1", Vector3(0.0, epaisseur + appui, taille.z * 0.5 - epaisseur * 0.5), 180.0, interieur.x],
-        ["FenetreAuto2", Vector3(-taille.x * 0.5 + epaisseur * 0.5, epaisseur + appui, 0.0), 90.0, interieur.z],
-        ["FenetreAuto3", Vector3(taille.x * 0.5 - epaisseur * 0.5, epaisseur + appui, 0.0), -90.0, interieur.z],
+        ["FenetreAuto4", Vector3(x_avant, e_sol + appui, -taille.z * 0.5 + epaisseur * 0.5), 0.0, long_avant],
+        ["FenetreAuto1", Vector3(0.0, e_sol + appui, taille.z * 0.5 - epaisseur * 0.5), 180.0, interieur.x],
+        ["FenetreAuto2", Vector3(-taille.x * 0.5 + epaisseur * 0.5, e_sol + appui, 0.0), 90.0, interieur.z],
+        ["FenetreAuto3", Vector3(taille.x * 0.5 - epaisseur * 0.5, e_sol + appui, 0.0), -90.0, interieur.z],
     ]
     for mur in murs:
         if piece.get_node_or_null(mur[0]) != null or float(mur[3]) - 0.8 < 0.3:

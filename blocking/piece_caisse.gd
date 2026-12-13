@@ -28,6 +28,25 @@ var _synchro := false
         _reconstruire()
 
 
+## Avec « Maison creuse » : décoche pour supprimer le sol de la maison. L'intérieur descend alors jusqu'au bas du bloc.
+## Utile quand le bloc est posé sur un plateau ou sur le sol : plus de marche à l'intérieur. Les escalier, porte et fenêtres automatiques descendent d'autant.
+@export var avec_sol := true:
+    set(valeur):
+        if valeur == avec_sol:
+            return
+        avec_sol = valeur
+        # Les éléments automatiques déjà posés suivent le changement de niveau du sol (sans perdre leurs réglages à la main).
+        if _pret and Engine.is_editor_hint():
+            var decalage := epaisseur_murs if valeur else -epaisseur_murs
+            for enfant in get_children():
+                var nom := String(enfant.name)
+                if enfant is Node3D and (nom == "EscalierAuto" or nom == "PorteAuto" or nom.begins_with("FenetreAuto")):
+                    (enfant as Node3D).position.y += decalage
+        _reconstruire()
+        if is_inside_tree():
+            Creusage.demander(get_tree())
+
+
 ## Coche (avec « Maison creuse ») pour ajouter automatiquement un escalier dans la maison, contre le mur du fond.
 ## Il est enfant de ce bloc : tu peux ensuite le déplacer à la main. Décocher le retire.
 @export var escalier_auto := false:
@@ -40,7 +59,7 @@ func _maj_escalier_auto() -> void:
     if not _pret or not Engine.is_editor_hint():
         return
     if escalier_auto and maison_creuse:
-        Creusage.ajouter_escalier(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs)
+        Creusage.ajouter_escalier(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs, avec_sol)
     else:
         Creusage.retirer_escalier(self)
 
@@ -57,7 +76,7 @@ func _maj_porte_auto() -> void:
     if not _pret or not Engine.is_editor_hint():
         return
     if porte_auto and maison_creuse:
-        Creusage.ajouter_porte(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs)
+        Creusage.ajouter_porte(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs, avec_sol)
     else:
         Creusage.retirer_porte(self)
 
@@ -74,7 +93,7 @@ func _maj_fenetres_auto() -> void:
     if not _pret or not Engine.is_editor_hint():
         return
     if fenetres_auto and maison_creuse:
-        Creusage.ajouter_fenetres(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs, porte_auto)
+        Creusage.ajouter_fenetres(self, Vector3(largeur, hauteur, profondeur), epaisseur_murs, porte_auto, avec_sol)
     else:
         Creusage.retirer_fenetres(self)
 
@@ -92,6 +111,11 @@ func _maj_fenetres_auto() -> void:
 # Taille de la fondation vue du dessus.
 func empreinte_fondation() -> Vector2:
     return Vector2(largeur, profondeur)
+
+
+# Vrai : la maison n'a pas de sol, son creux descend jusqu'au bas du bloc. Lu par Creusage.
+func sans_sol() -> bool:
+    return maison_creuse and not avec_sol
 
 
 # Épaisseur à creuser (0 = bloc plein). Lue par Creusage.
