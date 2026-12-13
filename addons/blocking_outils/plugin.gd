@@ -8,8 +8,8 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 6 premières sont les pièces de la macro (palette courte). Les suivantes sont repliées dans « Détails ».
-const NB_PRINCIPALES := 6
+# Les 9 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+const NB_PRINCIPALES := 9
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -17,11 +17,13 @@ const PIECES := [
 	["Toit", "res://blocking/toit.tscn"],
 	["Escalier", "res://blocking/escalier.tscn"],
 	["Rampe", "res://blocking/rampe.tscn"],
+	["Arche", "res://blocking/arche.tscn"],
+	["Passage", "res://blocking/passage.tscn"],
+	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
-	["Arche", "res://blocking/arche.tscn"],
 	["Escalier maison", "res://blocking/escalier_maison.tscn"],
 	["Conduit", "res://blocking/conduit.tscn"],
 	["Cheminée", "res://blocking/cheminee.tscn"],
@@ -30,7 +32,6 @@ const PIECES := [
 	["Maison", "res://blocking/maison.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
 	["Levier", "res://blocking/levier.tscn"],
-	["Passage", "res://blocking/passage_maison.tscn"],
 ]
 
 var _panneau: VBoxContainer
@@ -300,6 +301,8 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 		return meilleur
 	if noeud is CSGBox3D:
 		var boite := noeud as CSGBox3D
+		if boite.has_meta("eau") and _scene_choisie != null:
+			return meilleur   # en pose, on traverse l'eau : on vise le fond
 		if (boite.use_collision or boite.has_meta("selectionnable")) and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
 			# On teste le rayon dans le repère de la boite : marche aussi pour une boite penchée ou tournée.
 			var inverse := boite.global_transform.affine_inverse()
@@ -1014,8 +1017,8 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	if _nom_choisi.to_lower() == "levier" and _caler_levier(point as Vector3):
 		return
 	# Passage : il se colle à la face d'un mur et s'enfonce dedans de toute son épaisseur de trou.
-	if _nom_choisi.to_lower() == "passage" \
-			and _caler_levier(point as Vector3, float(_fantome.get("epaisseur_mur")) * 0.5 - 0.02):
+	if _nom_choisi.to_lower() == "passage" and not bool(_fantome.get("vertical")) \
+			and _caler_levier(point as Vector3, float(_fantome.get("longueur")) * 0.5 - 0.02):
 		return
 	# Le curseur tient le centre de la pièce. (Mettre CURSEUR_AU_COIN à true pour tenir le coin « haut gauche ».)
 	var decalage := Vector3.ZERO
@@ -1204,6 +1207,44 @@ func _poser() -> Node3D:
 	return piece
 
 
+# Le plateau « petit » est-il entièrement dans l'empreinte du plateau « grand » (vue de dessus) ?
+func _plateau_inclus_dans(grand: Node3D, petit: Node3D) -> bool:
+	if grand == petit:
+		return false
+	var inverse := grand.global_transform.affine_inverse()
+	var demi_l := float(petit.get("longueur")) * 0.5
+	var demi_w := float(petit.get("largeur")) * 0.5
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var coin: Vector3 = inverse * (petit.global_transform * Vector3(sx * demi_l, 0.0, sz * demi_w))
+			if absf(coin.x) > float(grand.get("longueur")) * 0.5 + 0.05 or absf(coin.z) > float(grand.get("largeur")) * 0.5 + 0.05:
+				return false
+	return true
+
+
+# Tout ce qui suit un plateau quand son dessus monte ou descend : les blocs posés dessus, les plateaux qu'il englobe
+# entièrement, et (de proche en proche) ce qui est posé sur ces plateaux.
+func _suiveurs(plateau: Node3D) -> Array:
+	var resultat: Array = []
+	var vus := {plateau: true}
+	var file: Array = [plateau]
+	var decor := plateau.get_parent()
+	while not file.is_empty() and decor != null:
+		var courant: Node3D = file.pop_front()
+		for d in (_poses_sur(courant)["poses"] as Array):
+			var bloc := d[0] as Node3D
+			if not vus.has(bloc):
+				vus[bloc] = true
+				resultat.append(bloc)
+		for enfant in decor.get_children():
+			if enfant is Node3D and not vus.has(enfant) and not enfant.has_meta("fantome") \
+					and enfant.scene_file_path.get_file() == "plateau.tscn" and _plateau_inclus_dans(courant, enfant):
+				vus[enfant] = true
+				resultat.append(enfant)
+				file.append(enfant)
+	return resultat
+
+
 # Le centre d'un bloc est-il au dessus de l'empreinte du plateau ? Marche aussi quand le plateau est tourné.
 func _centre_sur_plateau(plateau: Node3D, centre: Vector3) -> bool:
 	var local := plateau.global_transform.affine_inverse() * centre
@@ -1223,7 +1264,7 @@ func _poses_sur(plateau: Node3D) -> Dictionary:
 	var candidats: Array = []
 	for enfant in decor.get_children():
 		if enfant == plateau or not (enfant is Node3D) or enfant.has_meta("fantome") \
-				or enfant.is_in_group("blocking_sol_auto") or enfant.scene_file_path.get_file() == "plateau.tscn":
+				or enfant.is_in_group("blocking_sol_auto") or enfant.is_in_group("blocking_eau") or enfant.scene_file_path.get_file() == "plateau.tscn":
 			continue
 		var boite_variant: Variant = CREUSAGE.boite_monde(enfant, true)
 		if boite_variant == null:
@@ -1269,8 +1310,8 @@ func _noter_poses(noeud: Node3D) -> void:
 		return
 	var info := _poses_sur(noeud)
 	var origines := {}
-	for d in info["poses"]:
-		origines[d[0]] = (d[0] as Node3D).global_position
+	for bloc in _suiveurs(noeud):
+		origines[bloc] = (bloc as Node3D).global_position
 	info["origines"] = origines
 	info["t"] = maintenant
 	print("[poignees] plateau ", noeud.name, " : dessus ", info["haut"], ", blocs posés dessus : ", origines.size())
@@ -1370,14 +1411,17 @@ func _remonter_blocs(plateau: Node3D, action_commune: Object = null) -> void:
 	var candidats: Array = []
 	for enfant in decor.get_children():
 		if enfant == plateau or not (enfant is Node3D) or enfant.has_meta("fantome") \
-				or enfant.is_in_group("blocking_sol_auto") or enfant.scene_file_path.get_file() == "plateau.tscn":
+				or enfant.is_in_group("blocking_sol_auto") or enfant.is_in_group("blocking_eau"):
 			continue
+		var est_plateau_voisin: bool = enfant.scene_file_path.get_file() == "plateau.tscn"
+		if est_plateau_voisin and not _plateau_inclus_dans(plateau, enfant):
+			continue   # un plateau ne monte avec un autre que s'il est entièrement dedans
 		var boite_variant: Variant = CREUSAGE.boite_monde(enfant, true)
 		if boite_variant == null:
 			continue
 		var boite := boite_variant as AABB
 		var centre := boite.get_center()
-		if _centre_sur_plateau(plateau, centre):
+		if est_plateau_voisin or _centre_sur_plateau(plateau, centre):
 			candidats.append([enfant, boite])
 	candidats.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as AABB).position.y < (b[1] as AABB).position.y)
 	var decales: Array = []   # [noeud, boite avant, écart]

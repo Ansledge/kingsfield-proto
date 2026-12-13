@@ -286,7 +286,7 @@ static func _etendre(noeud: Node, ignorer: Node, etat: Array) -> void:
             continue
         if enfant is CSGShape3D:
             var forme := enfant as CSGShape3D
-            if forme.operation != CSGShape3D.OPERATION_UNION or not forme.is_inside_tree():
+            if forme.operation != CSGShape3D.OPERATION_UNION or not forme.is_inside_tree() or forme.has_meta("eau"):
                 continue
             var zone: AABB = forme.global_transform * _boite_locale(forme)
             etat[0] = (etat[0] as Vector2).min(Vector2(zone.position.x, zone.position.z))

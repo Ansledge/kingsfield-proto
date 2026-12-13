@@ -174,3 +174,21 @@ func _ajouter_grille(largeur_o: float, hauteur_o: float) -> void:
     barreaux.type_grille = (grille - 1) as GRILLE.TypeGrille
     barreaux.identifiant = identifiant
     _formes.add_child(barreaux)
+
+
+# Poignées de taille (lues par l'outil) : le massif de l'arche (longueur, hauteur, épaisseur),
+# ou l'ouverture elle-même quand l'arche est « sans murs » (seul le trou existe alors).
+func taille_poignees() -> Vector3:
+    if sans_murs:
+        return Vector3(ouverture_largeur, ouverture_hauteur, epaisseur)
+    return Vector3(longueur, hauteur, epaisseur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    if sans_murs:
+        ouverture_largeur = t.x
+        ouverture_hauteur = t.y
+    else:
+        longueur = t.x
+        hauteur = t.y
+    epaisseur = t.z
