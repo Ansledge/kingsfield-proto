@@ -348,37 +348,17 @@ hauteur = 9.0
 niveau = 13.0
 
 [node name="Escalier2" parent="Decor" unique_id=261988358 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(3.889087, 0, 0.69720733, 0, 0.986, 0, -3.8890877, 0, 0.6972072, 2.479899, 5.5, 2.479899)
+transform = Transform3D(3.889087, 0, 0.69720733, 0, 0.986, 0, -3.8890877, 0, 0.6972072, 2.479899, 5, 1.9798989)
 
 [node name="Escalier3" parent="Decor" unique_id=2007527909 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(2.4044006, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5.5, -1.2)
+transform = Transform3D(2.4044006, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5, -1.2)
 
 [node name="Escalier4" parent="Decor" unique_id=908328777 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(5.8412155e-07, 0, 1, 0, 1, 0, -3, 0, 1.9470718e-07, -1.1999998, 5.5, 7.0000005)
-
-[node name="Escalier5" parent="Decor" unique_id=2044456909 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 5.5, 14.2)
-largeur = 4.0
-hauteur = 2.0
+transform = Transform3D(5.8412155e-07, 0, 1, 0, 1, 0, -3, 0, 1.9470718e-07, -1.1999998, 5, 7.0000005)
 
 [node name="Escalier6" parent="Decor" unique_id=448499577 instance=ExtResource("6_mqgnn")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -25, 5.5, 6.600001)
 largeur = 8.0
-hauteur = 6.0
-
-[node name="Escalier7" parent="Decor" unique_id=348849524 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -35, 5.5, 28.400002)
-largeur = 4.0
-hauteur = 9.0
-
-[node name="Escalier8" parent="Decor" unique_id=1421630468 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.6, 10, 35.5)
-largeur = 3.0
-hauteur = 4.0
-
-[node name="Escalier9" parent="Decor" unique_id=33579907 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.6, 5.5, -14)
-largeur = 6.0
 hauteur = 6.0
 
 [node name="Rampe2" parent="Decor" unique_id=653113646 instance=ExtResource("7_v3rxa")]
@@ -917,14 +897,62 @@ niveau = 4.0
 [node name="Eau2" parent="Decor" unique_id=112340359 instance=ExtResource("11_elo8k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 52.25)
 largeur = 105.0
+hauteur = 3.75
 longueur = 4.5
 
 [node name="Eau3" parent="Decor" unique_id=1241482322 instance=ExtResource("11_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.25, -0.5, -0.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.25, 1, -0.25)
 largeur = 4.5
+hauteur = 3.75
 longueur = 100.5
 
 [node name="Eau4" parent="Decor" unique_id=1088992395 instance=ExtResource("11_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.5, -45.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1, -45.25)
 largeur = 100.5
+hauteur = 3.75
 longueur = 10.5
+
+[node name="Eau5" parent="Decor" unique_id=1403055442 instance=ExtResource("11_elo8k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.75, 1, 5)
+largeur = 5.5
+longueur = 90.0
+
+[node name="Eau6" parent="Decor" unique_id=1600386530 instance=ExtResource("11_elo8k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1, 12.75)
+largeur = 95.0
+hauteur = 3.75
+longueur = 4.5
+creuse_les_blocs = true
+creusage_au_dessus = 1.0
+
+[node name="Eau7" parent="Decor" unique_id=934668412 instance=ExtResource("11_elo8k")]
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -29.749989, 1, 24.25)
+largeur = 4.5
+hauteur = 3.75
+longueur = 18.5
+creuse_les_blocs = true
+creusage_au_dessus = 1.0
+
+[node name="Escalier7" parent="Decor" unique_id=1570937339 instance=ExtResource("6_mqgnn")]
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -35, 11, 32.3)
+largeur = 4.0
+
+[node name="Escalier8" parent="Decor" unique_id=206166338 instance=ExtResource("6_mqgnn")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.6, 14, 35)
+hauteur = 4.0
+
+[node name="Escalier9" parent="Decor" unique_id=2142074249 instance=ExtResource("6_mqgnn")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.3, 8, -14)
+largeur = 6.0
+
+[node name="Escalier5" parent="Decor" unique_id=1231808676 instance=ExtResource("6_mqgnn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 5, 14.2)
+largeur = 4.0
+hauteur = 2.0
+
+[node name="Passage3" parent="Decor" unique_id=245200521 instance=ExtResource("10_cm77s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 5, 30.5)
+format = 6
+largeur = 12.5
+hauteur = 5.0
+longueur = 6.0

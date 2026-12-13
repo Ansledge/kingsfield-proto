@@ -144,10 +144,14 @@ func _aimanter() -> void:
     cible.y = roundf(position.y / pas) * pas
     var s := sin(rotation.y)
     var c := cos(rotation.y)
+    # Le long du mur : on cale le centre. Dans l'épaisseur du mur : on cale la face de la pièce sur la grille.
+    var demi_long := longueur * 0.5
     if absf(s) > 0.99:
         cible.z = roundf(position.z / pas) * pas
+        cible.x = roundf((position.x - demi_long) / pas) * pas + demi_long
     elif absf(c) > 0.99:
         cible.x = roundf(position.x / pas) * pas
+        cible.z = roundf((position.z - demi_long) / pas) * pas + demi_long
     if not position.is_equal_approx(cible):
         _occupe = true
         position = cible

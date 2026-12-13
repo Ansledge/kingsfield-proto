@@ -20,6 +20,10 @@ static func _executer(arbre: SceneTree) -> void:
     _demande = false
     if arbre == null or not is_instance_valid(arbre):
         return
+    # Les pièces d'eau « au niveau du sol » se calent d'abord, pour que leurs trous soient au bon endroit.
+    for eau in arbre.get_nodes_in_group("blocking_eau"):
+        if eau.has_method("ajuster_niveau"):
+            eau.call("ajuster_niveau")
     var coupes: Array = []
     for passage in arbre.get_nodes_in_group("blocking_percage"):
         if passage is Node3D and passage.is_inside_tree() and passage.is_visible_in_tree() \
@@ -110,8 +114,9 @@ static func _creuser(forme: CSGShape3D, coupes: Array, cible: Node) -> void:
             continue   # entièrement dans la maison (meuble, cloison) : on le garde, seul ce qui dépasse est coupé
         utiles.append(c)
         cle += str(t) + str(taille) + str(c["cyl"]) + ";"
-    # Rien n'a changé depuis la dernière fois : on ne touche à rien.
+    # Rien n'a changé depuis la dernière fois : on ne touche à rien (sauf le matériau des faces creusées, qui suit le bloc).
     if forme.has_meta("creusage_cle") and forme.get_meta("creusage_cle") == cle:
+        _materiau_des_trous(forme)
         return
     forme.set_meta("creusage_cle", cle)
     var anciens: Array[Node] = []
@@ -140,6 +145,18 @@ static func _creuser(forme: CSGShape3D, coupes: Array, cible: Node) -> void:
         forme.add_child(trou)   # pas de propriétaire : jamais enregistré dans la scène
         trou.global_transform = c["t"]
         numero += 1
+    _materiau_des_trous(forme)
+
+
+# Les faces creusées prennent le matériau du trou : on lui donne celui du bloc, avec sa couleur et son quadrillage.
+static func _materiau_des_trous(forme: CSGShape3D) -> void:
+    var materiau: Variant = forme.get("material")
+    if materiau == null:
+        materiau = preload("res://blocking/mat_mur.tres")
+    for enfant in forme.get_children():
+        if String(enfant.name).begins_with("Trou") and enfant is CSGShape3D and "material" in enfant:
+            if enfant.get("material") != materiau:
+                enfant.set("material", materiau)
 
 
 # Escalier automatique d'une maison : un « Escalier maison » ajouté en enfant du bloc, contre le mur du fond,

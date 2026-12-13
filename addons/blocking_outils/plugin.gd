@@ -35,6 +35,7 @@ const PIECES := [
 ]
 
 var _panneau: VBoxContainer
+var _defilement: ScrollContainer
 var _aide: Label
 var _statut: Label
 var _groupe := ButtonGroup.new()
@@ -47,6 +48,19 @@ var _toit_quart := 0   # toit calé sur un bloc : quarts de tour choisis avec R 
 var _toit_point := Vector3.ZERO
 var _dernier_point := Vector3.ZERO
 var _boite_touchee: Node = null
+var _boite_eau: CSGBox3D = null   # meilleure boite d'eau touchée par le rayon (à part des autres blocs)
+var _t_eau := INF
+# Vision rayons X : les blocs de la première couche autour de la souris deviennent transparents.
+const XRAY_ALPHA := 0.12   # opacité d'un bloc rendu transparent
+var _xray_materiaux := {}   # matériau d'origine -> sa version transparente
+var _xray := false
+var _xray_rayon := 140.0   # rayon du cercle, en pixels
+var _xray_fantomes := {}   # bloc devenu transparent -> liste de [forme, matériau d'origine]
+var _xray_clic := false    # vrai : les blocs transparents sont ignorés (on clique à travers)
+var _xray_cercle: Control
+var _xray_bouton: Button
+var _xray_temps := 0
+var _xray_derniere := Vector4(INF, INF, INF, INF)
 var _preset_valeur := -1   # preset choisi avec T (-1 = celui par défaut de la pièce)
 var _preset_nom := ""
 var _modele := {}   # réglages copiés par la pipette (Ctrl + clic sur une pièce)
@@ -153,6 +167,31 @@ func _enter_tree() -> void:
 	nettoyer.tooltip_text = "Recale sur le pas d'aimantation (0,1 m au minimum) les pièces sélectionnées, ou toutes les pièces si rien n'est sélectionné."
 	nettoyer.pressed.connect(_arrondir_pieces)
 	_panneau.add_child(nettoyer)
+	_xray_bouton = Button.new()
+	_xray_bouton.text = "Vision rayons X (touche X)"
+	_xray_bouton.toggle_mode = true
+	_xray_bouton.tooltip_text = "Rend transparente la première couche de blocs autour de la souris, pour voir et cliquer à l'intérieur. X pour activer ou couper."
+	_xray_bouton.toggled.connect(_xray_regler)
+	_panneau.add_child(_xray_bouton)
+	var ligne_xray := HBoxContainer.new()
+	_panneau.add_child(ligne_xray)
+	var titre_xray := Label.new()
+	titre_xray.text = "Taille du cercle"
+	ligne_xray.add_child(titre_xray)
+	var curseur_xray := HSlider.new()
+	curseur_xray.min_value = 40.0
+	curseur_xray.max_value = 400.0
+	curseur_xray.step = 10.0
+	var enregistre_xray: Variant = EditorInterface.get_editor_settings().get_project_metadata("blocking_outils", "xray_rayon", 140.0)
+	_xray_rayon = clampf(float(enregistre_xray), 40.0, 400.0)
+	curseur_xray.value = _xray_rayon
+	curseur_xray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	curseur_xray.custom_minimum_size = Vector2(80, 0)
+	curseur_xray.value_changed.connect(func(v: float) -> void:
+		_xray_rayon = v
+		EditorInterface.get_editor_settings().set_project_metadata("blocking_outils", "xray_rayon", v))
+	ligne_xray.add_child(curseur_xray)
+	scene_changed.connect(func(_r: Node) -> void: _xray_fantomes.clear())
 	var enregistre: Variant = EditorInterface.get_editor_settings().get_project_metadata("blocking_outils", "mode_pas", 2)
 	_mode_pas = clampi(int(enregistre), 0, MODES_PAS.size() - 1)
 	_choisir_pas(_mode_pas)
@@ -186,7 +225,13 @@ func _enter_tree() -> void:
 		bouton.toggled.connect(_bouton_change.bind(p[0], p[1]))
 		(grille if i < NB_PRINCIPALES else grille_details).add_child(bouton)
 		_boutons_pieces.append(bouton)
-	add_control_to_dock(DOCK_SLOT_LEFT_UL, _panneau)
+	# Le panneau est dans une zone qui défile : un ascenseur apparaît quand les boutons dépassent.
+	_panneau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defilement = ScrollContainer.new()
+	_defilement.name = "Pièces"
+	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defilement.add_child(_panneau)
+	add_control_to_dock(DOCK_SLOT_LEFT_UL, _defilement)
 	_poignees = POIGNEES.new()
 	_poignees.editeur = self
 	add_node_3d_gizmo_plugin(_poignees)
@@ -208,9 +253,11 @@ func _exit_tree() -> void:
 	if Engine.has_meta("blocking_pas"):
 		Engine.remove_meta("blocking_pas")
 	_supprimer_fantome()
-	if _panneau != null:
-		remove_control_from_docks(_panneau)
-		_panneau.queue_free()
+	_xray_regler(false)
+	if _defilement != null:
+		remove_control_from_docks(_defilement)
+		_defilement.queue_free()
+		_defilement = null
 		_panneau = null
 
 
@@ -296,13 +343,52 @@ func _rayon_boite(origine: Vector3, direction: Vector3, zone: AABB) -> float:
 	return t_min
 
 
+# Clic sur de l'eau : choisit entre l'eau et le bloc touché par le même rayon (pour que le bloc reste facile à cliquer).
+# - Rien d'autre touché, ou seulement le Sol auto : l'eau.
+# - Bloc dans la zone creusée par l'eau (si « Creuser les blocs ») : l'eau.
+# - Bloc plongé dans l'eau (sous la surface) : le bloc.
+# - Sinon : le plus proche des deux.
+func _eau_gagne(t_bloc: float, origine: Vector3, direction: Vector3) -> bool:
+	if t_bloc == INF or _boite_touchee == null:
+		return true
+	var n: Node = _boite_touchee
+	while n != null:
+		if n.is_in_group("blocking_sol_auto"):
+			return true
+		n = n.get_parent()
+	var piece_eau: Node = _boite_eau.get_parent()
+	while piece_eau != null and not piece_eau.is_in_group("blocking_eau"):
+		piece_eau = piece_eau.get_parent()
+	var point := origine + direction * t_bloc
+	var local := _boite_eau.global_transform.affine_inverse() * point
+	var taille := _boite_eau.size
+	var zone := AABB(-taille * 0.5, taille).grow(0.02)
+	if piece_eau != null and bool(piece_eau.get("creuse_les_blocs")):
+		var plus := float(piece_eau.get("creusage_au_dessus"))
+		zone = AABB(-taille * 0.5, Vector3(taille.x, taille.y + plus, taille.z)).grow(0.02)
+		if zone.has_point(local):
+			return true
+	elif zone.has_point(local):
+		return false
+	return _t_eau < t_bloc
+
+
 func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur: float) -> float:
 	if noeud == _fantome:
 		return meilleur
 	if noeud is CSGBox3D:
 		var boite := noeud as CSGBox3D
-		if boite.has_meta("eau") and _scene_choisie != null:
-			return meilleur   # en pose, on traverse l'eau : on vise le fond
+		if _xray_clic and _xray_fantomes.has(_xray_racine(boite)):
+			return meilleur   # bloc transparent : on clique à travers
+		if boite.has_meta("eau"):
+			# L'eau est gardée à part : en pose on la traverse, en sélection elle ne passe devant un bloc que si c'est voulu.
+			if _scene_choisie == null and boite.is_visible_in_tree():
+				var inv := boite.global_transform.affine_inverse()
+				var t_eau := _rayon_boite(inv * origine, inv.basis * direction, AABB(-boite.size * 0.5, boite.size))
+				if t_eau >= 0.0 and t_eau < _t_eau:
+					_t_eau = t_eau
+					_boite_eau = boite
+			return meilleur
 		if (boite.use_collision or boite.has_meta("selectionnable")) and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
 			# On teste le rayon dans le repère de la boite : marche aussi pour une boite penchée ou tournée.
 			var inverse := boite.global_transform.affine_inverse()
@@ -1035,6 +1121,12 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		_fantome.call("_aimanter")
 	if est_plateau:
 		_fantome.global_position.y = _y_support   # le plateau repose exactement sur le sol ou sur le plateau visé
+	# Eau « au niveau du sol » : le fantôme se cale sur le dessus du Sol auto.
+	if _nom_choisi.to_lower() == "eau" and bool(_fantome.get("au_niveau_du_sol")):
+		for enfant in decor.get_children():
+			if enfant.is_in_group("blocking_sol_auto") and not enfant.has_meta("fantome"):
+				_fantome.global_position.y = float(enfant.call("niveau_sol"))
+				break
 
 
 # Toit : vise-t-on le dessus d'un bloc ? Si oui le fantôme prend l'aire de ce dessus et s'y pose (renvoie vrai).
@@ -1080,6 +1172,25 @@ func _caler_toit(point: Vector3) -> bool:
 	return false
 
 
+# Dessus du bloc le plus haut qui se trouve sous ce point (vu du dessus) sans dépasser « haut_max ». Sinon « defaut ».
+func _niveau_sous(noeud: Node, point: Vector3, haut_max: float, defaut: float) -> float:
+	var meilleur := defaut
+	if noeud == null or noeud == _fantome:
+		return meilleur
+	if noeud is CSGBox3D:
+		var b := noeud as CSGBox3D
+		if b.name != "Fondation" and not b.has_meta("eau") and b.operation == CSGShape3D.OPERATION_UNION \
+				and b.is_visible_in_tree() and b.global_basis.y.y > 0.999 and (b.use_collision or b.has_meta("selectionnable")):
+			var local := b.global_transform.affine_inverse() * point
+			var demi := b.size * 0.5
+			var dessus := b.global_position.y + demi.y
+			if absf(local.x) <= demi.x and absf(local.z) <= demi.z and dessus <= haut_max and dessus > meilleur:
+				meilleur = dessus
+	for enfant in noeud.get_children():
+		meilleur = _niveau_sous(enfant, point, haut_max, meilleur)
+	return meilleur
+
+
 # Escalier / rampe : vise-t-on la face verticale d'un bloc haut ? Si oui la pièce se pose au sol, face au mur, et sa hauteur
 # devient celle du bloc : elle arrive pile en haut. Le long du mur, elle suit le curseur (calé sur le pas d'aimantation).
 func _caler_escalier(point: Vector3) -> bool:
@@ -1103,8 +1214,12 @@ func _caler_escalier(point: Vector3) -> bool:
 				var demi_face := demi.x if sur_x else demi.z
 				if not _fantome.has_meta("esc_orig"):
 					_fantome.set_meta("esc_orig", _fantome.get("hauteur"))
+				var haut_mur := boite.global_position.y + demi.y
 				var bas := boite.global_position.y - demi.y
-				var hauteur_voulue := boite.size.y
+				# Au pied du mur, un autre bloc plus bas (ex. un plateau voisin) sert de départ : l'escalier ne monte que la différence.
+				var pied_sonde := boite.global_position + normale * (demi_face + 0.25) + tangente * (point - boite.global_position).dot(tangente)
+				bas = maxf(bas, _niveau_sous(EditorInterface.get_edited_scene_root(), pied_sonde, haut_mur - 0.25, bas))
+				var hauteur_voulue := haut_mur - bas
 				if _nom_choisi.to_lower() == "rampe":
 					hauteur_voulue = maxf(0.25, snappedf(hauteur_voulue, 0.25))
 				_fantome.set("hauteur", clampf(hauteur_voulue, 0.5, 100.0))
@@ -1196,8 +1311,8 @@ func _poser() -> Node3D:
 		piece.set("aimanter", false)
 	piece.global_rotation.y = _fantome.global_rotation.y
 	piece.global_position = _fantome.global_position
-	if toit_cale or est_plateau:
-		piece.set("aimanter", true)
+	if toit_cale or est_plateau or _fantome.has_meta("auto_escalier"):
+		piece.set("aimanter", true)   # posée au bon endroit, puis l'aimantation reprend quand on la déplace
 	if est_plateau:
 		_remonter_blocs(piece)
 	# La pièce posée devient la sélection (visible dans la liste Scène et dans l'Inspecteur).
@@ -1722,6 +1837,13 @@ func _input(event: InputEvent) -> void:
 			_pas_suivant()
 			get_viewport().set_input_as_handled()
 			return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X \
+			and not (event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed):
+		var focus_x := get_viewport().gui_get_focus_owner()
+		if not (focus_x is LineEdit or focus_x is TextEdit) and _souris_sur_vue():
+			_xray_regler(not _xray)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and _scene_choisie == null \
 			and (event.keycode == KEY_KP_ADD or event.keycode == KEY_PLUS or event.unicode == 43) \
 			and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
@@ -1768,7 +1890,22 @@ func _input(event: InputEvent) -> void:
 	if racine == null:
 		return
 	_boite_touchee = null
-	var t := _meilleur_rayon(racine, camera.project_ray_origin(ecran), camera.project_ray_normal(ecran), INF)
+	_boite_eau = null
+	_t_eau = INF
+	var rayon_o := camera.project_ray_origin(ecran)
+	var rayon_d := camera.project_ray_normal(ecran)
+	_xray_clic = _xray
+	var t := _meilleur_rayon(racine, rayon_o, rayon_d, INF)
+	_xray_clic = false
+	if t == INF and _xray and not _xray_fantomes.is_empty():
+		# Rien derrière la couche transparente : on prend la couche elle-même.
+		_boite_touchee = null
+		_boite_eau = null
+		_t_eau = INF
+		t = _meilleur_rayon(racine, rayon_o, rayon_d, INF)
+	if _boite_eau != null and _eau_gagne(t, rayon_o, rayon_d):
+		_boite_touchee = _boite_eau
+		t = _t_eau
 	var piece: Node = null
 	if t != INF and _boite_touchee != null:
 		piece = _boite_touchee
@@ -1801,6 +1938,164 @@ func _input(event: InputEvent) -> void:
 	_lasso_debut = ecran
 	_lasso_piece = piece
 	_lasso_maj = false
+
+
+# ---- Vision rayons X -------------------------------------------------------------------------------------------
+
+# Le bloc « entier » (racine de la forme) auquel appartient une boite : c'est lui qu'on rend transparent.
+func _xray_racine(boite: Node) -> Node:
+	var n: Node = boite
+	while n.get_parent() is CSGShape3D:
+		n = n.get_parent()
+	return n
+
+
+func _xray_regler(actif: bool) -> void:
+	_xray = actif
+	if _xray_bouton != null and is_instance_valid(_xray_bouton):
+		_xray_bouton.set_pressed_no_signal(actif)
+	set_process(actif)
+	if actif:
+		if _xray_cercle == null or not is_instance_valid(_xray_cercle):
+			var vue := EditorInterface.get_editor_viewport_3d(0)
+			var hote := vue.get_parent().get_parent() as Control
+			if hote != null:
+				_xray_cercle = Control.new()
+				_xray_cercle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				hote.add_child(_xray_cercle)
+				_xray_cercle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				_xray_cercle.draw.connect(_xray_dessiner)
+		_xray_derniere = Vector4(INF, INF, INF, INF)
+	else:
+		_xray_restaurer()
+		if _xray_cercle != null and is_instance_valid(_xray_cercle):
+			_xray_cercle.queue_free()
+		_xray_cercle = null
+
+
+func _xray_dessiner() -> void:
+	if _xray_cercle == null or not _souris_sur_vue():
+		return
+	var vue := EditorInterface.get_editor_viewport_3d(0)
+	var conteneur := vue.get_parent() as Control
+	var echelle := Vector2(vue.size) / conteneur.size
+	var centre := _xray_cercle.get_local_mouse_position()
+	_xray_cercle.draw_arc(centre, _xray_rayon / echelle.x, 0.0, TAU, 72, Color(1, 1, 1, 0.55), 1.5, true)
+
+
+func _xray_restaurer() -> void:
+	for bloc in _xray_fantomes.keys():
+		_xray_rendre_opaque(bloc)
+	_xray_fantomes.clear()
+
+
+# Oublie les blocs supprimés ou reconstruits entre temps (ex. après un redimensionnement).
+func _xray_purger() -> void:
+	for bloc in _xray_fantomes.keys():
+		if not is_instance_valid(bloc):
+			_xray_fantomes.erase(bloc)
+
+
+# Toutes les formes d'un bloc qui ont un matériau (la racine et ses enfants).
+func _xray_formes(noeud: Node, liste: Array) -> void:
+	if noeud is CSGShape3D and "material" in noeud:
+		liste.append(noeud)
+	for enfant in noeud.get_children():
+		_xray_formes(enfant, liste)
+
+
+func _xray_materiau_clair(original: Material) -> Material:
+	if _xray_materiaux.has(original) and is_instance_valid(_xray_materiaux[original]):
+		return _xray_materiaux[original]
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var couleur := Color(0.7, 0.7, 0.7)
+	if original is StandardMaterial3D:
+		couleur = (original as StandardMaterial3D).albedo_color
+	couleur.a = XRAY_ALPHA
+	m.albedo_color = couleur
+	_xray_materiaux[original] = m
+	return m
+
+
+func _xray_rendre_clair(bloc: Node) -> void:
+	var formes: Array = []
+	_xray_formes(bloc, formes)
+	var sauvegarde: Array = []
+	for forme in formes:
+		sauvegarde.append([forme, forme.material])
+		forme.material = _xray_materiau_clair(forme.material)
+	_xray_fantomes[bloc] = sauvegarde
+
+
+func _xray_rendre_opaque(bloc: Variant) -> void:
+	if not _xray_fantomes.has(bloc):
+		return
+	for paire in _xray_fantomes[bloc]:
+		if is_instance_valid(paire[0]):
+			paire[0].material = paire[1]
+
+
+# Avant l'enregistrement de la scène : on remet tout opaque pour ne rien écrire de transparent dans le fichier.
+func _save_external_data() -> void:
+	_xray_restaurer()
+	_xray_derniere = Vector4(INF, INF, INF, INF)
+
+
+func _process(_delta: float) -> void:
+	if not _xray or _xray_cercle == null or not is_instance_valid(_xray_cercle):
+		return
+	if not _souris_sur_vue():
+		return
+	var maintenant := Time.get_ticks_msec()
+	if maintenant - _xray_temps < 50:
+		return
+	var vue := EditorInterface.get_editor_viewport_3d(0)
+	var camera := vue.get_camera_3d()
+	var racine := EditorInterface.get_edited_scene_root()
+	if camera == null or racine == null:
+		return
+	var ecran := _ecran_depuis(get_viewport().get_mouse_position())
+	var signature := Vector4(ecran.x, ecran.y, camera.global_position.x + camera.global_position.y + camera.global_position.z, camera.global_basis.z.x + camera.global_basis.z.y * 3.0)
+	_xray_cercle.queue_redraw()
+	_xray_purger()
+	if signature == _xray_derniere:
+		return
+	_xray_derniere = signature
+	_xray_temps = maintenant
+	# Plusieurs rayons dans le cercle : la première boite touchée par chacun devient transparente.
+	var points: Array[Vector2] = [Vector2.ZERO]
+	for i in range(8):
+		points.append(Vector2.from_angle(i * TAU / 8.0) * _xray_rayon)
+		points.append(Vector2.from_angle((i + 0.5) * TAU / 8.0) * _xray_rayon * 0.5)
+	var nouveaux := {}
+	_xray_clic = false
+	for decalage in points:
+		var p: Vector2 = ecran + decalage
+		_boite_touchee = null
+		_boite_eau = null
+		_t_eau = INF
+		var t := _meilleur_rayon(racine, camera.project_ray_origin(p), camera.project_ray_normal(p), INF)
+		if t == INF or _boite_touchee == null:
+			continue
+		var bloc := _xray_racine(_boite_touchee)
+		var sol := false
+		var n: Node = bloc
+		while n != null:
+			if n.is_in_group("blocking_sol_auto"):
+				sol = true
+				break
+			n = n.get_parent()
+		if not sol:
+			nouveaux[bloc] = true
+	_boite_touchee = null
+	for bloc in _xray_fantomes.keys():
+		if not nouveaux.has(bloc):
+			_xray_rendre_opaque(bloc)
+			_xray_fantomes.erase(bloc)
+	for bloc in nouveaux.keys():
+		if not _xray_fantomes.has(bloc):
+			_xray_rendre_clair(bloc)
 
 
 func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
