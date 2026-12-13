@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://blocking/arche.tscn" id="9_o0uxi"]
 [ext_resource type="PackedScene" path="res://blocking/passage.tscn" id="10_cm77s"]
 [ext_resource type="PackedScene" path="res://blocking/eau.tscn" id="11_elo8k"]
+[ext_resource type="PackedScene" path="res://blocking/pont.tscn" id="12_834l0"]
 [ext_resource type="PackedScene" path="res://blocking/sol_auto.tscn" id="15_r8by4"]
 
 [sub_resource type="Environment" id="Environment_ville"]
@@ -31,7 +32,7 @@ environment = SubResource("Environment_ville")
 script = ExtResource("2_horloge")
 
 [node name="Joueur" parent="." unique_id=801552217 instance=ExtResource("1_joueur")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.862965, 6.5, 13.708813)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.862965, 6.5, 31.102066)
 possede_epee = true
 possede_couteau = true
 possede_arbalete = true
@@ -923,7 +924,7 @@ largeur = 95.0
 hauteur = 3.75
 longueur = 4.5
 creuse_les_blocs = true
-creusage_au_dessus = 1.0
+creusage_au_dessus = 0.5
 
 [node name="Eau7" parent="Decor" unique_id=934668412 instance=ExtResource("11_elo8k")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -29.749989, 1, 24.25)
@@ -956,3 +957,8 @@ format = 6
 largeur = 12.5
 hauteur = 5.0
 longueur = 6.0
+
+[node name="Pont2" parent="Decor" unique_id=2012637957 instance=ExtResource("12_834l0")]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 8.500001, 4.7, 12.75)
+format = 3
+longueur = 4.5

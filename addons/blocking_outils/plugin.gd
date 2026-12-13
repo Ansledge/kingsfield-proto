@@ -9,7 +9,7 @@ extends EditorPlugin
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
 # Les 9 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
-const NB_PRINCIPALES := 9
+const NB_PRINCIPALES := 10
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -19,6 +19,7 @@ const PIECES := [
 	["Rampe", "res://blocking/rampe.tscn"],
 	["Arche", "res://blocking/arche.tscn"],
 	["Passage", "res://blocking/passage.tscn"],
+	["Pont", "res://blocking/pont.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
@@ -392,7 +393,12 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 		if (boite.use_collision or boite.has_meta("selectionnable")) and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
 			# On teste le rayon dans le repère de la boite : marche aussi pour une boite penchée ou tournée.
 			var inverse := boite.global_transform.affine_inverse()
-			var t := _rayon_boite(inverse * origine, inverse.basis * direction, AABB(-boite.size * 0.5, boite.size))
+			var zone := AABB(-boite.size * 0.5, boite.size)
+			if _scene_choisie == null and boite.has_meta("selection_large"):
+				# Pièce fine (pont) : zone de clic élargie pour la sélectionner facilement.
+				var marge: Vector3 = boite.get_meta("selection_large")
+				zone = AABB(-(boite.size * 0.5 + marge), boite.size + marge * 2.0)
+			var t := _rayon_boite(inverse * origine, inverse.basis * direction, zone)
 			if t >= 0.0 and t < meilleur:
 				meilleur = t
 				_boite_touchee = boite
@@ -1099,6 +1105,9 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	# Escalier / rampe : si on vise la face d'un mur, ils se posent au pied du mur et montent jusqu'en haut du bloc.
 	if _nom_choisi.to_lower() in ["escalier", "rampe"] and _caler_escalier(point as Vector3):
 		return
+	# Pont : si on vise le dessus d'un bloc près d'un rebord, il s'y accroche et rejoint le rebord d'en face.
+	if _nom_choisi.to_lower() == "pont" and _caler_pont(point as Vector3):
+		return
 	# Levier : si on vise la face d'un mur, il se colle dessus, tourné vers l'extérieur.
 	if _nom_choisi.to_lower() == "levier" and _caler_levier(point as Vector3):
 		return
@@ -1127,6 +1136,193 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 			if enfant.is_in_group("blocking_sol_auto") and not enfant.has_meta("fantome"):
 				_fantome.global_position.y = float(enfant.call("niveau_sol"))
 				break
+
+
+# Pont : vise-t-on le dessus d'un bloc près d'un rebord (bord du bloc ou bord d'un creusage) ? Si oui le pont part de
+# ce rebord, perpendiculairement, et prend la longueur et le dénivelé qui le font arriver au rebord d'en face (renvoie vrai).
+# Rien en face (à moins de PONT_PORTEE_MAX m) : il garde sa longueur normale, à plat.
+const PONT_PRES_DU_REBORD := 1.5
+const PONT_PORTEE_MAX := 30.0
+const PONT_DENIVELE_MAX := 8.0
+
+
+func _pont_exclu(boite: CSGBox3D) -> bool:
+	if boite.name == "Fondation" or boite.has_meta("eau") or boite.global_basis.y.y < 0.999:
+		return true
+	var n: Node = boite
+	while n != null:
+		if n.is_in_group("blocking_sol_auto") or n.is_in_group("blocking_eau"):
+			return true
+		n = n.get_parent()
+	return false
+
+
+# Liste des blocs droits de la scène, avec leurs creusages (volumes « Trou »), pour savoir où il y a du plein.
+func _pont_collecter(noeud: Node, liste: Array) -> void:
+	if noeud == _fantome:
+		return
+	if noeud is CSGBox3D:
+		var b := noeud as CSGBox3D
+		if (b.use_collision or b.has_meta("selectionnable")) and b.operation == CSGShape3D.OPERATION_UNION \
+				and b.is_visible_in_tree() and not _pont_exclu(b):
+			var demi := b.size * 0.5
+			var trous: Array = []
+			for e in b.get_children():
+				if String(e.name).begins_with("Trou"):
+					if e is CSGBox3D:
+						trous.append([(e as CSGBox3D).global_transform.affine_inverse(), (e as CSGBox3D).size * 0.5, false])
+					elif e is CSGCylinder3D:
+						var r := (e as CSGCylinder3D).radius
+						trous.append([(e as CSGCylinder3D).global_transform.affine_inverse(), Vector3(r, (e as CSGCylinder3D).height * 0.5, r), true])
+			liste.append({"inv": b.global_transform.affine_inverse(), "demi": demi, "top": (b.global_transform * Vector3(0.0, demi.y, 0.0)).y, "trous": trous})
+	for enfant in noeud.get_children():
+		_pont_collecter(enfant, liste)
+
+
+# Hauteur du dessus plein le plus haut sous ce point (vu du dessus), ou NAN s'il n'y a rien.
+# strict : seulement un dessus à la hauteur haut_ref. Sinon : tout dessus à moins de PONT_DENIVELE_MAX.
+func _pont_plein(blocs: Array, p: Vector3, haut_ref: float, strict: bool) -> float:
+	var meilleur := NAN
+	for bl in blocs:
+		var top: float = bl["top"]
+		if strict:
+			if absf(top - haut_ref) > 0.03:
+				continue
+		elif absf(top - haut_ref) > PONT_DENIVELE_MAX:
+			continue
+		if not is_nan(meilleur) and top <= meilleur:
+			continue
+		var point := Vector3(p.x, top, p.z)
+		var l: Vector3 = (bl["inv"] as Transform3D) * point
+		var demi: Vector3 = bl["demi"]
+		if absf(l.x) > demi.x or absf(l.z) > demi.z:
+			continue
+		var creuse := false
+		for tr in bl["trous"]:
+			var lt: Vector3 = (tr[0] as Transform3D) * point
+			var th: Vector3 = tr[1]
+			if absf(lt.y) > th.y + 0.02:
+				continue
+			if bool(tr[2]):
+				creuse = Vector2(lt.x, lt.z).length() < th.x - 0.001
+			else:
+				creuse = absf(lt.x) < th.x - 0.001 and absf(lt.z) < th.z - 0.001
+			if creuse:
+				break
+		if not creuse:
+			meilleur = top
+	return meilleur
+
+
+# Cherche, dans les 4 directions, le rebord le plus proche du point visé. Renvoie [point du rebord côté plein, direction du pont]
+# ou un tableau vide. Le point visé peut être sur du plein (rebord devant lui) ou dans un creusage (rebord à côté).
+func _pont_rebord(blocs: Array, p: Vector3, haut: float, axes: Array) -> Array:
+	var sur_plein := not is_nan(_pont_plein(blocs, p, haut, true))
+	var meilleur: Array = []
+	var meilleur_t := INF
+	for axe in axes:
+		var d: Vector3 = axe
+		var t := 0.0
+		var trouve := false
+		while t < PONT_PRES_DU_REBORD:
+			t += 0.1
+			var plein := not is_nan(_pont_plein(blocs, p + d * t, haut, true))
+			if plein != sur_plein:
+				trouve = true
+				break
+		if not trouve or t >= meilleur_t:
+			continue
+		# Affine la position du rebord entre t - 0.1 et t.
+		var bas := t - 0.1
+		var haut_t := t
+		for i in range(7):
+			var milieu := (bas + haut_t) * 0.5
+			var plein_m := not is_nan(_pont_plein(blocs, p + d * milieu, haut, true))
+			if plein_m == sur_plein:
+				bas = milieu
+			else:
+				haut_t = milieu
+		meilleur_t = t
+		if sur_plein:
+			meilleur = [p + d * bas, d]       # le plein s'arrête là, le pont part vers l'extérieur
+		else:
+			meilleur = [p + d * haut_t, -d]   # le plein commence là, le pont part vers le creusage
+	return meilleur
+
+
+func _caler_pont(point: Vector3) -> bool:
+	var boite := _boite_touchee as CSGBox3D
+	if boite != null and is_instance_valid(boite) and boite.is_inside_tree() and not _pont_exclu(boite):
+		var local := boite.global_transform.affine_inverse() * point
+		var demi := boite.size * 0.5
+		if absf(local.y - demi.y) < 0.03:
+			var haut := (boite.global_transform * Vector3(0.0, demi.y, 0.0)).y
+			var blocs: Array = []
+			_pont_collecter(EditorInterface.get_edited_scene_root(), blocs)
+			var axes := [boite.global_basis.x.normalized(), -boite.global_basis.x.normalized(), boite.global_basis.z.normalized(), -boite.global_basis.z.normalized()]
+			var rebord := _pont_rebord(blocs, point, haut, axes)
+			if not rebord.is_empty():
+				var depart: Vector3 = rebord[0]
+				var sens: Vector3 = (rebord[1] as Vector3)
+				sens.y = 0.0
+				sens = sens.normalized()
+				if not _fantome.has_meta("pont_orig"):
+					_fantome.set_meta("pont_orig", [_fantome.get("longueur"), _fantome.get("denivele")])
+				var origine: Array = _fantome.get_meta("pont_orig")
+				var epaisseur := float(_fantome.get("epaisseur"))
+				# Le long du rebord, le pont se cale sur le pas d'aimantation (si le rebord est aligné sur les axes).
+				var pas := float(Engine.get_meta("blocking_pas", 0.5))
+				if pas > 0.0:
+					var cale := depart
+					if absf(sens.x) > 0.99:
+						cale.z = snappedf(depart.z, pas)
+					elif absf(sens.z) > 0.99:
+						cale.x = snappedf(depart.x, pas)
+					if not is_nan(_pont_plein(blocs, cale - sens * 0.02, haut, true)):
+						depart = cale
+				depart.y = haut
+				# Le rebord d'en face : on traverse un vide, puis le premier plein rencontré.
+				var longueur := float(origine[0])
+				var denivele := 0.0
+				var en_vide := false
+				var t := 0.0
+				while t < PONT_PORTEE_MAX:
+					t += 0.25
+					var hauteur_ici := _pont_plein(blocs, depart + sens * t, haut, false)
+					if is_nan(hauteur_ici):
+						en_vide = true
+						continue
+					if not en_vide:
+						break   # pas de vide devant le rebord : rien à relier
+					var bas_t := t - 0.25
+					var haut_t := t
+					for i in range(7):
+						var milieu := (bas_t + haut_t) * 0.5
+						if is_nan(_pont_plein(blocs, depart + sens * milieu, haut, false)):
+							bas_t = milieu
+						else:
+							haut_t = milieu
+					longueur = snappedf(haut_t, 0.01)
+					denivele = snappedf(_pont_plein(blocs, depart + sens * haut_t, haut, false) - haut, 0.01)
+					break
+				longueur = clampf(longueur, 0.5, 100.0)
+				if not is_equal_approx(float(_fantome.get("longueur")), longueur):
+					_fantome.set("longueur", longueur)
+				if not is_equal_approx(float(_fantome.get("denivele")), denivele):
+					_fantome.set("denivele", denivele)
+				_fantome.global_rotation.y = atan2(sens.x, sens.z)
+				_fantome.global_position = Vector3(depart.x, haut - epaisseur, depart.z) + sens * (longueur * 0.5)
+				_fantome.set_meta("auto_pont", true)
+				return true
+	if _fantome.has_meta("auto_pont"):
+		var avant: Array = _fantome.get_meta("pont_orig", [])
+		if avant.size() == 2:
+			_fantome.set("longueur", avant[0])
+			_fantome.set("denivele", avant[1])
+		_fantome.remove_meta("auto_pont")
+		_fantome.remove_meta("pont_orig")
+		_fantome.global_rotation.y = _lacet
+	return false
 
 
 # Toit : vise-t-on le dessus d'un bloc ? Si oui le fantôme prend l'aire de ce dessus et s'y pose (renvoie vrai).
@@ -1302,6 +1498,11 @@ func _poser() -> Node3D:
 		piece.set("aimanter", false)
 		piece.set("largeur", _fantome.get("largeur"))
 		piece.set("longueur", _fantome.get("longueur"))
+	if _fantome.has_meta("auto_pont"):
+		# Pont accroché à un rebord : même longueur et même dénivelé que le fantôme.
+		piece.set("aimanter", false)
+		piece.set("longueur", _fantome.get("longueur"))
+		piece.set("denivele", _fantome.get("denivele"))
 	if _fantome.has_meta("auto_escalier"):
 		# Escalier / rampe calés sur un mur : même hauteur que le fantôme, sans aimantation qui les décollerait du mur.
 		piece.set("aimanter", false)
@@ -1311,7 +1512,7 @@ func _poser() -> Node3D:
 		piece.set("aimanter", false)
 	piece.global_rotation.y = _fantome.global_rotation.y
 	piece.global_position = _fantome.global_position
-	if toit_cale or est_plateau or _fantome.has_meta("auto_escalier"):
+	if toit_cale or est_plateau or _fantome.has_meta("auto_escalier") or _fantome.has_meta("auto_pont"):
 		piece.set("aimanter", true)   # posée au bon endroit, puis l'aimantation reprend quand on la déplace
 	if est_plateau:
 		_remonter_blocs(piece)
