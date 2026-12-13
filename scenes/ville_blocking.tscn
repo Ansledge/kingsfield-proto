@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://blocking/fenetre_maison.tscn" id="11_hf5o7"]
 [ext_resource type="PackedScene" path="res://blocking/pont.tscn" id="12_834l0"]
 [ext_resource type="PackedScene" path="res://blocking/sol_auto.tscn" id="15_r8by4"]
+[ext_resource type="PackedScene" path="res://blocking/echelle.tscn" id="16_r8by4"]
 
 [sub_resource type="Environment" id="Environment_ville"]
 background_mode = 1
@@ -1102,3 +1103,6 @@ hauteur = 6.0
 longueur = 1.2
 vertical = true
 avec_murs = true
+
+[node name="Echelle2" parent="Decor" unique_id=1797979508 instance=ExtResource("16_r8by4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 5, 41.65)

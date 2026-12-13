@@ -8,9 +8,9 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 12 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Les 13 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
 # Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
-const NB_PRINCIPALES := 12
+const NB_PRINCIPALES := 13
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -23,6 +23,7 @@ const PIECES := [
 	["Conduit", "res://blocking/passage.tscn", 4],
 	["Cheminée", "res://blocking/passage.tscn", 5],
 	["Pont", "res://blocking/pont.tscn"],
+	["Échelle", "res://blocking/echelle.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
