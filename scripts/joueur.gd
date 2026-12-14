@@ -587,6 +587,18 @@ var _planeur_actif := false
 var _image_eau := -100  # dernière image où une zone d'eau a signalé le joueur
 var _surface_eau := 0.0  # hauteur de la surface de cette eau
 var _nage := false
+# Échelle : echelle.gd prévient le joueur à chaque image où il est dans sa zone. Il décide lui-même de s'accrocher.
+var _sur_echelle := false
+var _echelle: Node3D = null
+var _image_echelle := -100
+var _delai_echelle := 0.0   # après avoir lâché une échelle, pas de réaccrochage tout de suite
+var _echelle_par_le_haut := false
+var _sens_echelle := 1.0   # 1 : avancer monte (face à l'échelle), -1 : avancer descend (dos à l'échelle)
+var _stick_echelle := false   # le stick est tenu : le sens est gardé tant qu'on ne le relâche pas
+var _sortie_echelle := -1.0   # >= 0 : on passe le sommet de l'échelle
+var _depart_sortie_echelle := Vector3.ZERO
+var _cible_sortie_echelle := Vector3.ZERO
+const DUREE_SORTIE_ECHELLE := 0.45
 var _saut_sortie_eau := false  # vrai entre le saut de sortie de l'eau et l'atterrissage
 var _temps_saut_eau := 0.0  # après un saut hors de l'eau, la nage est coupée un court instant
 var _vitesse_planeur := 0.0
@@ -1245,12 +1257,12 @@ func _mettre_a_jour_accroupi(delta: float) -> void:
 	if Input.is_action_just_pressed(&"accroupi_manette"):
 		_accroupi_manette = not _accroupi_manette
 	# Accroché au mur ou en train de se hisser : on ne peut pas être accroupi.
-	if _accroche or (_temps_hissage >= 0.0 and not _hissage_accroupi):
+	if _accroche or _sur_echelle or (_temps_hissage >= 0.0 and not _hissage_accroupi):
 		_accroupi_manette = false
 	# Hissage dans un passage trop bas pour être debout : on se baisse tout seul, sans tenir la touche.
 	var hissage_bas := _temps_hissage >= 0.0 and _hissage_bas
 	var veut := (Input.is_action_pressed(&"s_accroupir") or _accroupi_manette or hissage_bas) \
-			and not _accroche and (_temps_hissage < 0.0 or _hissage_accroupi)
+			and not _accroche and not _sur_echelle and (_temps_hissage < 0.0 or _hissage_accroupi)
 	if veut:
 		_accroupi = true
 	elif _accroupi:
@@ -1268,7 +1280,7 @@ func _mettre_a_jour_accroupi(delta: float) -> void:
 # Se pencher : on maintient Y (Alt au clavier) et on pousse le stick gauche vers la gauche, la droite ou le haut.
 # Seule la caméra bouge (le corps reste caché, les ennemis ne te repèrent pas pour ça). Un mur arrête la tête.
 func _mettre_a_jour_penche(delta: float) -> void:
-	var autorise := _etat == Etat.REPOS and is_on_floor() \
+	var autorise := _etat == Etat.REPOS and is_on_floor() and not _sur_echelle \
 			and not _accroche and _temps_hissage < 0.0 and not _grappin_actif \
 			and _temps_glissade < 0.0 and _temps_esquive < 0.0
 	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
@@ -1559,6 +1571,11 @@ func _physics_process(delta: float) -> void:
 		_deplacer_grappin(delta)
 		return
 
+	# Sur une échelle : on monte et on descend, le reste du déplacement à pied est ignoré.
+	if _mettre_a_jour_echelle(delta):
+		move_and_slide()
+		return
+
 	# Accroché à un mur : on grimpe, la marche normale est ignorée (pas de couteau planté sous l'eau).
 	if not _nage and _mettre_a_jour_escalade(delta):
 		move_and_slide()
@@ -1818,7 +1835,7 @@ func _mettre_a_jour_planeur(delta: float) -> void:
 	var utilise_un_outil := _tension > 0.0 or _vise_grappin or _grappin_vol or _grappin_actif \
 			or (possede_couteau and Input.is_action_pressed(&"accrocher"))
 	if _planeur_actif:
-		if au_sol or endurance <= 0.0 or _accroche or _temps_hissage >= 0.0 or _temps_esquive >= 0.0 or utilise_un_outil or y_appuye:
+		if au_sol or endurance <= 0.0 or _accroche or _sur_echelle or _temps_hissage >= 0.0 or _temps_esquive >= 0.0 or utilise_un_outil or y_appuye:
 			_planeur_actif = false
 			return
 		_depenser_endurance(cout_planeur * delta)
@@ -1853,7 +1870,7 @@ func _mettre_a_jour_planeur(delta: float) -> void:
 				var pas := deg_to_rad(virage_planeur) * delta
 				_direction_planeur = _direction_planeur.rotated(Vector3.UP, clampf(ecart, -pas, pas))
 	elif possede_planeur and y_appuye and not au_sol and not _nage and _etat == Etat.REPOS and _temps_esquive < 0.0 \
-			and not _accroche and _temps_hissage < 0.0 and not utilise_un_outil and endurance >= endurance_min_planeur:
+			and not _accroche and not _sur_echelle and _temps_hissage < 0.0 and not utilise_un_outil and endurance >= endurance_min_planeur:
 		_planeur_actif = true
 		_etait_dans_courant = false
 		# On garde l'élan qu'on avait (limité à la vitesse maximale). À l'arrêt, on part droit devant.
@@ -1877,12 +1894,140 @@ func dans_eau(surface_y: float) -> void:
 	_surface_eau = surface_y
 
 
+# --- Échelle : on s'accroche en avançant vers elle, on monte en avançant et on descend en reculant, à la vitesse de marche. ---
+
+# Appelé par une échelle à chaque image où le joueur est dans sa zone.
+func dans_echelle(echelle: Node3D) -> void:
+	_echelle = echelle
+	_image_echelle = Engine.get_physics_frames()
+
+
+func _quitter_echelle(delai: float) -> void:
+	_sur_echelle = false
+	_sortie_echelle = -1.0
+	_delai_echelle = delai
+
+
+# Renvoie true tant qu'on est sur l'échelle (dans ce cas, le déplacement normal est ignoré).
+func _mettre_a_jour_echelle(delta: float) -> bool:
+	if _delai_echelle > 0.0:
+		_delai_echelle -= delta
+	# Passage du sommet : on glisse jusqu'au bord, au dessus du rebord.
+	if _sortie_echelle >= 0.0:
+		_sortie_echelle += delta
+		var avancement := clampf(_sortie_echelle / DUREE_SORTIE_ECHELLE, 0.0, 1.0)
+		global_position = _depart_sortie_echelle.lerp(_cible_sortie_echelle, smoothstep(0.0, 1.0, avancement))
+		velocity = Vector3.ZERO
+		if avancement >= 1.0:
+			_quitter_echelle(0.4)
+		return true
+	var en_contact := _echelle != null and is_instance_valid(_echelle) and Engine.get_physics_frames() - _image_echelle <= 3
+	var entree := Input.get_vector(&"gauche", &"droite", &"avancer", &"reculer")
+	if not _sur_echelle:
+		if not en_contact or _delai_echelle > 0.0 or _nage or _accroche or _temps_hissage >= 0.0 or _grappin_actif \
+				or _grappin_vol or _vise_grappin or _tension > 0.0 or _etat != Etat.REPOS or _temps_esquive >= 0.0 \
+				or _temps_glissade >= 0.0 or _temps_changement >= 0.0 or lecture_active:
+			return false
+		var vers := global_transform.basis * Vector3(entree.x, 0.0, entree.y)
+		var devant: Vector3 = _echelle.global_transform.basis.z   # le côté d'où on monte
+		devant.y = 0.0
+		devant = devant.normalized()
+		var local := _echelle.to_local(global_position)
+		var longueur := float(_echelle.get("longueur"))
+		var pieds := local.y - hauteur_debout * 0.5
+		if local.z > 0.0:
+			# Devant l'échelle : on avance vers elle.
+			if vers.dot(-devant) < 0.3 or pieds > longueur - 0.4:
+				return false
+			_echelle_par_le_haut = false
+		else:
+			# Derrière le sommet : on avance vers le vide, du côté de l'échelle.
+			if vers.dot(devant) < 0.3 or pieds < longueur - 0.6:
+				return false
+			_echelle_par_le_haut = true
+		_sur_echelle = true
+		_stick_echelle = false
+		velocity = Vector3.ZERO
+		_planeur_actif = false
+		_course_manette = false
+		_temps_glissade = -1.0
+		_double_saut_fait = false
+		_attaque_memorisee = false
+	# Sur l'échelle.
+	if not en_contact or _etat != Etat.REPOS or _nage or lecture_active:
+		_quitter_echelle(0.3)
+		return false
+	var devant_echelle: Vector3 = _echelle.global_transform.basis.z
+	devant_echelle.y = 0.0
+	devant_echelle = devant_echelle.normalized()
+	var local_joueur := _echelle.to_local(global_position)
+	var longueur_echelle := float(_echelle.get("longueur"))
+	var pieds_joueur := local_joueur.y - hauteur_debout * 0.5
+	# Sens de la montée : décidé à chaque nouvel appui sur le stick, d'après le regard.
+	# Face à l'échelle, avancer monte. Dos à l'échelle, avancer descend. De côté, le sens précédent est gardé.
+	if absf(entree.y) <= 0.05:
+		_stick_echelle = false
+	elif not _stick_echelle:
+		_stick_echelle = true
+		var regard := -global_transform.basis.z
+		regard.y = 0.0
+		var face := regard.normalized().dot(-devant_echelle)
+		if face > 0.2:
+			_sens_echelle = 1.0
+		elif face < -0.2:
+			_sens_echelle = -1.0
+	var monte := -entree.y * _sens_echelle   # positif : on veut monter
+	# Lâcher en sautant : on est repoussé loin de l'échelle et un peu vers le haut.
+	if Input.is_action_just_pressed(&"sauter"):
+		velocity = devant_echelle * 3.0 + Vector3.UP * vitesse_saut * 0.6
+		_quitter_echelle(0.4)
+		return false
+	# Lâcher en esquivant : le code normal de l'esquive prend le relais.
+	if Input.is_action_just_pressed(&"esquiver") and possede_bottes and endurance > 0.0:
+		_quitter_echelle(0.3)
+		return false
+	# Descendre tout en bas : on quitte l'échelle en touchant le sol (pas depuis le toit, où l'on est aussi « au sol »).
+	if is_on_floor() and monte < -0.1 and pieds_joueur < 0.5:
+		_quitter_echelle(0.3)
+		return false
+	# Avancer au sommet : on se hisse par dessus le rebord (là où l'échelle finit).
+	if pieds_joueur >= longueur_echelle - 0.05 and monte > 0.1 and not _echelle_par_le_haut:
+		_depart_sortie_echelle = global_position
+		_cible_sortie_echelle = _echelle.to_global(Vector3(0.0, longueur_echelle + hauteur_debout * 0.5 + 0.02, -0.5))
+		_sortie_echelle = 0.0
+		velocity = Vector3.ZERO
+		return true
+	# On reste collé à l'échelle, au milieu d'elle.
+	var point := _echelle.to_global(Vector3(0.0, local_joueur.y, 0.5))
+	var vers_point := point - global_position
+	vers_point.y = 0.0
+	var ecart := vers_point.length()
+	var horizontal := vers_point * 12.0
+	horizontal = horizontal.limit_length(4.0)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	# On ne monte qu'une fois en place (en arrivant par le haut, on passe d'abord par dessus le rebord).
+	if ecart > 0.12:
+		velocity.y = 0.0
+	elif absf(entree.y) > 0.05:
+		velocity.y = monte * vitesse_marche_reelle
+	else:
+		velocity.y = 0.0
+	# Arrivé par le haut : on ne remonte pas au dessus du sommet, il faut d'abord descendre un peu.
+	if _echelle_par_le_haut:
+		if pieds_joueur < longueur_echelle - 0.3:
+			_echelle_par_le_haut = false
+		elif velocity.y > 0.0:
+			velocity.y = 0.0
+	return true
+
+
 func _mettre_a_jour_etat_nage(delta: float) -> void:
 	if _temps_saut_eau > 0.0:
 		_temps_saut_eau -= delta
 	var dans_zone := Engine.get_physics_frames() - _image_eau <= 2
 	_nage = dans_zone and _temps_saut_eau <= 0.0 and _temps_hissage < 0.0 and not _grappin_actif \
-			and not _accroche and global_position.y < _surface_eau + flottaison_nage + 0.15
+			and not _accroche and not _sur_echelle and global_position.y < _surface_eau + flottaison_nage + 0.15
 	# Après le saut de sortie de l'eau : A maintenu + stick vers un rebord accessible = hissage, comme dans l'eau.
 	if _saut_sortie_eau:
 		if _nage or is_on_floor() or _accroche:
@@ -2744,7 +2889,7 @@ func _mettre_a_jour_arc(delta: float) -> void:
 		_temps_recharge_fleche = 0.0
 	_hud.mettre_a_jour_fleches(_fleches, fleches_max, _temps_recharge_fleche / delai_recharge_fleche_reel)
 	# On peut bander et tirer accroché au mur (l'arbalète se tient d'une main).
-	var libre := _etat == Etat.REPOS and _temps_esquive < 0.0 and _temps_hissage < 0.0
+	var libre := _etat == Etat.REPOS and _temps_esquive < 0.0 and _temps_hissage < 0.0 and not _sur_echelle
 
 	# Changer d'arme : seulement au repos et sans arc bandé. L'arme en main descend hors de
 	# l'écran, puis la nouvelle remonte.
@@ -2945,7 +3090,7 @@ func _mettre_a_jour_grappin(delta: float) -> void:
 		_vise_grappin = false
 		return
 	# On peut sortir le grappin pendant une esquive (au sol ou en l'air).
-	var libre := _etat == Etat.REPOS and _temps_hissage < 0.0
+	var libre := _etat == Etat.REPOS and _temps_hissage < 0.0 and not _sur_echelle
 	if _vise_grappin:
 		if not libre or _tension > 0.0:
 			_vise_grappin = false
@@ -3268,6 +3413,10 @@ func _poser_arc() -> void:
 # Un simple clic frappe avec la force de base. Impossible à annuler.
 
 func _mettre_a_jour_coup(delta: float) -> void:
+	# Sur une échelle : pas d'arme.
+	if _sur_echelle:
+		_attaque_memorisee = false
+		return
 	# Avec l'arc en main, le clic sert à bander l'arc, pas à frapper.
 	if (_arc_equipe or _temps_changement >= 0.0) and _etat == Etat.REPOS:
 		_attaque_memorisee = false

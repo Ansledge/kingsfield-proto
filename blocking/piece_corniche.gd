@@ -3,7 +3,7 @@ extends "res://blocking/piece_base.gd"
 
 
 func _init() -> void:
-    decoupable = true
+    decoupable = false   # les trous des maisons et des passages ne la coupent pas
     rotation_tous_axes = true   # la corniche peut être inclinée sur tous les axes
 
 # Corniche : une étroite saillie le long d'une façade, pour marcher en hauteur ou atteindre un rebord.
@@ -34,3 +34,14 @@ func _empreinte() -> Vector2:
 
 func _construire() -> void:
     _boite(_formes, "Dalle", Vector3(0.0, epaisseur * 0.5, 0.0), Vector3(longueur, epaisseur, profondeur), MAT_MUR)
+
+
+# Poignées de taille (lues par l'outil) : longueur, épaisseur, profondeur.
+func taille_poignees() -> Vector3:
+    return Vector3(longueur, epaisseur, profondeur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    longueur = t.x
+    epaisseur = t.y
+    profondeur = t.z

@@ -8,9 +8,9 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 13 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Les 14 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
 # Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
-const NB_PRINCIPALES := 13
+const NB_PRINCIPALES := 14
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -24,13 +24,13 @@ const PIECES := [
 	["Cheminée", "res://blocking/passage.tscn", 5],
 	["Pont", "res://blocking/pont.tscn"],
 	["Échelle", "res://blocking/echelle.tscn"],
+	["Corniche", "res://blocking/corniche.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
 	["Escalier maison", "res://blocking/escalier_maison.tscn"],
-	["Corniche", "res://blocking/corniche.tscn"],
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Maison", "res://blocking/maison.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
@@ -347,6 +347,66 @@ func _rayon_boite(origine: Vector3, direction: Vector3, zone: AABB) -> float:
 	return t_min
 
 
+# Intervalle [entrée, sortie] du rayon dans une boite (x = entrée, y = sortie, peut être négatif). Vide : x > y.
+func _intervalle_boite(origine: Vector3, direction: Vector3, zone: AABB) -> Vector2:
+	var t_min := -INF
+	var t_max := INF
+	for axe in 3:
+		var o := origine[axe]
+		var d := direction[axe]
+		var debut := zone.position[axe]
+		var fin := zone.end[axe]
+		if absf(d) < 0.00001:
+			if o < debut or o > fin:
+				return Vector2(INF, -INF)
+		else:
+			var t1 := (debut - o) / d
+			var t2 := (fin - o) / d
+			if t1 > t2:
+				var tmp := t1
+				t1 = t2
+				t2 = tmp
+			t_min = maxf(t_min, t1)
+			t_max = minf(t_max, t2)
+			if t_min > t_max:
+				return Vector2(INF, -INF)
+	return Vector2(t_min, t_max)
+
+
+# Premier point plein du rayon dans un bloc creusé : on saute les creux (enfants « Trou »). -1 s'il n'y a que du vide.
+func _t_hors_trous(boite: CSGBox3D, origine: Vector3, direction: Vector3, t_entree: float, t_sortie: float) -> float:
+	var trous: Array[Vector2] = []
+	for enfant in boite.get_children():
+		if not String(enfant.name).begins_with("Trou") or not (enfant is CSGShape3D) or not enfant.is_inside_tree():
+			continue
+		var taille := Vector3.ZERO
+		if enfant is CSGBox3D:
+			taille = (enfant as CSGBox3D).size
+		elif enfant is CSGCylinder3D:
+			var cylindre := enfant as CSGCylinder3D
+			taille = Vector3(cylindre.radius * 2.0, cylindre.height, cylindre.radius * 2.0)
+		else:
+			continue
+		var inv := (enfant as Node3D).global_transform.affine_inverse()
+		var intervalle := _intervalle_boite(inv * origine, inv.basis * direction, AABB(-taille * 0.5, taille))
+		if intervalle.x <= intervalle.y:
+			trous.append(intervalle)
+	if trous.is_empty():
+		return t_entree
+	var courant := t_entree
+	for _i in range(trous.size() + 1):
+		var dedans := false
+		for intervalle in trous:
+			if intervalle.x <= courant + 0.0005 and courant < intervalle.y - 0.0005:
+				courant = intervalle.y
+				dedans = true
+		if not dedans:
+			break
+	if courant >= t_sortie - 0.0005:
+		return -1.0
+	return courant
+
+
 # Clic sur de l'eau : choisit entre l'eau et le bloc touché par le même rayon (pour que le bloc reste facile à cliquer).
 # - Rien d'autre touché, ou seulement le Sol auto : l'eau.
 # - Bloc dans la zone creusée par l'eau (si « Creuser les blocs ») : l'eau.
@@ -402,6 +462,10 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 				var marge: Vector3 = boite.get_meta("selection_large")
 				zone = AABB(-(boite.size * 0.5 + marge), boite.size + marge * 2.0)
 			var t := _rayon_boite(inverse * origine, inverse.basis * direction, zone)
+			if t >= 0.0:
+				# Bloc creusé (maison, passage, fenêtre...) : le rayon traverse les creux et touche le vrai plein, même vu de l'intérieur.
+				var sortie := _intervalle_boite(inverse * origine, inverse.basis * direction, zone).y
+				t = _t_hors_trous(boite, origine, direction, t, sortie)
 			if t >= 0.0 and t < meilleur:
 				meilleur = t
 				_boite_touchee = boite
