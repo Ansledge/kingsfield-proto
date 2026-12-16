@@ -32,6 +32,7 @@ const PIECES := [
 	["Cloison", "res://blocking/cloison.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
+	["Arbre", "res://blocking/arbre.tscn"],
 	["Levier", "res://blocking/levier.tscn"],
 ]
 

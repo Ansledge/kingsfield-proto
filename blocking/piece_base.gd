@@ -40,8 +40,25 @@ func _ready() -> void:
         set_notify_transform(true)
 
 
+var _lot := false
+var _lot_demande := false
+
+
+# Poignées : change plusieurs tailles d'un coup, avec une seule reconstruction à la fin (au lieu d'une par taille).
+func fixer_taille_poignees_en_lot(t: Vector3) -> void:
+    _lot = true
+    _lot_demande = false
+    call("fixer_taille_poignees", t)
+    _lot = false
+    if _lot_demande:
+        _reconstruire()
+
+
 func _reconstruire() -> void:
     if not _pret or _occupe:
+        return
+    if _lot:
+        _lot_demande = true
         return
     _occupe = true
     var ancien := get_node_or_null("Formes")
@@ -208,6 +225,11 @@ func _aimanter_dans_mur(epaisseur_piece: float) -> void:
         _occupe = false
 
 
+# Hauteur calée sur la grille. À remplacer si une autre partie de la pièce doit tomber sur la grille (dessus d'un pont).
+func _caler_y(y: float, pas: float) -> float:
+    return roundf(y / pas) * pas
+
+
 func _aimanter() -> void:
     var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
     if pas <= 0.0:
@@ -235,7 +257,7 @@ func _aimanter() -> void:
     demi = Vector2(cos_a * demi.x + sin_a * demi.y, sin_a * demi.x + cos_a * demi.y)   # emprise vue du dessus
     var coin := Vector2(position.x, position.z) - demi
     coin = (coin / pas).round() * pas
-    var position_cible := Vector3(coin.x + demi.x, roundf(position.y / pas) * pas, coin.y + demi.y)
+    var position_cible := Vector3(coin.x + demi.x, _caler_y(position.y, pas), coin.y + demi.y)
     # On n'écrit que si quelque chose change, sinon l'éditeur croit que la pièce bouge sans arrêt.
     if not rotation_degrees.is_equal_approx(rotation_cible):
         rotation_degrees = rotation_cible

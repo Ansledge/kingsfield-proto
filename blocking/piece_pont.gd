@@ -62,17 +62,8 @@ func _construire() -> void:
 
 
 # Le dessus du pont (pas sa base) se cale sur la grille : il reste à fleur du rebord qu'il rejoint.
-func _aimanter() -> void:
-    var dessus := position.y + epaisseur
-    super()
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
-    if pas <= 0.0:
-        return
-    var cible := roundf(dessus / pas) * pas - epaisseur
-    if not is_equal_approx(position.y, cible):
-        _occupe = true
-        position.y = cible
-        _occupe = false
+func _caler_y(y: float, pas: float) -> float:
+    return roundf((y + epaisseur) / pas) * pas - epaisseur
 
 
 # Poignées de taille (lues par l'outil) : largeur, épaisseur, longueur.

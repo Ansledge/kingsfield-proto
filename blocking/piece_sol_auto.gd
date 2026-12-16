@@ -53,6 +53,20 @@ var _synchro := false
 		_reconstruire()
 
 
+## Murs invisibles tout autour du sol : le joueur ne peut pas sortir de la carte ni tomber dans le vide.
+## Ils suivent le bord du sol (marge comprise). Ils n'existent que pour les collisions, on ne les voit jamais.
+@export var murs_limites := true:
+	set(valeur):
+		murs_limites = valeur
+		_redemander()
+
+## Hauteur des murs invisibles au dessus du sol.
+@export_range(2.0, 200.0, 1.0, "suffix:m") var hauteur_murs := 30.0:
+	set(valeur):
+		hauteur_murs = valeur
+		_redemander()
+
+
 func _redemander() -> void:
 	if is_inside_tree():
 		Creusage.demander(get_tree())
@@ -107,3 +121,46 @@ func recalculer() -> void:
 		forme.global_position = centre
 	if not forme.global_rotation.is_equal_approx(Vector3.ZERO):
 		forme.global_rotation = Vector3.ZERO
+	_maj_murs_limites(rect)
+
+
+const EPAISSEUR_MUR_LIMITE := 2.0
+
+
+# Quatre murs invisibles (collision seulement) posés juste à l'extérieur du bord du sol. Jamais enregistrés dans la scène.
+func _maj_murs_limites(rect: Rect2) -> void:
+	var corps := get_node_or_null("MursLimites") as StaticBody3D
+	if not murs_limites:
+		if corps != null:
+			remove_child(corps)
+			corps.queue_free()
+		return
+	if corps == null:
+		corps = StaticBody3D.new()
+		corps.name = "MursLimites"
+		add_child(corps)
+		for i in range(4):
+			var forme_mur := CollisionShape3D.new()
+			forme_mur.name = "Mur" + str(i)
+			forme_mur.shape = BoxShape3D.new()
+			corps.add_child(forme_mur)
+	corps.global_transform = Transform3D.IDENTITY   # les positions ci-dessous sont dans le monde
+	var e := EPAISSEUR_MUR_LIMITE
+	var bas := global_position.y - 2.0
+	var haut := global_position.y + epaisseur + hauteur_murs
+	var h := haut - bas
+	var cy := bas + h * 0.5
+	var centre := rect.get_center()
+	var tailles := [Vector3(e, h, rect.size.y + 2.0 * e), Vector3(e, h, rect.size.y + 2.0 * e),
+			Vector3(rect.size.x, h, e), Vector3(rect.size.x, h, e)]
+	var positions := [Vector3(rect.end.x + e * 0.5, cy, centre.y), Vector3(rect.position.x - e * 0.5, cy, centre.y),
+			Vector3(centre.x, cy, rect.end.y + e * 0.5), Vector3(centre.x, cy, rect.position.y - e * 0.5)]
+	for i in range(4):
+		var forme_mur := corps.get_node_or_null("Mur" + str(i)) as CollisionShape3D
+		if forme_mur == null:
+			continue
+		var boite_mur := forme_mur.shape as BoxShape3D
+		if not boite_mur.size.is_equal_approx(tailles[i]):
+			boite_mur.size = tailles[i]
+		if not forme_mur.position.is_equal_approx(positions[i]):
+			forme_mur.position = positions[i]

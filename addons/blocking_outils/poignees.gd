@@ -112,8 +112,15 @@ func _set_handle(gizmo: EditorNode3DGizmo, id: int, _secondaire: bool, camera: C
 	var deplacement := Vector3.ZERO
 	if axe != 1:
 		deplacement = direction * ecart * 0.5
-	noeud.call("fixer_taille_poignees", taille)
-	noeud.global_position = t0.origin + deplacement
+	# Rien n'a changé depuis le dernier mouvement de souris (la taille se cale sur la grille) : on ne reconstruit pas.
+	var position_voulue := t0.origin + deplacement
+	if taille.is_equal_approx(noeud.call("taille_poignees")) and noeud.global_position.is_equal_approx(position_voulue):
+		return
+	if noeud.has_method("fixer_taille_poignees_en_lot"):
+		noeud.call("fixer_taille_poignees_en_lot", taille)
+	else:
+		noeud.call("fixer_taille_poignees", taille)
+	noeud.global_position = position_voulue
 	noeud.update_gizmos()
 	if axe == 1:
 		editeur.call("_suivre_direct", noeud)

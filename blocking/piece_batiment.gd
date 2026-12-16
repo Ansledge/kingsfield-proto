@@ -31,6 +31,11 @@ func _init() -> void:
     gabarit = Gabarit.PERSONNALISE   # la hauteur vient du format, pas du menu des caisses
 
 
+# Le bâtiment, lui, reste creusé par les passages (portes, fenêtres, arches...).
+func ignore_les_passages() -> bool:
+    return false
+
+
 func _validate_property(propriete: Dictionary) -> void:
     if propriete["name"] == "gabarit":
         propriete["usage"] = PROPERTY_USAGE_STORAGE   # menu des caisses caché : le format le remplace

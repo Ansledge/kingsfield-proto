@@ -118,13 +118,19 @@ func sans_sol() -> bool:
     return maison_creuse and not avec_sol
 
 
+# Vrai : les passages (portes, fenêtres, arches, conduits, eau...) ne creusent pas ce bloc. Lue par Creusage.
+# Une simple caisse n'est pas creusée. Une caisse transformée en maison l'est (pour ses portes et ses fenêtres).
+func ignore_les_passages() -> bool:
+    return not maison_creuse
+
+
 # Épaisseur à creuser (0 = bloc plein). Lue par Creusage.
 func epaisseur_creux() -> float:
     return epaisseur_murs if maison_creuse else 0.0
 
-## Remplit la hauteur. Petite = 0,5 m, Moyenne = 1 m (se saute facilement), Grande = 1,5 m (limite du saut),
+## Cubes tout faits (même taille dans les 3 sens). Petite = 0,5 m, Moyenne = 1 m (se saute facilement), Grande = 1,5 m (limite du saut),
 ## Haute = 2 m, Très haute = 2,5 m (se hisse facilement), Énorme = 3 m (limite du hissage),
-## Infranchissable = 3,5 m (impossible sans aide). Si tu changes la hauteur à la main, ce menu passe en Personnalisé.
+## Infranchissable = 3,5 m (impossible sans aide). Si tu changes une taille à la main (poignées), ce menu passe en Personnalisé.
 @export var gabarit := Gabarit.MOYENNE:
     set(valeur):
         gabarit = valeur
@@ -136,26 +142,26 @@ func epaisseur_creux() -> float:
 @export_range(0.25, 100.0, 0.25, "suffix:m") var largeur := 1.0:
     set(valeur):
         largeur = valeur
+        _sortir_du_gabarit(valeur)
         _reconstruire()
 
 ## Profondeur, dans le sens de l'axe bleu (Z).
 @export_range(0.25, 100.0, 0.25, "suffix:m") var profondeur := 1.0:
     set(valeur):
         profondeur = valeur
+        _sortir_du_gabarit(valeur)
         _reconstruire()
 
 ## Hauteur, de la base vers le haut.
 @export_range(0.25, 100.0, 0.25, "suffix:m") var hauteur := 1.0:
     set(valeur):
         hauteur = valeur
-        if _pret and not _synchro and gabarit != Gabarit.PERSONNALISE \
-                and not is_equal_approx(valeur, _hauteur_du_gabarit()):
-            gabarit = Gabarit.PERSONNALISE
+        _sortir_du_gabarit(valeur)
         _reconstruire()
 
 
 func _ready() -> void:
-    # Si le menu a été réglé avant que la pièce soit prête (palette, pipette), on remplit la hauteur maintenant.
+    # Si le menu a été réglé avant que la pièce soit prête (palette, pipette), on remplit la taille maintenant.
     _appliquer_gabarit()
     super()
 
@@ -170,8 +176,17 @@ func _appliquer_gabarit() -> void:
     var h := _hauteur_du_gabarit()
     if h > 0.0:
         _synchro = true
+        largeur = h
+        profondeur = h
         hauteur = h
         _synchro = false
+
+
+# Une taille changée à la main (poignées, inspecteur) : le menu passe en Personnalisé.
+func _sortir_du_gabarit(valeur: float) -> void:
+    if _pret and not _synchro and gabarit != Gabarit.PERSONNALISE \
+            and not is_equal_approx(valeur, _hauteur_du_gabarit()):
+        gabarit = Gabarit.PERSONNALISE
 
 
 func _empreinte() -> Vector2:

@@ -7,17 +7,24 @@ extends RefCounted
 # Le calcul est demandé de partout mais fait une seule fois, juste après, pour ne rien reconstruire pendant un mouvement.
 
 static var _demande := false
+static var _dernier := 0   # moment (ms) du dernier calcul
+const INTERVALLE_MS := 120   # pendant un geste continu (poignées, déplacement), au plus un calcul par intervalle
 
 
 static func demander(arbre: SceneTree) -> void:
     if _demande or arbre == null:
         return
     _demande = true
-    _executer.call_deferred(arbre)
+    var attente := INTERVALLE_MS - (Time.get_ticks_msec() - _dernier)
+    if attente > 10:
+        arbre.create_timer(attente / 1000.0).timeout.connect(_executer.bind(arbre))
+    else:
+        _executer.call_deferred(arbre)
 
 
 static func _executer(arbre: SceneTree) -> void:
     _demande = false
+    _dernier = Time.get_ticks_msec()
     if arbre == null or not is_instance_valid(arbre):
         return
     # Les pièces d'eau « au niveau du sol » se calent d'abord, pour que leurs trous soient au bon endroit.
@@ -107,9 +114,12 @@ static func _creuser(forme: CSGShape3D, coupes: Array, cible: Node) -> void:
     var zone: AABB = forme.global_transform * locale
     var utiles: Array = []
     var cle := str(forme.global_transform) + str(locale) + ";"
+    var ignore_passages := cible.has_method("ignore_les_passages") and bool(cible.call("ignore_les_passages"))
     for c in coupes:
         if c["src"] == cible and not c["interieur"]:
             continue   # une pièce ne se perce pas elle-même
+        if ignore_passages and not c["interieur"]:
+            continue   # une simple caisse n'est pas creusée par les passages
         if c["interieur"] and "garde_dans_maison" in cible and bool(cible.get("garde_dans_maison")):
             continue   # cloison : le creux de la maison ne la coupe pas (les passages, oui)
         if c["interieur"] and "sans_murs" in cible:
