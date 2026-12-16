@@ -33,6 +33,45 @@ var _zone: Area3D = null
         _reconstruire()
 
 
+## Coche pour ajouter un passage qui creuse le sol au sommet de l'échelle (devant elle, sur 1,5 m de haut), pour sortir par un trou.
+## C'est un vrai « Passage » enfant de l'échelle : tu peux le déplacer et le redimensionner à la main. Décocher le retire.
+## Il ne suit pas la longueur de l'échelle si tu la changes ensuite.
+@export var passage_sommet := false:
+    set(valeur):
+        passage_sommet = valeur
+        _maj_passage_sommet()
+
+
+func _maj_passage_sommet() -> void:
+    if not _pret or not Engine.is_editor_hint() or not is_inside_tree() or has_meta("fantome"):
+        return
+    var ancien := get_node_or_null("PassageSommet")
+    if not passage_sommet:
+        if ancien != null:
+            remove_child(ancien)
+            ancien.queue_free()
+            EditorInterface.mark_scene_as_unsaved()
+        return
+    var racine := EditorInterface.get_edited_scene_root()
+    var scene := load("res://blocking/passage.tscn") as PackedScene
+    if ancien != null or racine == null or scene == null:
+        return
+    var passage := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+    passage.name = "PassageSommet"
+    add_child(passage)
+    passage.owner = racine
+    passage.set("aimanter", false)
+    passage.set("vertical", true)
+    passage.set("largeur", largeur + 0.2)
+    passage.set("hauteur", 1.5)
+    passage.set("longueur", profondeur)
+    # Le trou est devant l'échelle (de son axe jusqu'à la profondeur d'accroche), du haut du sol jusqu'au dessus du sommet.
+    # Le sol derrière l'échelle reste plein : c'est là que le joueur sort.
+    passage.position = Vector3(0.0, longueur - 1.2, profondeur * 0.5)
+    passage.set("aimanter", true)
+    EditorInterface.mark_scene_as_unsaved()
+
+
 func _ready() -> void:
     add_to_group("echelle")
     super()

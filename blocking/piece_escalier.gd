@@ -42,6 +42,14 @@ const HAUTEUR_TROU_AU_DESSUS := 1.0
         rampe_invisible = valeur
         _reconstruire()
 
+## Rallonge la rampe invisible au dessus de la dernière marche, en gardant la même pente. Sert quand le plafond fait la dernière marche
+## (escalier de maison) : mets l'épaisseur de la dalle du haut. 0 = la rampe s'arrête à la dernière marche.
+## -1 (par défaut) = automatique : un escalier auto de maison prend l'épaisseur des murs de son bâtiment, les autres 0.
+@export_range(-1.0, 2.0, 0.05, "suffix:m") var prolongement_rampe := -1.0:
+    set(valeur):
+        prolongement_rampe = valeur
+        _reconstruire()
+
 ## Coche pour voir la rampe en jaune transparent, afin de vérifier qu'elle est bien placée.
 @export var montrer_rampe := false:
     set(valeur):
@@ -55,6 +63,36 @@ const HAUTEUR_TROU_AU_DESSUS := 1.0
         perce_l_etage = valeur
         _maj_groupe_percage()
         _reconstruire()
+
+
+# Poignées sur les faces (lues par l'outil) : largeur (X), hauteur, longueur (Z).
+# La longueur change la profondeur des marches ; le nombre de marches suit la hauteur.
+func taille_poignees() -> Vector3:
+    return Vector3(largeur, hauteur, _nombre_de_marches() * profondeur_marche)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    largeur = maxf(t.x, 0.5)
+    hauteur = maxf(t.y, 0.5)
+    profondeur_marche = clampf(t.z / float(_nombre_de_marches()), 0.2, 3.0)
+
+
+func _init() -> void:
+    decoupable = true   # les conduits et les cheminées peuvent creuser l'escalier (marches et rampe)
+
+
+# Lu par Creusage : l'escalier n'est coupé que par les conduits et cheminées (pas par le creux d'une maison, ni par un autre escalier).
+func est_escalier() -> bool:
+    return true
+
+
+func _prolongement_reel() -> float:
+    if prolongement_rampe >= 0.0:
+        return prolongement_rampe
+    var parent := get_parent()
+    if parent != null and name == &"EscalierAuto" and "epaisseur_murs" in parent:
+        return float(parent.get("epaisseur_murs"))
+    return 0.0
 
 
 func _nombre_de_marches() -> int:
@@ -93,9 +131,11 @@ func _construire() -> void:
         var rampe := CSGBox3D.new()
         rampe.name = "Rampe"
         rampe.use_collision = true
-        rampe.size = Vector3(largeur, EPAISSEUR_RAMPE, sqrt(longueur * longueur + haut_totale * haut_totale))
+        var rallonge := _prolongement_reel()
+        rampe.size = Vector3(largeur, EPAISSEUR_RAMPE, sqrt(longueur * longueur + haut_totale * haut_totale) * (haut_totale + rallonge) / haut_totale)
         rampe.rotation = Vector3(angle, 0.0, 0.0)
         # Milieu de la surface : à mi hauteur et à une profondeur de marche de l'origine. On descend d'une demi épaisseur.
-        rampe.position = Vector3(0.0, haut_totale * 0.5 - EPAISSEUR_RAMPE * 0.5 * cos(angle), profondeur_marche - EPAISSEUR_RAMPE * 0.5 * sin(angle))
+        rampe.position = Vector3(0.0, (haut_totale + rallonge) * 0.5 - EPAISSEUR_RAMPE * 0.5 * cos(angle),
+                profondeur_marche - rallonge * longueur / (2.0 * haut_totale) - EPAISSEUR_RAMPE * 0.5 * sin(angle))
         rampe.material = MAT_RAMPE_VISIBLE if montrer_rampe else MAT_INVISIBLE
         _formes.add_child(rampe)

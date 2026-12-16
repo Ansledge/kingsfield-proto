@@ -58,3 +58,14 @@ func _construire() -> void:
     var longueur_cote := maxf(profondeur - g, 0.1)
     _boite(_formes, "GardeCorpsGauche", Vector3(-longueur * 0.5 + g * 0.5, y, g * 0.5), Vector3(g, hauteur_garde_corps, longueur_cote), materiau)
     _boite(_formes, "GardeCorpsDroit", Vector3(longueur * 0.5 - g * 0.5, y, g * 0.5), Vector3(g, hauteur_garde_corps, longueur_cote), materiau)
+
+
+# Poignées de taille (lues par l'outil) : longueur, épaisseur de la dalle, profondeur.
+func taille_poignees() -> Vector3:
+    return Vector3(longueur, epaisseur, profondeur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    longueur = t.x
+    epaisseur = t.y
+    profondeur = t.z

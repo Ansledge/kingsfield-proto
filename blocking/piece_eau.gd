@@ -42,7 +42,7 @@ const EAU := preload("res://scripts/eau.gd")
 
 ## Hauteur creusée au dessus de la surface de l'eau (si « Creuser les blocs »). 0 = seulement le volume de l'eau.
 ## Avec 8 m, le canal est ouvert au dessus de l'eau dans les blocs qu'il traverse.
-@export_range(0.0, 50.0, 0.5, "suffix:m") var creusage_au_dessus := 8.0:
+@export_range(0.0, 50.0, 0.05, "suffix:m") var creusage_au_dessus := 8.0:
     set(valeur):
         creusage_au_dessus = valeur
         _reconstruire()

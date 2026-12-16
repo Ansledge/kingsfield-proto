@@ -110,6 +110,14 @@ static func _creuser(forme: CSGShape3D, coupes: Array, cible: Node) -> void:
     for c in coupes:
         if c["src"] == cible and not c["interieur"]:
             continue   # une pièce ne se perce pas elle-même
+        if c["interieur"] and "garde_dans_maison" in cible and bool(cible.get("garde_dans_maison")):
+            continue   # cloison : le creux de la maison ne la coupe pas (les passages, oui)
+        if c["interieur"] and "sans_murs" in cible:
+            continue   # le creux d'une maison ne coupe pas les arches
+        if c["interieur"] and "avec_murs" in cible:
+            continue   # le creux d'une maison ne coupe pas les conduits ni les cheminées (seuls les autres passages les creusent)
+        if cible.has_method("est_escalier") and (c["interieur"] or not ("avec_murs" in c["src"])):
+            continue   # un escalier n'est creusé que par les conduits et les cheminées
         var t: Transform3D = c["t"]
         var taille: Vector3 = c["taille"]
         var zone_trou: AABB = t * AABB(-taille * 0.5, taille)
@@ -183,8 +191,10 @@ static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float, a
     escalier.owner = racine
     escalier.set("aimanter", false)
     escalier.set("largeur", clampf(minf(1.5, interieur.x), 0.5, 50.0))
-    escalier.set("hauteur", clampf(taille.y, 0.5, 100.0))
-    var nombre := maxi(1, roundi(taille.y / float(escalier.get("hauteur_marche"))))
+    # L'escalier monte du sol de la maison jusqu'au plafond (le dessous de la dalle du haut), sans le dépasser.
+    var hauteur_utile := taille.y - epaisseur * (2.0 if avec_sol else 1.0)
+    escalier.set("hauteur", clampf(hauteur_utile, 0.5, 100.0))
+    var nombre := maxi(1, roundi(hauteur_utile / float(escalier.get("hauteur_marche"))))
     # Si l'escalier est trop long pour la pièce, on raccourcit ses marches.
     var longueur: float = nombre * float(escalier.get("profondeur_marche"))
     if longueur > interieur.z:

@@ -9,6 +9,10 @@ const GRILLE := preload("res://scripts/grille.gd")
 
 var _synchro := false
 
+
+func _init() -> void:
+    decoupable = true   # les passages, portes et fenêtres creusent le mur de l'arche (par exemple une porte sur le côté, à l'intérieur)
+
 ## Debout = 1,4 x 2,3 m (une porte). Accroupi = 1,2 x 1,2 m (minimum confirmé en jeu).
 ## Personnalisé : les chiffres d'ouverture restent libres. Si tu les changes à la main, ce menu passe en Personnalisé.
 @export var passage := Passage.DEBOUT:

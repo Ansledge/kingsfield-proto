@@ -27,7 +27,8 @@ const FENETRE := preload("res://scripts/fenetre.gd")
 		_reconstruire()
 
 ## Simple : on l'ouvre de partout. Verrouillée de l'intérieur : on ne l'ouvre que depuis l'intérieur, sinon il faut la casser.
-@export_enum("Simple", "Verrouillée de l'intérieur") var mode := 0:
+## Barreaux indestructibles : on voit à travers, mais on ne passe pas et on ne peut rien casser (pour guider le joueur vers une pièce).
+@export_enum("Simple", "Verrouillée de l'intérieur", "Barreaux indestructibles") var mode := 0:
 	set(valeur):
 		mode = valeur
 		_reconstruire()

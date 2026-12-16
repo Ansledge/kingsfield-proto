@@ -166,6 +166,48 @@ func _construire_contour() -> void:
 var _rotation_connue := Vector3(INF, INF, INF)
 
 
+# Pour les pièces qui ont leur propre aimantation de position (porte, passage) : cale seulement la rotation,
+# par pas (90, 45, 15 degrés), et seulement si elle vient de changer.
+func _aimanter_rotation() -> void:
+    var pas_rot := float(Engine.get_meta("blocking_rot", 90.0))
+    var tourne := not rotation_degrees.is_equal_approx(_rotation_connue)
+    if pas_rot > 0.0 and tourne:
+        var cible := Vector3(0.0, roundf(rotation_degrees.y / pas_rot) * pas_rot, 0.0)
+        if not rotation_degrees.is_equal_approx(cible):
+            _occupe = true
+            rotation_degrees = cible
+            _occupe = false
+    _rotation_connue = rotation_degrees
+
+
+# Aimantation des pièces posées dans un mur (porte, passage) : rotation par pas, puis position calée sur X, Y et Z,
+# quelle que soit la rotation. Le long du mur on cale le centre ; dans l'épaisseur on cale la face de la pièce.
+# Tourné en biais, on cale le centre sur X et Z.
+func _aimanter_dans_mur(epaisseur_piece: float) -> void:
+    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+    if pas <= 0.0:
+        return   # aimantation "Libre"
+    _aimanter_rotation()
+    var cible := position
+    cible.y = roundf(position.y / pas) * pas
+    var s := sin(rotation.y)
+    var c := cos(rotation.y)
+    var demi := epaisseur_piece * 0.5
+    if absf(s) > 0.99:
+        cible.z = roundf(position.z / pas) * pas
+        cible.x = roundf((position.x - demi) / pas) * pas + demi
+    elif absf(c) > 0.99:
+        cible.x = roundf(position.x / pas) * pas
+        cible.z = roundf((position.z - demi) / pas) * pas + demi
+    else:
+        cible.x = roundf(position.x / pas) * pas
+        cible.z = roundf(position.z / pas) * pas
+    if not position.is_equal_approx(cible):
+        _occupe = true
+        position = cible
+        _occupe = false
+
+
 func _aimanter() -> void:
     var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
     if pas <= 0.0:

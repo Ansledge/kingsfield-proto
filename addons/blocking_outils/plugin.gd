@@ -8,9 +8,9 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 14 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Les 15 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
 # Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
-const NB_PRINCIPALES := 14
+const NB_PRINCIPALES := 15
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -25,13 +25,14 @@ const PIECES := [
 	["Pont", "res://blocking/pont.tscn"],
 	["Échelle", "res://blocking/echelle.tscn"],
 	["Corniche", "res://blocking/corniche.tscn"],
+	["Balcon", "res://blocking/balcon.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
+	["Cloison", "res://blocking/cloison.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
 	["Escalier maison", "res://blocking/escalier_maison.tscn"],
-	["Balcon", "res://blocking/balcon.tscn"],
 	["Maison", "res://blocking/maison.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
 	["Levier", "res://blocking/levier.tscn"],
@@ -438,7 +439,7 @@ func _eau_gagne(t_bloc: float, origine: Vector3, direction: Vector3) -> bool:
 
 
 func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur: float) -> float:
-	if noeud == _fantome:
+	if noeud == _fantome or noeud.has_meta("fantome"):
 		return meilleur
 	if noeud is CSGBox3D:
 		var boite := noeud as CSGBox3D
@@ -453,7 +454,10 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 					_t_eau = t_eau
 					_boite_eau = boite
 			return meilleur
-		if (boite.use_collision or boite.has_meta("selectionnable")) and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
+		# En pose, les volumes « de sélection » (contour d'un passage, boite d'une porte...) sont transparents au rayon :
+		# on peut viser et poser dans l'espace creusé. Seules les vraies formes pleines (avec collision) arrêtent le rayon.
+		if (boite.use_collision or (_scene_choisie == null and boite.has_meta("selectionnable"))) \
+				and boite.operation == CSGShape3D.OPERATION_UNION and boite.is_visible_in_tree():
 			# On teste le rayon dans le repère de la boite : marche aussi pour une boite penchée ou tournée.
 			var inverse := boite.global_transform.affine_inverse()
 			var zone := AABB(-boite.size * 0.5, boite.size)
@@ -493,7 +497,7 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 # Nom de la propriété "preset" de la pièce (gabarit, passage ou pente), ou "".
 func _propriete_preset(objet: Object) -> String:
 	for p in objet.get_property_list():
-		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base", "mode"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
 			return p["name"]
 	return ""
 
@@ -745,7 +749,7 @@ func _pipette(piece: Node) -> void:
 func _regle_etirement(piece: Node) -> Dictionary:
 	var nom := piece.scene_file_path.get_file().get_basename()
 	match nom:
-		"dalle", "plateau", "mur", "muret":
+		"dalle", "plateau", "mur", "muret", "cloison":
 			if nom == "dalle" or nom == "plateau" or int(piece.get("type_piece")) == 0:
 				return {"mode": "rect", "x": ["longueur", 0.0], "z": ["largeur", 0.0]}
 			return {"mode": "ligne", "x": ["longueur", 0.0]}
@@ -1156,6 +1160,8 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		if "aimanter" in _fantome:
 			_fantome.aimanter = false   # on cale le fantôme nous-mêmes, plus bas
 		_appliquer_preset(_fantome)
+		if _modele.is_empty() and _fantome.has_method("sans_sol"):
+			_fantome.avec_sol = false   # les bâtiments neufs n'ont pas de sol par défaut
 		_fantome.set_meta("fantome", true)   # le fantôme ne creuse pas les blocs
 		if _modele.is_empty() and "creuse_les_blocs" in _fantome:
 			_fantome.creuse_les_blocs = true
@@ -1177,6 +1183,9 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		return
 	# Levier : si on vise la face d'un mur, il se colle dessus, tourné vers l'extérieur.
 	if _nom_choisi.to_lower() == "levier" and _caler_levier(point as Vector3):
+		return
+	# Corniche et balcon : si on vise la face d'un mur (dehors ou dedans une maison creuse), ils se posent contre, sans entrer dedans.
+	if _nom_choisi.to_lower() in ["corniche", "balcon"] and _caler_corniche(point as Vector3):
 		return
 	# Passage : il se colle à la face d'un mur et s'enfonce dedans de toute son épaisseur de trou.
 	if _nom_choisi.to_lower() == "passage" and not bool(_fantome.get("vertical")) \
@@ -1536,6 +1545,55 @@ func _caler_levier(point: Vector3, enfoncement := 0.0) -> bool:
 	return false
 
 
+# Corniche : vise-t-on la face verticale d'un bloc ? Si oui, le côté arrière de la corniche se colle au mur (pile à la limite).
+# Marche aussi sur les parois intérieures d'une maison creuse (faces des trous).
+func _caler_corniche(point: Vector3) -> bool:
+	var boite := _boite_touchee as CSGBox3D
+	if boite != null and is_instance_valid(boite) and boite.is_inside_tree():
+		var candidats: Array = [[boite, 1.0]]
+		for enfant in boite.get_children():
+			if String(enfant.name).begins_with("Trou") and enfant is CSGBox3D and enfant.is_inside_tree():
+				candidats.append([enfant, -1.0])   # face intérieure d'un trou : le mur regarde vers l'intérieur
+		for c in candidats:
+			var forme := c[0] as CSGBox3D
+			var signe := float(c[1])
+			if forme.global_basis.y.y < 0.999:
+				continue
+			var local := forme.global_transform.affine_inverse() * point
+			var demi := forme.size * 0.5
+			var ecart_x := absf(absf(local.x) - demi.x)
+			var ecart_y := absf(absf(local.y) - demi.y)
+			var ecart_z := absf(absf(local.z) - demi.z)
+			var ecart_mur := minf(ecart_x, ecart_z)
+			if ecart_mur >= 0.03 or ecart_mur > ecart_y or absf(local.x) > demi.x + 0.03 or absf(local.z) > demi.z + 0.03:
+				continue
+			var sur_x := ecart_x < ecart_z
+			var normale := forme.global_basis * (Vector3(signf(local.x), 0.0, 0.0) if sur_x else Vector3(0.0, 0.0, signf(local.z)))
+			normale.y = 0.0
+			if normale.length() < 0.001:
+				continue
+			normale = normale.normalized() * signe   # vers l'extérieur du mur
+			var tangente := Vector3.UP.cross(normale).normalized()
+			var pas := float(Engine.get_meta("blocking_pas", 0.5))
+			var lateral := point.dot(tangente)
+			var hauteur := point.y
+			if pas > 0.0:
+				lateral = snappedf(lateral, pas)
+				hauteur = snappedf(hauteur, pas)
+			# Le long du mur on suit le curseur ; la profondeur est exacte : le dos de la corniche touche la paroi.
+			var face := point - tangente * point.dot(tangente)   # point du mur, sans la composante le long du mur
+			var profondeur := float(_fantome.get("profondeur"))
+			var centre := face + tangente * lateral + normale * (profondeur * 0.5)
+			_fantome.global_rotation = Vector3(0.0, atan2(-normale.x, -normale.z), 0.0)   # son côté +Z (arrière) regarde le mur
+			_fantome.global_position = Vector3(centre.x, hauteur, centre.z)
+			_fantome.set_meta("auto_corniche", true)
+			return true
+	if _fantome.has_meta("auto_corniche"):
+		_fantome.remove_meta("auto_corniche")
+		_fantome.global_rotation = Vector3(0.0, _lacet, 0.0)
+	return false
+
+
 func _poser() -> Node3D:
 	var racine := EditorInterface.get_edited_scene_root()
 	var decor := _trouver_decor()
@@ -1544,6 +1602,8 @@ func _poser() -> Node3D:
 	# Comme un glisser-déposer de Godot : la pièce reste liée à sa scène, sans copie du script dans le fichier de la ville.
 	var piece := _scene_choisie.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	_appliquer_preset(piece)
+	if _modele.is_empty() and piece.has_method("sans_sol"):
+		piece.set("avec_sol", false)   # les bâtiments neufs n'ont pas de sol par défaut (réglable dans l'Inspecteur)
 	if _modele.is_empty() and "creuse_les_blocs" in piece:
 		piece.creuse_les_blocs = true   # arche, conduit, cheminée : creusent les blocs qu'elles traversent
 	var annuler := get_undo_redo()
@@ -1558,6 +1618,9 @@ func _poser() -> Node3D:
 		var propriete_preset := _propriete_preset(piece)
 		if propriete_preset != "":
 			piece.set(propriete_preset, _preset_valeur)
+	# Cheminée neuve : son âtre (un passage enfant) est ajouté, une fois la pièce prête.
+	if _modele.is_empty() and _nom_choisi.to_lower() == "cheminée" and "atre" in piece:
+		piece.set("atre", true)
 	# Même position que le fantôme (déjà calée sur la grille).
 	var toit_cale := _fantome.has_meta("auto_toit")
 	if toit_cale:
@@ -1577,9 +1640,12 @@ func _poser() -> Node3D:
 	var est_plateau := _nom_choisi.to_lower() == "plateau"
 	if est_plateau:
 		piece.set("aimanter", false)
+	var corniche_calee := _fantome.has_meta("auto_corniche")
+	if corniche_calee:
+		piece.set("aimanter", false)   # collée au mur : l'aimantation ne doit pas la décaler
 	piece.global_rotation.y = _fantome.global_rotation.y
 	piece.global_position = _fantome.global_position
-	if toit_cale or est_plateau or _fantome.has_meta("auto_escalier") or _fantome.has_meta("auto_pont"):
+	if toit_cale or est_plateau or corniche_calee or _fantome.has_meta("auto_escalier") or _fantome.has_meta("auto_pont"):
 		piece.set("aimanter", true)   # posée au bon endroit, puis l'aimantation reprend quand on la déplace
 	if est_plateau:
 		_remonter_blocs(piece)
@@ -2374,7 +2440,15 @@ func _process(_delta: float) -> void:
 				sol = true
 				break
 			n = n.get_parent()
-		if not sol:
+		# La vision rayons X ne touche que les pièces déjà posées, jamais celle qu'on s'apprête à poser (le fantôme).
+		var apercu := false
+		n = bloc
+		while n != null:
+			if n == _fantome or n.has_meta("fantome"):
+				apercu = true
+				break
+			n = n.get_parent()
+		if not sol and not apercu:
 			nouveaux[bloc] = true
 	_boite_touchee = null
 	for bloc in _xray_fantomes.keys():

@@ -63,6 +63,40 @@ func _appliquer_pente() -> void:
         _synchro = false
 
 
+# Poignées sur les faces (lues par l'outil) : largeur (X), hauteur au faîte, longueur (Z).
+# Largeur et longueur gardent l'angle. La poignée du dessus change l'angle (le menu passe alors en Personnalisé,
+# sauf si on retombe pile sur une pente du menu).
+var _y_recu := -1.0
+var _t_recu := 0
+
+
+func _hauteur_exacte() -> float:
+    return largeur * 0.5 * tan(deg_to_rad(angle))
+
+
+func taille_poignees() -> Vector3:
+    return Vector3(largeur, _hauteur_exacte(), longueur)
+
+
+func fixer_taille_poignees(t: Vector3) -> void:
+    var maintenant := Time.get_ticks_msec()
+    var hauteur_changee := false
+    if _y_recu >= 0.0 and maintenant - _t_recu < 3000:
+        hauteur_changee = absf(t.y - _y_recu) > 0.001   # même geste : seule la valeur qui bouge compte
+    else:
+        hauteur_changee = absf(t.y - _hauteur_exacte()) > 0.005
+    _y_recu = t.y
+    _t_recu = maintenant
+    largeur = maxf(t.x, 1.0)
+    longueur = maxf(t.z, 1.0)
+    if hauteur_changee:
+        var nouvel_angle := rad_to_deg(atan(2.0 * maxf(t.y, 0.1) / largeur))
+        for preset in ANGLES:
+            if absf(nouvel_angle - preset) < 0.2:
+                nouvel_angle = preset
+        angle = clampf(nouvel_angle, 5.0, 80.0)
+
+
 func _empreinte() -> Vector2:
     return Vector2(largeur, longueur)
 

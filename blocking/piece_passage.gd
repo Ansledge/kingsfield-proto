@@ -92,6 +92,13 @@ var _synchro := false
         ferme_sortie = valeur
         _reconstruire()
 
+## Cheminée : coche pour ajouter un âtre, un passage dans le mur avant, au bas du puits. C'est un vrai « Passage » enfant de la cheminée :
+## tu peux le déplacer, le tourner et le redimensionner (poignées) à la main. Décocher le retire.
+@export var atre := false:
+    set(valeur):
+        atre = valeur
+        _maj_atre()
+
 ## Coche pour que la pièce creuse les blocs pleins qu'elle traverse. Décoché : pas de trou.
 @export var creuse_les_blocs := true:
     set(valeur):
@@ -117,6 +124,34 @@ func _maj_creusable() -> void:
         add_to_group("blocking_creusable")
     else:
         remove_from_group("blocking_creusable")
+
+
+func _maj_atre() -> void:
+    if not _pret or not Engine.is_editor_hint() or not is_inside_tree() or has_meta("fantome"):
+        return
+    var ancien := get_node_or_null("AtreAuto")
+    if not (atre and vertical and avec_murs):
+        if ancien != null:
+            remove_child(ancien)
+            ancien.queue_free()
+            EditorInterface.mark_scene_as_unsaved()
+        return
+    var racine := EditorInterface.get_edited_scene_root()
+    var scene := load("res://blocking/passage.tscn") as PackedScene
+    if ancien != null or racine == null or scene == null:
+        return
+    var passage := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+    passage.name = "AtreAuto"
+    add_child(passage)
+    passage.owner = racine
+    passage.set("aimanter", false)
+    passage.set("largeur", minf(1.0, largeur))
+    passage.set("hauteur", minf(1.2, hauteur))
+    passage.set("longueur", epaisseur + 0.2)
+    # Au bas du mur avant (côté Z négatif), au milieu du mur : le trou traverse toute son épaisseur.
+    passage.position = Vector3(0.0, 0.0, -(longueur * 0.5 + epaisseur * 0.5))
+    passage.set("aimanter", true)
+    EditorInterface.mark_scene_as_unsaved()
 
 
 func _appliquer_format() -> void:
@@ -164,25 +199,7 @@ func _aimanter() -> void:
     if vertical or avec_murs:
         super()
         return
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
-    if pas <= 0.0:
-        return
-    var cible := position
-    cible.y = roundf(position.y / pas) * pas
-    var s := sin(rotation.y)
-    var c := cos(rotation.y)
-    # Le long du mur : on cale le centre. Dans l'épaisseur du mur : on cale la face de la pièce sur la grille.
-    var demi_long := longueur * 0.5
-    if absf(s) > 0.99:
-        cible.z = roundf(position.z / pas) * pas
-        cible.x = roundf((position.x - demi_long) / pas) * pas + demi_long
-    elif absf(c) > 0.99:
-        cible.x = roundf(position.x / pas) * pas
-        cible.z = roundf((position.z - demi_long) / pas) * pas + demi_long
-    if not position.is_equal_approx(cible):
-        _occupe = true
-        position = cible
-        _occupe = false
+    _aimanter_dans_mur(longueur)
 
 
 func _construire() -> void:

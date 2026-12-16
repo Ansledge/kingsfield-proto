@@ -59,6 +59,14 @@ var aimanter := true
 ## Plateau : l'angle reste libre (pas de calage sur 90, 45 ou 15 degrés), la position reste calée sur la grille.
 @export var rotation_libre := false
 
+## Coche pour que le creux d'une maison creuse ne coupe pas ce bloc (cloison à l'intérieur d'une maison). Les passages, portes et fenêtres le creusent toujours.
+## La pièce « Cloison » de la palette l'a déjà cochée.
+@export var garde_dans_maison := false:
+    set(valeur):
+        garde_dans_maison = valeur
+        if _pret and is_inside_tree():
+            Creusage.demander(get_tree())
+
 var _forme: CSGBox3D
 var _pret := false
 var _occupe := false

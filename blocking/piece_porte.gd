@@ -49,21 +49,7 @@ const PORTE := preload("res://scripts/porte.gd")
 # Aimantation : la pièce se cale sur le pas le long du mur (côté et hauteur), mais pas dans l'épaisseur,
 # pour rester dans le mur (dont la surface peut ne pas être sur la grille).
 func _aimanter() -> void:
-	var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
-	if pas <= 0.0:
-		return   # aimantation "Libre"
-	var cible := position
-	cible.y = roundf(position.y / pas) * pas
-	var s := sin(rotation.y)
-	var c := cos(rotation.y)
-	if absf(s) > 0.99:
-		cible.z = roundf(position.z / pas) * pas
-	elif absf(c) > 0.99:
-		cible.x = roundf(position.x / pas) * pas
-	if not position.is_equal_approx(cible):
-		_occupe = true
-		position = cible
-		_occupe = false
+	_aimanter_dans_mur(epaisseur_mur)
 
 
 func _empreinte() -> Vector2:

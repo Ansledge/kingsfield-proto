@@ -23,6 +23,9 @@ func _aimanter() -> void:
         cible.z = roundf(position.z / pas) * pas   # collé à un mur dirigé vers X : on cale le long de Z
     elif absf(c) > 0.99:
         cible.x = roundf(position.x / pas) * pas   # collé à un mur dirigé vers Z : on cale le long de X
+    else:
+        cible.x = roundf(position.x / pas) * pas   # en biais : calé sur X et Z
+        cible.z = roundf(position.z / pas) * pas
     if not position.is_equal_approx(cible):
         _occupe = true
         position = cible

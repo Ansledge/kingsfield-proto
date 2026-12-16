@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://blocking/bloc.gd" id="1_bloc"]
+
+[node name="Cloison" type="Node3D"]
+script = ExtResource("1_bloc")
+type_piece = 1
+gabarit = 0
+longueur = 4.0
+largeur = 0.2
+hauteur = 2.9
+garde_dans_maison = true
