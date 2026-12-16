@@ -27,13 +27,10 @@ const PIECES := [
 	["Corniche", "res://blocking/corniche.tscn"],
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
-	["Dalle", "res://blocking/dalle.tscn"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
 	["Cloison", "res://blocking/cloison.tscn"],
 	["Caisse", "res://blocking/caisse.tscn"],
-	["Escalier maison", "res://blocking/escalier_maison.tscn"],
-	["Maison", "res://blocking/maison.tscn"],
 	["Colonne", "res://blocking/colonne.tscn"],
 	["Levier", "res://blocking/levier.tscn"],
 ]
