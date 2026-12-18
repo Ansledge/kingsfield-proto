@@ -30,7 +30,7 @@ const ANGLE_IMPACT := -55.0
 ## Clé lâchée : son identifiant (la porte à clé de même identifiant s'ouvre avec).
 @export var butin_identifiant_cle := "rouge"
 ## Équipement lâché : lequel.
-@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var butin_equipement := 0
+@export_enum("Épée", "Griffe", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var butin_equipement := 0
 ## Paquet de carreaux lâché : nombre de places ajoutées au carquois.
 @export_range(1, 10, 1) var butin_places_carquois := 1
 ## Note lâchée : son titre (affiché dans le journal).
@@ -280,7 +280,7 @@ const ANGLE_IMPACT := -55.0
 
 @export_group("Apparence")
 enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
-## Le type de garde : change son casque, sa cape et ses épaulettes. La couleur du corps reste réservée à son état (repos, élan, touché). Civil = un PNJ sans arme : il ne combat pas, se tourne vers le joueur s'il le repère de près (ou entend un bruit près de lui), continue sa vie s'il le repère de loin, et se tue au couteau même s'il t'a repéré. Il a la même vue, la même ouïe, les mêmes routines et les mêmes points de vie qu'un garde.
+## Le type de garde : change son casque, sa cape et ses épaulettes. La couleur du corps reste réservée à son état (repos, élan, touché). Civil = un PNJ sans arme : il ne combat pas, se tourne vers le joueur s'il le repère de près (ou entend un bruit près de lui), continue sa vie s'il le repère de loin, et se tue à la griffe même s'il t'a repéré. Il a la même vue, la même ouïe, les mêmes routines et les mêmes points de vie qu'un garde.
 @export var apparence := Apparence.GARDE
 
 @export_group("Civil")
@@ -2879,7 +2879,7 @@ func neutraliser(direction: Vector3, degats: int) -> void:
 	if not peut_etre_neutralise():
 		return
 	print("[%s] neutralisé en douce" % name)
-	# Un civil meurt d'un coup de couteau, même s'il a repéré le joueur.
+	# Un civil meurt d'un coup de griffe, même s'il a repéré le joueur.
 	if _est_civil():
 		degats = maxi(degats, points_de_vie)
 	prendre_coup(direction, degats, false)

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://blocking/caisse.tscn" id="20_a42h6"]
 [ext_resource type="PackedScene" path="res://blocking/muret.tscn" id="21_u4joa"]
 [ext_resource type="PackedScene" path="res://blocking/arbre.tscn" id="22_u4joa"]
+[ext_resource type="PackedScene" uid="uid://cly0uqvxtrb3w" path="res://blocking/coffre_equipement.tscn" id="23_jgdam"]
 
 [sub_resource type="Environment" id="Environment_ville"]
 background_mode = 1
@@ -42,14 +43,7 @@ environment = SubResource("Environment_ville")
 script = ExtResource("2_horloge")
 
 [node name="Joueur" parent="." unique_id=801552217 instance=ExtResource("1_joueur")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.525602, 6.3999996, 38.635944)
-possede_epee = true
-possede_couteau = true
-possede_arbalete = true
-possede_grappin = true
-possede_lunettes = true
-possede_bottes = true
-possede_planeur = true
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.158683, 14.91, 33.548008)
 
 [node name="Decor" type="Node3D" parent="." unique_id=1180253740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -117,16 +111,16 @@ gabarit = 7
 largeur = 21.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment3" unique_id=1212515086 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment3" unique_id=1557063842 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment3" unique_id=832225650 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.35, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.25, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment3" unique_id=1949437487 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.25, 0, 1.95)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.05, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
@@ -156,22 +150,22 @@ gabarit = 7
 largeur = 15.0
 
 [node name="PorteAuto" parent="Decor/Batiment5" unique_id=1306519610 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment5" unique_id=38434602 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment5" unique_id=2035776577 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment5" unique_id=2012306714 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.35, 1, 1.4000001)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 1.6)
 
 [node name="FenetreAuto3" parent="Decor/Batiment5" unique_id=1882008089 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment5" unique_id=1991510825 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -186,19 +180,19 @@ gabarit = 7
 largeur = 15.0
 
 [node name="PorteAuto" parent="Decor/Batiment6" unique_id=1054338066 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment6" unique_id=1060852089 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment6" unique_id=386578198 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.5, 1, 2.8500004)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.3999999, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment6" unique_id=1615168429 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment6" unique_id=272109459 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="Batiment7" parent="Decor" unique_id=904034191 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 31, 5, 16)
@@ -210,17 +204,17 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment7" unique_id=1590174372 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="FenetreAuto4" parent="Decor/Batiment7" unique_id=1969773772 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1.3, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.5, -2.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment7" unique_id=2033375878 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1.5, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment7" unique_id=1093779208 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1.5, 0.100000024)
 
 [node name="Batiment8" parent="Decor" unique_id=724568835 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 31, 7, 3.5)
@@ -231,19 +225,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment8" unique_id=846811190 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment8" unique_id=1210664005 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment8" unique_id=1931297302 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment8" unique_id=387872955 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment8" unique_id=101752809 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="Batiment9" parent="Decor" unique_id=1015656729 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42, 7, 7)
@@ -255,19 +249,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment9" unique_id=1531556895 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment9" unique_id=125705207 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment9" unique_id=1188811991 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment9" unique_id=1635289709 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment9" unique_id=1070856240 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9500003, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -280,21 +274,21 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment10" unique_id=762230156 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2.75)
 
 [node name="PorteAuto2" parent="Decor/Batiment10" unique_id=1400296932 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment10" unique_id=1079013437 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9000001, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment10" unique_id=1132169645 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.0000002, 1, 2.7500002)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.1000001, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment10" unique_id=1339884669 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment11" parent="Decor" unique_id=1558825912 instance=ExtResource("5_dd0gi")]
@@ -308,17 +302,17 @@ gabarit = 7
 largeur = 15.0
 
 [node name="PorteAuto" parent="Decor/Batiment11" unique_id=1280961506 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -2.75)
 
 [node name="PorteAuto2" parent="Decor/Batiment11" unique_id=895319482 instance=ExtResource("10_b3ejx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment11" unique_id=432169182 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment11" unique_id=700120167 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.5999999, 1, 2.8500004)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.3999999, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment12" parent="Decor" unique_id=182424478 instance=ExtResource("5_dd0gi")]
@@ -331,35 +325,35 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="EscalierAuto" parent="Decor/Batiment12" unique_id=2098287856 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 0, 1.95)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.95, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="FenetreAuto4" parent="Decor/Batiment12" unique_id=290354014 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment12" unique_id=959458874 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="PorteAuto" parent="Decor/Batiment12" unique_id=249969839 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="PorteAuto2" parent="Decor/Batiment12" unique_id=1594665467 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -5.8, 0, -0.1)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -6, 0, 0)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto3" parent="Decor/Batiment12" unique_id=250896323 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 6.1, 0, -0.1)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 6, 0, 0)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto4" parent="Decor/Batiment12" unique_id=1679097651 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -5.8, 0, -17.9)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -6, 0, -18)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto5" parent="Decor/Batiment12" unique_id=987577278 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 6.1, 0, -18.1)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 6, 0, -18)
 epaisseur_mur = 1.0
 
 [node name="Batiment13" parent="Decor" unique_id=597090575 instance=ExtResource("5_dd0gi")]
@@ -382,11 +376,11 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment15" unique_id=475954985 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment15" unique_id=870006118 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment16" parent="Decor" unique_id=751531620 instance=ExtResource("5_dd0gi")]
@@ -406,19 +400,19 @@ gabarit = 7
 largeur = 14.5
 
 [node name="FenetreAuto4" parent="Decor/Batiment17" unique_id=1234727187 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment17" unique_id=508890564 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment17" unique_id=37823081 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.15, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment17" unique_id=554328235 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.15, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="PorteAuto" parent="Decor/Batiment17" unique_id=649509864 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.75)
 
 [node name="Batiment18" parent="Decor" unique_id=739987918 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -30, 8, -15.25)
@@ -432,18 +426,18 @@ gabarit = 7
 largeur = 14.5
 
 [node name="EscalierAuto" parent="Decor/Batiment18" unique_id=1481713619 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="PorteAuto" parent="Decor/Batiment18" unique_id=1776067534 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment18" unique_id=1465848522 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment18" unique_id=1297299701 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="Batiment19" parent="Decor" unique_id=1668714108 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.5, 8, -3)
@@ -475,7 +469,7 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment21" unique_id=1804028772 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.8500004)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="FenetreAuto4" parent="Decor/Batiment21" unique_id=1872240860 instance=ExtResource("11_hf5o7")]
@@ -488,7 +482,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1, -2.75)
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment21" unique_id=998091194 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -501,16 +495,16 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment22" unique_id=110797890 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment22" unique_id=409337909 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment22" unique_id=288049078 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="PorteAuto" parent="Decor/Batiment22" unique_id=487554461 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.1, 0, 1)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 1)
 epaisseur_mur = 1.0
 
 [node name="Batiment23" parent="Decor" unique_id=1585288514 instance=ExtResource("5_dd0gi")]
@@ -523,22 +517,22 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment23" unique_id=858850994 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 5.85, 0, 1.2)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 5.75, 0, 1)
 
 [node name="FenetreAuto4" parent="Decor/Batiment23" unique_id=626149924 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment23" unique_id=1329140806 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment23" unique_id=1306082813 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 1.6)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 1.6)
 
 [node name="FenetreAuto3" parent="Decor/Batiment23" unique_id=619508943 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, -1.3)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, -1.4)
 
 [node name="EscalierAuto" parent="Decor/Batiment23" unique_id=883641259 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -555,26 +549,26 @@ largeur = 10.0
 profondeur = 10.0
 
 [node name="PorteAuto" parent="Decor/Batiment24" unique_id=862156032 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4.75)
 
 [node name="PorteAuto2" parent="Decor/Batiment24" unique_id=384343116 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -5)
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment24" unique_id=1647098937 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1, -4.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1, -4.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment24" unique_id=1429044745 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 4.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 4.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment24" unique_id=1179348106 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment24" unique_id=2034598058 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment24" unique_id=281871681 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.9499998, 0, 2.7500002)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.7499995, 0, 2.9500003)
 largeur = 1.5
 hauteur = 3.2
 
@@ -597,17 +591,17 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment26" unique_id=749723308 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.8499994)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="FenetreAuto4" parent="Decor/Batiment26" unique_id=1962312759 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment26" unique_id=299959343 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto3" parent="Decor/Batiment26" unique_id=843488679 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment27" parent="Decor" unique_id=1673129481 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 8, -8)
@@ -621,28 +615,28 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment27" unique_id=811719180 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1920929e-08, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 hauteur = 2.8000000953674316
 type_porte = 2
 
 [node name="FenetreAuto4" parent="Decor/Batiment27" unique_id=1801793289 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1, -2.75)
 mode = 1
 
 [node name="FenetreAuto1" parent="Decor/Batiment27" unique_id=2049259061 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 1
 
 [node name="FenetreAuto2" parent="Decor/Batiment27" unique_id=439815273 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 0.99999994, 2)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 2.1)
 mode = 1
 
 [node name="FenetreAuto3" parent="Decor/Batiment27" unique_id=233886404 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.8500001, 1, -1)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, -0.9)
 mode = 1
 
 [node name="EscalierAuto" parent="Decor/Batiment27" unique_id=1349698675 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -658,16 +652,16 @@ largeur = 6.0
 hauteur = 6.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment28" unique_id=1316367708 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment28" unique_id=314720634 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.3000001, 1, 2.7500002)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.1000001, 1, 2.7500002)
 
 [node name="FenetreAuto3" parent="Decor/Batiment28" unique_id=235391210 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment28" unique_id=1911055245 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2913043, 0, -2.15)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.0913043, 0, -1.95)
 largeur = 1.5
 profondeur_marche = 0.23478261284206223
 
@@ -689,24 +683,24 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment31" unique_id=1906824573 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment31" unique_id=1491345610 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.3999999, 1, 2.8500004)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.3999999, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment31" unique_id=2133869304 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment31" unique_id=957767081 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment31" unique_id=888388460 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.3711395e-08, 0, -1, 0, 1, 0, 1, 0, -4.3711395e-08, 2.15, 0, -1.95)
+transform = Transform3D(-4.3711395e-08, 0, -1, 0, 1, 0, 1, 0, -4.3711395e-08, 1.95, 0, -1.75)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="EscalierAuto2" parent="Decor/Batiment31" unique_id=773827786 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, 4.8500004, 3.1, 1.7000003)
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, 4.7500005, 3, 1.5000002)
 largeur = 1.5
 hauteur = 2.5
 
@@ -722,20 +716,20 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment32" unique_id=917300893 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711374e-08, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, -4.3711374e-08, 3.85, 0, -0.8)
+transform = Transform3D(-4.3711374e-08, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, -4.3711374e-08, 3.75, 0, -1)
 
 [node name="PorteAuto2" parent="Decor/Batiment32" unique_id=1490237611 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(0.99999946, 0, 0, 0, 1, 0, 0, 0, 0.99999946, 0.4, 0, 2.8)
+transform = Transform3D(0.99999946, 0, 0, 0, 1, 0, 0, 0, 0.99999946, 0.5, 0, 3)
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto2" parent="Decor/Batiment32" unique_id=1758986778 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -3.85, 1, 1.6)
+transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -3.75, 1, 1.6)
 
 [node name="FenetreAuto3" parent="Decor/Batiment32" unique_id=395799956 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.371139e-08, 3.8500001, 1, 1.6)
+transform = Transform3D(-4.371139e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.371139e-08, 3.75, 1, 1.6)
 
 [node name="EscalierAuto" parent="Decor/Batiment32" unique_id=759529454 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -750,7 +744,7 @@ largeur = 6.0
 hauteur = 10.5
 
 [node name="PorteAuto" parent="Decor/Batiment33" unique_id=1827704737 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="Batiment34" parent="Decor" unique_id=317524809 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -35.75, 11, 13)
@@ -765,13 +759,13 @@ profondeur = 8.5
 hauteur = 6.0
 
 [node name="PorteAuto" parent="Decor/Batiment34" unique_id=1195943304 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.25)
 
 [node name="FenetreAuto4" parent="Decor/Batiment34" unique_id=1528386406 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1, -4.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1, -4.25)
 
 [node name="FenetreAuto1" parent="Decor/Batiment34" unique_id=479927773 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 4.15)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 4.25)
 
 [node name="Batiment35" parent="Decor" unique_id=308834221 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, 3.8941437e-07, 0, 1, 0, -3.8941437e-07, 0, -1, -7.9999986, 18, 25.000004)
@@ -783,24 +777,24 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="EscalierAuto" parent="Decor/Batiment35" unique_id=1648883571 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="PorteAuto" parent="Decor/Batiment35" unique_id=1134506389 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment35" unique_id=128815410 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment35" unique_id=1375020484 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment35" unique_id=1098889589 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 1.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 1.6)
 
 [node name="FenetreAuto3" parent="Decor/Batiment35" unique_id=1928438810 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="Batiment36" parent="Decor" unique_id=1528958489 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(0.70710653, 0, 0.70710707, 0, 1, 0, -0.70710707, 0, 0.70710653, -7.9795423, 18, 39.02046)
@@ -814,21 +808,21 @@ largeur = 8.0
 profondeur = 6.2
 
 [node name="PorteAuto" parent="Decor/Batiment36" unique_id=1760177714 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="PorteAuto2" parent="Decor/Batiment36" unique_id=2036916713 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 epaisseur_mur = 1.0
 type_porte = 3
 
 [node name="FenetreAuto4" parent="Decor/Batiment36" unique_id=1489275614 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment36" unique_id=1322316671 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment36" unique_id=451258218 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment37" parent="Decor" unique_id=136196620 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23.999998, 18, 41)
@@ -842,25 +836,25 @@ gabarit = 7
 largeur = 8.0
 
 [node name="EscalierAuto" parent="Decor/Batiment37" unique_id=138578035 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.75, 0, 1.95)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.55, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="PorteAuto" parent="Decor/Batiment37" unique_id=1805389930 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment37" unique_id=1690134586 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment37" unique_id=1413249672 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.70000017, 1, 2.8000002)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.60000014, 1, 3.0000002)
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto2" parent="Decor/Batiment37" unique_id=678096005 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment37" unique_id=1765294624 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment38" parent="Decor" unique_id=1597398588 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-0.70710695, 0, -0.7071066, 0, 1, 0, 0.7071066, 0, -0.70710695, -3.7573595, 5.0000005, 43.24264)
@@ -891,19 +885,19 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment40" unique_id=1828854987 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment40" unique_id=1303625618 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment40" unique_id=1762003055 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment40" unique_id=109296402 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment40" unique_id=1429577800 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment41" parent="Decor" unique_id=1758455014 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 5, 19)
@@ -916,11 +910,11 @@ gabarit = 7
 largeur = 8.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment41" unique_id=78021411 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment41" unique_id=698359885 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment41" unique_id=1804718047 instance=ExtResource("11_hf5o7")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 1.1)
@@ -973,19 +967,19 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment45" unique_id=1169062632 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 type_porte = 2
 
 [node name="FenetreAuto4" parent="Decor/Batiment45" unique_id=212789622 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment45" unique_id=1953431477 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, -0.70000005)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, -0.9)
 mode = 2
 
 [node name="FenetreAuto3" parent="Decor/Batiment45" unique_id=1741026768 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment46" parent="Decor" unique_id=1866393818 instance=ExtResource("5_dd0gi")]
@@ -998,26 +992,26 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="EscalierAuto" parent="Decor/Batiment46" unique_id=564459640 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 1.1920929e-08, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="PorteAuto" parent="Decor/Batiment46" unique_id=974338137 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.1920929e-08, -2.8499994)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2.75)
 type_porte = 2
 
 [node name="FenetreAuto4" parent="Decor/Batiment46" unique_id=1889455546 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, -2.75)
 mode = 1
 
 [node name="FenetreAuto1" parent="Decor/Batiment46" unique_id=1819756450 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment46" unique_id=1496310814 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -5.85, 1, 1.3)
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -5.75, 1, 1.1)
 
 [node name="FenetreAuto3" parent="Decor/Batiment46" unique_id=1980567320 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, -1.3)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, -1.4)
 mode = 1
 
 [node name="Batiment2" parent="Decor" unique_id=1085889748 instance=ExtResource("5_dd0gi")]
@@ -1041,7 +1035,7 @@ transform = Transform3D(3.889087, 0, 0.69720733, 0, 0.986, 0, -3.8890877, 0, 0.6
 prolongement_rampe = 0.0
 
 [node name="Escalier3" parent="Decor" unique_id=2007527909 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(2.4044006, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 5, -1.2)
+transform = Transform3D(2.4044006, 0, 0, 0, 1, 0, 0, 0, 1, 7, 5, -1.2)
 prolongement_rampe = 0.0
 
 [node name="Escalier4" parent="Decor" unique_id=908328777 instance=ExtResource("6_mqgnn")]
@@ -1065,19 +1059,19 @@ gabarit = 7
 largeur = 12.1
 
 [node name="FenetreAuto4" parent="Decor/Batiment" unique_id=2054176120 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7000003, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment" unique_id=240547458 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment" unique_id=1395643107 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 mode = 2
 
 [node name="EscalierAuto" parent="Decor/Batiment" unique_id=75835737 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.8500001, 0, 1.95)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.05, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1092,19 +1086,19 @@ gabarit = 7
 largeur = 14.5
 
 [node name="FenetreAuto4" parent="Decor/Batiment30" unique_id=1326891799 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment30" unique_id=489831647 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="PorteAuto" parent="Decor/Batiment30" unique_id=606309258 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -2.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto2" parent="Decor/Batiment30" unique_id=1874928020 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -14.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -15)
 epaisseur_mur = 1.0
 
 [node name="Batiment47" parent="Decor" unique_id=1967054971 instance=ExtResource("5_dd0gi")]
@@ -1116,19 +1110,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment47" unique_id=1897023102 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.8, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 0)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto2" parent="Decor/Batiment47" unique_id=1914800005 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.9, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6, 0, 0)
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment47" unique_id=154621276 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment47" unique_id=271091127 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment48" parent="Decor" unique_id=2004777557 instance=ExtResource("5_dd0gi")]
@@ -1139,11 +1133,11 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment48" unique_id=2093987168 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment48" unique_id=1073218056 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment49" parent="Decor" unique_id=895936372 instance=ExtResource("5_dd0gi")]
@@ -1155,18 +1149,18 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto1" parent="Decor/Batiment49" unique_id=1442076192 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment49" unique_id=1697836658 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment49" unique_id=727019472 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 mode = 2
 
 [node name="EscalierAuto" parent="Decor/Batiment49" unique_id=2065206042 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -1.05, 0, -1.95)
+transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -1.05, 0, -1.75)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1178,19 +1172,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment50" unique_id=1676984872 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment50" unique_id=2001233031 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment50" unique_id=1023756491 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 mode = 2
 
 [node name="FenetreAuto3" parent="Decor/Batiment50" unique_id=1534873165 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="Batiment51" parent="Decor" unique_id=321063123 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42, 18.5, -34)
@@ -1203,7 +1197,7 @@ largeur = 6.0
 hauteur = 10.5
 
 [node name="PorteAuto" parent="Decor/Batiment51" unique_id=601604463 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -0.2, -3.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -3.25)
 epaisseur_mur = 1.5
 
 [node name="Batiment52" parent="Decor" unique_id=1010508068 instance=ExtResource("5_dd0gi")]
@@ -1217,16 +1211,16 @@ gabarit = 7
 largeur = 14.5
 
 [node name="FenetreAuto4" parent="Decor/Batiment52" unique_id=1370016466 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment52" unique_id=957271148 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto3" parent="Decor/Batiment52" unique_id=1568196816 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.15, 0.99999994, 1.5)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 1.6)
 
 [node name="EscalierAuto" parent="Decor/Batiment52" unique_id=521362735 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1246,16 +1240,16 @@ gabarit = 7
 largeur = 14.5
 
 [node name="FenetreAuto4" parent="Decor/Batiment54" unique_id=186923609 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment54" unique_id=1131234277 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment54" unique_id=144610584 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.15, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment54" unique_id=1062237610 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.15, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="Batiment55" parent="Decor" unique_id=693716736 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 15, -30)
@@ -1267,13 +1261,13 @@ gabarit = 7
 largeur = 14.5
 
 [node name="FenetreAuto4" parent="Decor/Batiment55" unique_id=1623205840 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment55" unique_id=1937369222 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto3" parent="Decor/Batiment55" unique_id=147710654 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.15, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="Batiment56" parent="Decor" unique_id=395946795 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11, 11.5, -16)
@@ -1285,16 +1279,16 @@ gabarit = 7
 largeur = 8.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment56" unique_id=1484546268 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment56" unique_id=459857295 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment56" unique_id=24168433 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment56" unique_id=1223060996 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment57" parent="Decor" unique_id=1471350123 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -28)
@@ -1307,16 +1301,16 @@ largeur = 10.0
 profondeur = 10.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment57" unique_id=83831705 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -4.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment57" unique_id=2021625150 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 4.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 4.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment57" unique_id=1842938940 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment57" unique_id=2132105869 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.75, 1, 0.100000024)
 
 [node name="Batiment58" parent="Decor" unique_id=1425587005 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 15.000001, 8.5, 1.66893e-06)
@@ -1326,19 +1320,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment58" unique_id=1329738692 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 1, -2.75)
 
 [node name="FenetreAuto5" parent="Decor/Batiment58" unique_id=90701899 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto6" parent="Decor/Batiment58" unique_id=982433787 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 1, -2.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment58" unique_id=2137040275 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment58" unique_id=2101688862 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="Batiment59" parent="Decor" unique_id=536001016 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17, 8.5, 16.5)
@@ -1352,26 +1346,26 @@ gabarit = 7
 largeur = 21.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment59" unique_id=1470219038 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment59" unique_id=617066141 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment59" unique_id=1739847751 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.35, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.25, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment59" unique_id=689831860 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.45, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="EscalierAuto2" parent="Decor/Batiment59" unique_id=1691135380 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.1500006, 0, 1.95)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.95, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="PorteAuto" parent="Decor/Batiment59" unique_id=2043512056 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.85, 0, -0.7)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.75, 0, -0.5)
 type_porte = 1
 
 [node name="Batiment60" parent="Decor" unique_id=917961574 instance=ExtResource("5_dd0gi")]
@@ -1385,7 +1379,7 @@ largeur = 14.2
 profondeur = 5.8
 
 [node name="FenetreAuto4" parent="Decor/Batiment60" unique_id=178930067 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2, -2.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39999998, 2, -2.75)
 mode = 1
 
 [node name="Batiment61" parent="Decor" unique_id=771165160 instance=ExtResource("5_dd0gi")]
@@ -1399,16 +1393,16 @@ gabarit = 7
 largeur = 15.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment61" unique_id=969202749 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment61" unique_id=868467966 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment61" unique_id=81649021 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment61" unique_id=1041398573 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -5.25, 0, 1.95)
+transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -5.05, 0, 1.75)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1421,19 +1415,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment62" unique_id=1790724880 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment62" unique_id=1082471910 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment62" unique_id=753812252 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment62" unique_id=283993183 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment62" unique_id=864280453 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1447,16 +1441,16 @@ gabarit = 7
 largeur = 6.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment63" unique_id=2113639156 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment63" unique_id=632176612 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment63" unique_id=1918973089 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment63" unique_id=1085408213 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.75, 1, 0.100000024)
 
 [node name="Batiment64" parent="Decor" unique_id=320542143 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17, 12, 23.5)
@@ -1468,16 +1462,16 @@ gabarit = 7
 largeur = 7.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment64" unique_id=558197991 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment64" unique_id=1385437539 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment64" unique_id=1292148939 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment64" unique_id=667294308 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.3500001, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.25, 1.5, 0.100000024)
 
 [node name="Batiment65" parent="Decor" unique_id=1161453744 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 34, 12, 34)
@@ -1488,16 +1482,16 @@ gabarit = 7
 largeur = 10.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment65" unique_id=1513415595 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1.5, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment65" unique_id=1998262206 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.3, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1.5, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment65" unique_id=63602229 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.85, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.75, 1.5, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment65" unique_id=482551608 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.85, 1.3, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.75, 1.5, 0.100000024)
 
 [node name="Batiment66" parent="Decor" unique_id=669101433 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42, 18, -24)
@@ -1510,12 +1504,12 @@ gabarit = 7
 largeur = 14.0
 
 [node name="EscalierAuto" parent="Decor/Batiment66" unique_id=436394935 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -5.1000004, 1.1920929e-08, -1.95)
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -5.2, 0, -1.75)
 largeur = 1.5
 hauteur = 2.9
 
 [node name="FenetreAuto1" parent="Decor/Batiment66" unique_id=1448772148 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment67" parent="Decor" unique_id=115438895 instance=ExtResource("5_dd0gi")]
@@ -1528,16 +1522,16 @@ gabarit = 7
 largeur = 6.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment67" unique_id=1454364890 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment67" unique_id=1278485904 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment67" unique_id=502042322 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment67" unique_id=495536958 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.75, 1, 0.100000024)
 
 [node name="Batiment68" parent="Decor" unique_id=512859840 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-6.3975784e-07, 0, 1, 0, 1, 0, -1, 0, -6.3975784e-07, -23.999998, 21.5, 41)
@@ -1549,13 +1543,13 @@ gabarit = 7
 largeur = 8.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment68" unique_id=948347846 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto2" parent="Decor/Batiment68" unique_id=2039577334 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment68" unique_id=40855223 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment69" parent="Decor" unique_id=1281343210 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 4.7699523e-08, 0, 1, 0, -4.7699523e-08, 0, 1, -12, 11.5, 4)
@@ -1565,16 +1559,16 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment69" unique_id=1814046788 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment69" unique_id=916891331 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment69" unique_id=686006363 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment69" unique_id=285835093 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.75, 1, 0.100000024)
 
 [node name="Batiment70" parent="Decor" unique_id=1746171995 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 11.5, -8)
@@ -1586,16 +1580,16 @@ gabarit = 7
 largeur = 8.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment70" unique_id=739440443 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99999994, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment70" unique_id=2131763526 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment70" unique_id=1141994926 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment70" unique_id=525894444 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.8500001, 1, -1)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, -0.9)
 
 [node name="Batiment71" parent="Decor" unique_id=1710988816 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 24, 18, -23)
@@ -1605,15 +1599,15 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment71" unique_id=1924141369 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment71" unique_id=531794000 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment71" unique_id=1180726674 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment72" parent="Decor" unique_id=1190320309 instance=ExtResource("5_dd0gi")]
@@ -1626,15 +1620,15 @@ gabarit = 7
 largeur = 13.1
 
 [node name="FenetreAuto4" parent="Decor/Batiment72" unique_id=1963050192 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment72" unique_id=844211362 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto3" parent="Decor/Batiment72" unique_id=1909077032 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.4500003, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.25, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment73" parent="Decor" unique_id=1523572819 instance=ExtResource("5_dd0gi")]
@@ -1647,7 +1641,7 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="PorteAuto" parent="Decor/Batiment73" unique_id=807447669 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.3711385e-08, 0, -0.9999999, 0, 1, 0, 0.9999999, 0, -4.3711385e-08, 6.1, 0, 0)
+transform = Transform3D(-4.3711385e-08, 0, -0.9999999, 0, 1, 0, 0.9999999, 0, -4.3711385e-08, 6, 0, 0)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto2" parent="Decor/Batiment73" unique_id=300996091 instance=ExtResource("10_b3ejx")]
@@ -1655,15 +1649,15 @@ transform = Transform3D(-4.3711385e-08, 0, -0.9999999, 0, 1, 0, 0.9999999, 0, -4
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment73" unique_id=1844956952 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment73" unique_id=606210036 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="Batiment74" parent="Decor" unique_id=1838281862 instance=ExtResource("5_dd0gi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42, 18, -11.449999)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42, 18, -11.45)
 format = 5
 maison_creuse = true
 avec_sol = false
@@ -1672,15 +1666,15 @@ gabarit = 7
 largeur = 12.9
 
 [node name="FenetreAuto4" parent="Decor/Batiment74" unique_id=840353727 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment74" unique_id=399896747 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="FenetreAuto2" parent="Decor/Batiment74" unique_id=983676625 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.25, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.25, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment75" parent="Decor" unique_id=1860744443 instance=ExtResource("5_dd0gi")]
@@ -1694,7 +1688,7 @@ gabarit = 7
 largeur = 14.0
 
 [node name="FenetreAuto2" parent="Decor/Batiment75" unique_id=1280962479 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.75, 1, 0.100000024)
 mode = 2
 
 [node name="Batiment76" parent="Decor" unique_id=1456349185 instance=ExtResource("5_dd0gi")]
@@ -1706,19 +1700,19 @@ fenetres_auto = true
 gabarit = 7
 
 [node name="FenetreAuto4" parent="Decor/Batiment76" unique_id=569536039 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 mode = 2
 
 [node name="FenetreAuto1" parent="Decor/Batiment76" unique_id=54536870 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 mode = 2
 
 [node name="PorteAuto" parent="Decor/Batiment76" unique_id=1114727459 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.9, 0, -0.6)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 0, -0.5)
 epaisseur_mur = 1.0
 
 [node name="PorteAuto2" parent="Decor/Batiment76" unique_id=589521 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, -0.6)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, -0.5)
 epaisseur_mur = 1.0
 
 [node name="Batiment77" parent="Decor" unique_id=1075733880 instance=ExtResource("5_dd0gi")]
@@ -1740,16 +1734,16 @@ gabarit = 7
 largeur = 8.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment78" unique_id=103969665 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment78" unique_id=393929070 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment78" unique_id=443751316 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment78" unique_id=2139738687 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Toit2" parent="Decor" unique_id=1453286321 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-0.70710695, 0, -0.7071066, 0, 1, 0, 0.7071066, 0, -0.70710695, -3.7573595, 28.5, 43.24264)
@@ -1774,6 +1768,8 @@ longueur = 10.0
 
 [node name="Toit7" parent="Decor" unique_id=898555842 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 8.5, 20.5)
+pente = 0
+angle = 20.0
 longueur = 15.0
 
 [node name="Toit10" parent="Decor" unique_id=1221123654 instance=ExtResource("8_r1gy1")]
@@ -1892,6 +1888,8 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23,
 
 [node name="Toit41" parent="Decor" unique_id=1262369669 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-5.2054855e-07, 0, -1, 0, 1, 0, 1, 0, -5.2054855e-07, -7.9999986, 21.5, 25.000004)
+pente = 0
+angle = 20.0
 longueur = 12.0
 
 [node name="Toit42" parent="Decor" unique_id=285040891 instance=ExtResource("8_r1gy1")]
@@ -1929,16 +1927,16 @@ gabarit = 7
 largeur = 14.8
 
 [node name="FenetreAuto4" parent="Decor/Batiment79" unique_id=1872116065 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment79" unique_id=1969914819 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto3" parent="Decor/Batiment79" unique_id=1986515086 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment79" unique_id=1884305392 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.95, 0, -1.95)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.05, 0, -1.75)
 largeur = 1.5
 hauteur = 3.2
 
@@ -1952,16 +1950,16 @@ gabarit = 7
 largeur = 14.8
 
 [node name="FenetreAuto4" parent="Decor/Batiment80" unique_id=889830811 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment80" unique_id=320590572 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.2000003, 1, 2.8500004)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.4, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment80" unique_id=1729357900 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment80" unique_id=1687263592 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.25, 1, 0.100000024)
 
 [node name="Toit32" parent="Decor" unique_id=257178002 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(0.70710695, 0, -0.70710665, 0, 1, 0, 0.70710665, 0, 0.70710695, -25.64609, 22, -25.646088)
@@ -2013,7 +2011,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.75, 1, 0.100000024)
 
 [node name="EscalierAuto" parent="Decor/Batiment81" unique_id=933276783 instance=ExtResource("8_1rfum")]
-transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -3.6000004, 0, 1.95)
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, -3.4, 0, 1.75)
 largeur = 1.5
 hauteur = 3.5
 
@@ -2032,6 +2030,8 @@ transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42, 
 
 [node name="Toit50" parent="Decor" unique_id=398858768 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42, 14, 7)
+pente = 0
+angle = 20.0
 longueur = 12.0
 
 [node name="Batiment82" parent="Decor" unique_id=1493766082 instance=ExtResource("5_dd0gi")]
@@ -2045,21 +2045,21 @@ gabarit = 7
 largeur = 7.0
 
 [node name="EscalierAuto" parent="Decor/Batiment82" unique_id=1758693176 instance=ExtResource("8_1rfum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0, -0.75000006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0, -0.54999995)
 largeur = 1.5
 hauteur = 3.2
 
 [node name="FenetreAuto4" parent="Decor/Batiment82" unique_id=1884128055 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment82" unique_id=1219549888 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment82" unique_id=1691704285 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment82" unique_id=1223206602 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.3500001, 1.2, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.25, 1, 0.100000024)
 
 [node name="Toit51" parent="Decor" unique_id=492785855 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(1, 0, -4.371139e-08, 0, 1, 0, 4.371139e-08, 0, 1, 17, 12, 16.5)
@@ -2093,7 +2093,7 @@ largeur = 6.0
 hauteur = 10.5
 
 [node name="PorteAuto" parent="Decor/Batiment43" unique_id=427833114 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 3, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3, -2.75)
 
 [node name="Batiment84" parent="Decor" unique_id=844120812 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -32.75736, 15.5, -32.25736)
@@ -2119,10 +2119,10 @@ largeur = 8.0
 profondeur = 9.0
 
 [node name="FenetreAuto2" parent="Decor/Batiment85" unique_id=1153933543 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment85" unique_id=2128720135 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Toit34" parent="Decor" unique_id=1425450300 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -34.5, 23, 13)
@@ -2152,17 +2152,17 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment86" unique_id=1311475622 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.8499985)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="FenetreAuto4" parent="Decor/Batiment86" unique_id=1861152819 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.2, -2.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment86" unique_id=1595326315 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.100000024, 1.2, 2.75)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment86" unique_id=1541354870 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1.2, 0.100000024)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="Batiment87" parent="Decor" unique_id=1329116052 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5, 46)
@@ -2175,24 +2175,24 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment87" unique_id=1642412496 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.8500004)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
 hauteur = 2.8000000953674316
 epaisseur_mur = 1.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment87" unique_id=2107394192 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.2, -2.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment87" unique_id=1759112578 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.100000024, 1.2, 2.75)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment87" unique_id=959193630 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1.2, 0.100000024)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment87" unique_id=331955593 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1.2, 0.100000024)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment88" parent="Decor" unique_id=991348697 instance=ExtResource("5_dd0gi")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 35.5, 5, 43.5)
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 35.5, 5, 43.5)
 format = 1
 maison_creuse = true
 avec_sol = false
@@ -2202,20 +2202,20 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment88" unique_id=128050426 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1920929e-08, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 hauteur = 2.8000000953674316
 
 [node name="FenetreAuto4" parent="Decor/Batiment88" unique_id=897567927 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 0.99999994, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment88" unique_id=709179225 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.99999994, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment88" unique_id=1364470726 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment88" unique_id=1611467090 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 0.99999994, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Batiment89" parent="Decor" unique_id=192040304 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, 46.5, 5, 38)
@@ -2228,19 +2228,19 @@ gabarit = 7
 largeur = 8.0
 
 [node name="PorteAuto" parent="Decor/Batiment89" unique_id=5638354 instance=ExtResource("10_b3ejx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
 
 [node name="FenetreAuto4" parent="Decor/Batiment89" unique_id=1287541372 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000002, 1, -2.8500001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment89" unique_id=880477765 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment89" unique_id=2018458742 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment89" unique_id=2145268881 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 1, 0.100000024)
 
 [node name="Toit54" parent="Decor" unique_id=1090067769 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 8.5, 45)
@@ -2306,7 +2306,7 @@ largeur = 4.0
 prolongement_rampe = 0.0
 
 [node name="Escalier10" parent="Decor" unique_id=928642469 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.400002, 14, 38)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.6, 14, 38)
 largeur = 8.0
 hauteur = 4.0
 prolongement_rampe = 0.0
@@ -2323,7 +2323,7 @@ hauteur = 2.0
 prolongement_rampe = 0.0
 
 [node name="Passage3" parent="Decor" unique_id=245200521 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 5, 30.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 5, 30.5)
 format = 6
 largeur = 29.2
 hauteur = 5.0
@@ -2336,7 +2336,7 @@ largeur = 4.0
 longueur = 4.5
 
 [node name="Passage2" parent="Decor" unique_id=807012430 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 39, 8, -35.300003)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 39, 8, -35.4)
 format = 6
 largeur = 1.2
 hauteur = 1.2
@@ -2344,37 +2344,37 @@ longueur = 1.0
 avec_murs = true
 
 [node name="Corniche2" parent="Decor" unique_id=1844399945 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 13, -31.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.2, 13, -32)
 longueur = 5.4
 
 [node name="Echelle3" parent="Decor" unique_id=1451039319 instance=ExtResource("16_r8by4")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 43.9, 8, -32.350002)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 43.9, 8, -32.45)
 longueur = 5.3
 
 [node name="Corniche3" parent="Decor" unique_id=1740238515 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 39.8, 13, -34.25)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 40, 13, -34.25)
 longueur = 5.5
 
 [node name="Passage8" parent="Decor" unique_id=2042993599 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 43.85, 18, -35.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 43.75, 18, -36)
 format = 6
 largeur = 1.5
 hauteur = 1.0
 longueur = 1.5
 
 [node name="Passage9" parent="Decor" unique_id=240948401 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42.05, 28.5, -35.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42.25, 28.5, -36)
 format = 6
 largeur = 1.5
 hauteur = 1.0
 longueur = 1.5
 
 [node name="Echelle4" parent="Decor" unique_id=1104347771 instance=ExtResource("16_r8by4")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 41.35, 19, -35.8)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 41.55, 19, -35.6)
 longueur = 10.2
 
 [node name="Passage4" parent="Decor" unique_id=934756831 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 41.899998, 38.6, -36.100002)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 41.9, 39.2, -36.1)
 format = 6
 largeur = 1.2
 hauteur = 4.0
@@ -2384,15 +2384,15 @@ avec_murs = true
 epaisseur = 0.30000000000000004
 
 [node name="Corniche4" parent="Decor" unique_id=927153555 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42, 36.5, -36.2)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42.2, 36.5, -36.2)
 longueur = 5.4
 
 [node name="Corniche5" parent="Decor" unique_id=408964839 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42, 33.2, -31.8)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 42.2, 33, -31.8)
 longueur = 5.4
 
 [node name="Corniche6" parent="Decor" unique_id=884954840 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, 1, 41.999996, 25, -31.8)
+transform = Transform3D(1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, 1, 42.2, 25, -32)
 longueur = 5.4
 
 [node name="Toit20" parent="Decor" unique_id=1106424748 instance=ExtResource("8_r1gy1")]
@@ -2408,7 +2408,7 @@ longueur = 7.5
 avec_sol = true
 
 [node name="Passage6" parent="Decor" unique_id=1500784752 instance=ExtResource("10_cm77s")]
-transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 1.8000001, 8.4, -6.4)
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 1.9, 8.5, -6.6)
 format = 6
 largeur = 1.2
 hauteur = 9.1
@@ -2420,7 +2420,7 @@ ferme_entree = true
 atre = true
 
 [node name="AtreAuto" parent="Decor/Passage6" unique_id=973649358 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.65)
 format = 6
 largeur = 1.0
 hauteur = 1.2
@@ -2432,13 +2432,13 @@ format = 6
 longueur = 6.5
 
 [node name="Passage10" parent="Decor" unique_id=1795281 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.100002, 4.8, 12.6)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.1, 5, 12.5)
 format = 6
 largeur = 4.0
 longueur = 25.8
 
 [node name="Passage11" parent="Decor" unique_id=815447553 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.7, 5, 21.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 5, 21.2)
 format = 6
 largeur = 3.5
 longueur = 13.4
@@ -2476,36 +2476,36 @@ hauteur = 1.5
 longueur = 2.0
 
 [node name="Echelle2" parent="Decor" unique_id=2021520495 instance=ExtResource("16_r8by4")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.9, 8.5, 42.95)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.9, 8.5, 43.05)
 longueur = 11.0
 
 [node name="Corniche7" parent="Decor" unique_id=477409175 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 4.8, 12.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5, 12.7)
 longueur = 2.0
 profondeur = 4.4
 
 [node name="Corniche8" parent="Decor" unique_id=1365737919 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4.8, 12.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5, 12.7)
 longueur = 2.0
 profondeur = 4.4
 
 [node name="Corniche9" parent="Decor" unique_id=1040574704 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 4.8, 14.45)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 5, 14.45)
 longueur = 0.9
 profondeur = 2.0
 
 [node name="Corniche10" parent="Decor" unique_id=24657163 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 4.8, 10.75)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 5, 10.75)
 longueur = 0.5
 profondeur = 2.0
 
 [node name="Echelle5" parent="Decor" unique_id=453549308 instance=ExtResource("16_r8by4")]
-transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 16.918198, 4.9, 28.418198)
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 16.818197, 5, 28.318197)
 longueur = 3.8
 passage_sommet = true
 
 [node name="PassageSommet" parent="Decor/Echelle5" unique_id=62883800 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.5)
 format = 6
 largeur = 1.000000011920929
 hauteur = 1.5
@@ -2522,38 +2522,38 @@ gabarit = 7
 largeur = 7.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment83" unique_id=1836562058 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment83" unique_id=1971904813 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment83" unique_id=43433803 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.25, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment83" unique_id=124944906 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.35, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.25, 1, 0.100000024)
 
 [node name="Toit3" parent="Decor" unique_id=1232326456 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(1, 0, -4.371139e-08, 0, 1, 0, 4.371139e-08, 0, 1, 17, 19, 9.5)
 longueur = 7.0
 
 [node name="Mur2" parent="Decor" unique_id=1993680241 instance=ExtResource("18_mspgb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7, 8.5, 24.400002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 8.5, 24.2)
 hauteur = 3.2
 garde_dans_maison = true
 niveau = 10.700000000000001
 
 [node name="Corniche11" parent="Decor" unique_id=1656912135 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-1, 0, 3.8941437e-07, 0, 1, 0, -3.8941437e-07, 0, -1, 42, 4.8, 14.300001)
+transform = Transform3D(-1, 0, 3.8941437e-07, 0, 1, 0, -3.8941437e-07, 0, -1, 42.2, 5, 14.500002)
 longueur = 5.4
 profondeur = 2.0
 
 [node name="Echelle6" parent="Decor" unique_id=1058295007 instance=ExtResource("16_r8by4")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 44.35, 4.9, 20.7)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 44.55, 5, 20.9)
 passage_sommet = true
 
 [node name="PassageSommet" parent="Decor/Echelle6" unique_id=202443876 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.5)
 format = 6
 largeur = 1.0
 hauteur = 1.5
@@ -2561,11 +2561,11 @@ longueur = 1.0
 vertical = true
 
 [node name="Arche6" parent="Decor" unique_id=444932311 instance=ExtResource("9_o0uxi")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25, 8.1, -3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25, 8, -3)
 creuse_les_blocs = true
 
 [node name="Corniche12" parent="Decor" unique_id=1416169588 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -34, 14.2, -2.9999983)
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -33.8, 14, -3.1)
 longueur = 3.8
 profondeur = 4.4
 
@@ -2573,7 +2573,7 @@ profondeur = 4.4
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -37.25, 19.5, -3)
 
 [node name="Passage13" parent="Decor" unique_id=2144547701 instance=ExtResource("10_cm77s")]
-transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -36.25, 19.7, -3)
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -36.25, 19.5, -3)
 
 [node name="Batiment91" parent="Decor" unique_id=1588579675 instance=ExtResource("5_dd0gi")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -34.5, 17, 13)
@@ -2586,19 +2586,19 @@ largeur = 6.0
 hauteur = 6.0
 
 [node name="FenetreAuto4" parent="Decor/Batiment91" unique_id=1246591007 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100000024, 1, -2.75)
 
 [node name="FenetreAuto1" parent="Decor/Batiment91" unique_id=214586003 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1, 2.85)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10000008, 1, 2.7500002)
 
 [node name="FenetreAuto2" parent="Decor/Batiment91" unique_id=2032200116 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.75, 1, 0.100000024)
 
 [node name="FenetreAuto3" parent="Decor/Batiment91" unique_id=69253281 instance=ExtResource("11_hf5o7")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.85, 1, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.75, 1, 0.100000024)
 
 [node name="Passage14" parent="Decor" unique_id=1737029196 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -34.1, 11, 10)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -34, 11, 10.1)
 format = 6
 largeur = 1.4
 hauteur = 2.3
@@ -2606,15 +2606,17 @@ longueur = 1.2
 
 [node name="Toit59" parent="Decor" unique_id=1781816939 instance=ExtResource("8_r1gy1")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -35.75, 17, 13)
+pente = 0
+angle = 20.0
 longueur = 8.5
 
 [node name="Corniche13" parent="Decor" unique_id=1323126280 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -38.25, 14, 11.1)
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -38.05, 14, 11.3)
 longueur = 2.9
 profondeur = 1.6
 
 [node name="Passage15" parent="Decor" unique_id=1869021350 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 18.3, 15.599999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 18.5, 15.8)
 format = 6
 largeur = 1.2
 hauteur = 1.2
@@ -2623,7 +2625,7 @@ avec_murs = true
 avec_sol = true
 
 [node name="Passage16" parent="Decor" unique_id=460024981 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -26.6, 18.5, 29.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -26.8, 18.5, 29.1)
 format = 6
 largeur = 1.2
 hauteur = 1.2
@@ -2632,24 +2634,24 @@ avec_murs = true
 avec_sol = true
 
 [node name="Corniche14" parent="Decor" unique_id=1971854615 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.7, 14, 33.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 14, 33)
 
 [node name="Corniche15" parent="Decor" unique_id=1277852404 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -32.2, 17.4, 30.3)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -32, 17.5, 30.5)
 
 [node name="Passage17" parent="Decor" unique_id=1051137462 instance=ExtResource("10_cm77s")]
-transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -29.465508, 18.4, -28.765507)
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -29.565506, 18.5, -28.565506)
 format = 6
 longueur = 5.3
 avec_murs = true
 avec_sol = true
 
 [node name="Corniche16" parent="Decor" unique_id=1604338575 instance=ExtResource("17_r8gqi")]
-transform = Transform3D(1, 0, 7.54979e-08, 0, 1, 0, -7.54979e-08, 0, 1, -17.999996, 24.5, 44.850002)
+transform = Transform3D(1, 0, 7.54979e-08, 0, 1, 0, -7.54979e-08, 0, 1, -18, 24.5, 44.65)
 profondeur = 2.3
 
 [node name="Passage18" parent="Decor" unique_id=1928919681 instance=ExtResource("10_cm77s")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -18, 25.3, 45.05)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -18, 25.5, 45.05)
 format = 6
 largeur = 1.2
 hauteur = 1.2
@@ -2657,49 +2659,49 @@ longueur = 1.1
 avec_sol = true
 
 [node name="Mur3" parent="Decor" unique_id=1598915684 instance=ExtResource("18_mspgb")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.90000004, 5.3, 43.2)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1, 5.5, 43)
 largeur = 1.8
 hauteur = 4.0
-niveau = 8.3
+niveau = 8.5
 
 [node name="Balcon3" parent="Decor" unique_id=383839635 instance=ExtResource("19_k3tcl")]
-transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 46.5, 10.5, -18)
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 46.5, 10.7, -18)
 longueur = 20.0
 profondeur = 3.0
 
 [node name="Passage19" parent="Decor" unique_id=1533449904 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 1.2, 2.4500003)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 1, 2.35)
 format = 6
 hauteur = 1.8
 longueur = 16.7
 
 [node name="Passage20" parent="Decor" unique_id=449141797 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.1, 2, -7.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 2, -7.65)
 format = 6
 largeur = 13.3
 longueur = 3.7
 
 [node name="Passage21" parent="Decor" unique_id=1424414992 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 3.5, -11.549999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3.5, -11.65)
 format = 6
 largeur = 2.4
 longueur = 4.7
 
 [node name="Passage22" parent="Decor" unique_id=1516997278 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 5.3, -12.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 5.5, -12.6)
 format = 6
 largeur = 4.1
 hauteur = 3.8
 longueur = 1.8
 
 [node name="Passage23" parent="Decor" unique_id=30214945 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.400002, 7.3, -10.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 7.5, -10.75)
 format = 6
 largeur = 3.6
 longueur = 2.5
 
 [node name="Passage24" parent="Decor" unique_id=1769990848 instance=ExtResource("10_cm77s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.300001, 9.8, -11.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1, 10, -11.4)
 format = 6
 largeur = 1.2
 hauteur = 1.4
@@ -2708,7 +2710,7 @@ vertical = true
 avec_murs = true
 
 [node name="Eau8" parent="Decor" unique_id=1478792426 instance=ExtResource("11_elo8k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.550001, 1, -10.300001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.45, 1, -10.5)
 largeur = 17.9
 
 [node name="Caisse2" parent="Decor" unique_id=1185976719 instance=ExtResource("20_a42h6")]
@@ -2733,8 +2735,8 @@ longueur = 5.0
 niveau = 5.0
 
 [node name="Muret5" parent="Decor" unique_id=1406181513 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.2, 5, 12.5)
-longueur = 5.0
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.2, 5, 12.55)
+longueur = 4.9
 niveau = 5.0
 
 [node name="Muret6" parent="Decor" unique_id=2101427233 instance=ExtResource("21_u4joa")]
@@ -2743,12 +2745,12 @@ longueur = 3.4
 niveau = 5.0
 
 [node name="Muret7" parent="Decor" unique_id=216102731 instance=ExtResource("21_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 5, 10.2)
-longueur = 7.9
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5, 10.3)
+longueur = 8.0
 niveau = 5.0
 
 [node name="Muret8" parent="Decor" unique_id=1498722113 instance=ExtResource("21_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 5, 10.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 5, 10.3)
 longueur = 5.5
 niveau = 5.0
 
@@ -2763,16 +2765,17 @@ longueur = 2.0
 niveau = 7.0
 
 [node name="Muret11" parent="Decor" unique_id=1217305773 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.2, 7, 11.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.2, 7, 11.55)
+longueur = 2.9
 niveau = 7.0
 
 [node name="Escalier8" parent="Decor" unique_id=1678785291 instance=ExtResource("6_mqgnn")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 23.8, 5, 8.25)
-largeur = 3.5
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 23.7, 5, 8.3)
+largeur = 3.6
 hauteur = 2.0
 
 [node name="Muret12" parent="Decor" unique_id=445187918 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.200001, 18, 19)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.3, 18, 19)
 longueur = 6.0
 niveau = 18.0
 
@@ -2782,22 +2785,22 @@ longueur = 6.0
 niveau = 18.0
 
 [node name="Muret14" parent="Decor" unique_id=2105731468 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -14.7, 18, 22.2)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -14.8, 18, 22.2)
 longueur = 1.4
 niveau = 18.0
 
 [node name="Muret15" parent="Decor" unique_id=736557791 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -21.8, 18, 16.2)
-longueur = 1.6
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -21.75, 18, 16.2)
+longueur = 1.7
 niveau = 18.0
 
 [node name="Muret16" parent="Decor" unique_id=1751392145 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.1999998, 18, 34.35)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.1, 18, 34.45)
 longueur = 12.9
 niveau = 18.0
 
 [node name="Muret17" parent="Decor" unique_id=1248627529 instance=ExtResource("21_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.65, 18, 44.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.65, 18, 44.800003)
 longueur = 8.7
 niveau = 18.0
 
@@ -2817,16 +2820,17 @@ longueur = 12.0
 niveau = 11.0
 
 [node name="Muret21" parent="Decor" unique_id=118524051 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -38.2, 11, 33.800003)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -38.050003, 11, 33.800003)
+longueur = 3.1
 niveau = 11.0
 
 [node name="Muret22" parent="Decor" unique_id=2057416614 instance=ExtResource("21_u4joa")]
-transform = Transform3D(-2.8212997e-07, 0, -1, 0, 1, 0, 1, 0, -2.8212997e-07, 44.800003, 11, -4)
+transform = Transform3D(-2.8212997e-07, 0, -1, 0, 1, 0, 1, 0, -2.8212997e-07, 44.9, 11, -4)
 longueur = 2.0
 niveau = 11.0
 
 [node name="Muret23" parent="Decor" unique_id=1555410286 instance=ExtResource("21_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.850002, 11, -3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.85, 11, -3.2)
 longueur = 23.7
 niveau = 11.0
 
@@ -3017,32 +3021,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 11, 25.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.8, 8, -10.8)
 
 [node name="Rampe2" parent="Decor" unique_id=2142500698 instance=ExtResource("7_v3rxa")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.601924, 5, -36)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.401924, 5, -36)
 hauteur = 3.0
 
 [node name="Arbre6" parent="Decor" unique_id=2044005063 instance=ExtResource("22_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33.2, 8, -33.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33, 8, -33.5)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
 rayon_tronc = 0.5
 
 [node name="Arbre7" parent="Decor" unique_id=312016460 instance=ExtResource("22_u4joa")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12.3, 18, 42.3)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12.5, 18, 42.5)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
 rayon_tronc = 0.5
 
 [node name="Arbre8" parent="Decor" unique_id=1320804982 instance=ExtResource("22_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 5, 37.100002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5, 37)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
 rayon_tronc = 0.5
 
 [node name="Arbre9" parent="Decor" unique_id=2000866125 instance=ExtResource("22_u4joa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.600002, 7, -1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 7, -1.5)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
@@ -3065,14 +3069,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8, -1)
 avec_sol = false
 
 [node name="Arbre10" parent="Decor" unique_id=51010020 instance=ExtResource("22_u4joa")]
-transform = Transform3D(-0.7071066, 0, 0.70710695, 0, 1, 0, -0.70710695, 0, -0.7071066, 17.107107, 11, -28.592894)
+transform = Transform3D(-0.7071066, 0, 0.70710695, 0, 1, 0, -0.70710695, 0, -0.7071066, 17.207108, 11, -28.792892)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
 rayon_tronc = 0.5
 
 [node name="Arbre11" parent="Decor" unique_id=38308245 instance=ExtResource("22_u4joa")]
-transform = Transform3D(0.7071068, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.7071068, 18.007109, 11, -4.0928936)
+transform = Transform3D(0.7071068, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.7071068, 18.207108, 11, -4.2928934)
 format = 0
 hauteur = 8.0
 longueur_branches = 2.5
@@ -3171,3 +3175,10 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.5
 format = 6
 largeur = 9.0
 longueur = 5.0
+
+[node name="Coffre2" parent="Decor" unique_id=1538911726 instance=ExtResource("23_jgdam")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 13.79, 32)
+
+[node name="Coffre3" parent="Decor" unique_id=2042213439 instance=ExtResource("23_jgdam")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 43.214153, 40.97928, -36)
+type_equipement = 6

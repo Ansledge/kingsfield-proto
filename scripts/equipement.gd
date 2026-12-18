@@ -4,9 +4,9 @@ extends Area3D
 # Un équipement posé dans le niveau. On le vise et on appuie sur la touche d'interaction pour le
 # ramasser : la compétence correspondante se débloque (voir « Équipements » dans le joueur).
 
-enum Type { EPEE, COUTEAU, ARBALETE, GRAPPIN, LUNETTES, BOTTES, PLANEUR, DOUBLE_SAUT, PICKPOCKET }
+enum Type { EPEE, GRIFFE, ARBALETE, GRAPPIN, LUNETTES, BOTTES, PLANEUR, DOUBLE_SAUT, PICKPOCKET }
 
-const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
+const NOMS := ["Épée", "Griffe", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
 
 ## Quel équipement est posé ici. Le joueur débloque la compétence correspondante en le ramassant.
 @export var type_equipement := Type.EPEE:
@@ -14,7 +14,7 @@ const NOMS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision"
         type_equipement = valeur
         _construire_visuel()
 
-## Épée et couteau seulement : la pièce d'arme donnée avec la compétence. Vide = la pièce de base du joueur. Elle s'équipe toute seule si l'emplacement d'arme est vide.
+## Épée et griffe seulement : la pièce d'arme donnée avec la compétence. Vide = la pièce de base du joueur. Elle s'équipe toute seule si l'emplacement d'arme est vide.
 @export var piece: PieceEquipement = null
 
 ## Une note de tutoriel peut s'afficher juste après avoir ramassé l'équipement, sans que le joueur reprenne la main entre les deux. Vide = pas de note.
@@ -51,13 +51,13 @@ func _construire_visuel() -> void:
     var acier := _materiau(Color(0.75, 0.78, 0.82))
     var bois := _materiau(Color(0.45, 0.3, 0.15))
     var sombre := _materiau(Color(0.25, 0.25, 0.28))
-    # Posé à plat sur le sol (épée, couteau, grappin, lunettes : couchés ; l'arbalète l'est déjà).
+    # Posé à plat sur le sol (épée, griffe, grappin, lunettes : couchés ; l'arbalète l'est déjà).
     var hauteur_pose := 0.04
     match type_equipement:
         Type.EPEE:
             _visuel.rotation_degrees.x = 90.0
             hauteur_pose = 0.03
-        Type.COUTEAU:
+        Type.GRIFFE:
             _visuel.rotation_degrees.x = 90.0
             hauteur_pose = 0.025
         Type.GRAPPIN:
@@ -79,10 +79,22 @@ func _construire_visuel() -> void:
             _boite(Vector3(0.07, 0.75, 0.02), Vector3(0.0, 0.1, 0.0), acier)
             _boite(Vector3(0.3, 0.05, 0.05), Vector3(0.0, -0.28, 0.0), sombre)
             _boite(Vector3(0.06, 0.2, 0.06), Vector3(0.0, -0.4, 0.0), bois)
-        Type.COUTEAU:
-            _boite(Vector3(0.05, 0.3, 0.015), Vector3(0.0, 0.08, 0.0), acier)
-            _boite(Vector3(0.12, 0.03, 0.04), Vector3(0.0, -0.08, 0.0), sombre)
-            _boite(Vector3(0.05, 0.14, 0.05), Vector3(0.0, -0.17, 0.0), bois)
+        Type.GRIFFE:
+            # Gant à lames : quatre lames d'acier fines et courbes sur des plaques de cuir, dos de gant en toile.
+            var lame := _materiau(Color(0.72, 0.74, 0.8))
+            var cuir := _materiau(Color(0.33, 0.19, 0.1))
+            var xs := [-0.066, -0.022, 0.022, 0.066]
+            for i in 4:
+                var xt: float = xs[i]
+                var xb := xt * 0.7
+                var yt := 0.22 if (i == 1 or i == 2) else 0.19
+                var precedent := Vector3(xt, yt, 0.07)
+                for etape in range(1, 5):
+                    var t := etape / 4.0
+                    var p := Vector3(lerpf(xt, xb, t), lerpf(yt, 0.04, t), 0.07 * (1.0 - pow(t, 0.6)))
+                    _segment(precedent, p, lerpf(0.009, 0.02, t), lame)
+                    precedent = p
+                _boite(Vector3(0.036, 0.11, 0.014), Vector3(xb, -0.02, 0.0), cuir)
         Type.ARBALETE:
             _boite(Vector3(0.07, 0.08, 0.55), Vector3(0.0, 0.0, 0.0), bois)
             _boite(Vector3(0.55, 0.04, 0.05), Vector3(0.0, 0.03, -0.2), sombre)
@@ -148,6 +160,20 @@ func _boite(taille: Vector3, position_: Vector3, materiau: StandardMaterial3D) -
     var boite := CSGBox3D.new()
     boite.size = taille
     boite.position = position_
+    boite.material = materiau
+    _visuel.add_child(boite)
+
+
+# Une boîte fine qui relie deux points : sert à dessiner une serre courbe en deux morceaux.
+func _segment(a: Vector3, b: Vector3, epaisseur: float, materiau: StandardMaterial3D) -> void:
+    var boite := CSGBox3D.new()
+    boite.size = Vector3(epaisseur, a.distance_to(b), epaisseur)
+    boite.position = (a + b) * 0.5
+    # La boîte est longue sur Y : on aligne son axe Y sur la direction a > b.
+    var direction := (b - a).normalized()
+    var axe := Vector3.UP.cross(direction)
+    if axe.length() > 0.0001:
+        boite.basis = Basis(axe.normalized(), Vector3.UP.angle_to(direction))
     boite.material = materiau
     _visuel.add_child(boite)
 

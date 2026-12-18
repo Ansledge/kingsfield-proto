@@ -17,7 +17,7 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE, BUTIN, MONNAIE }
         _mettre_a_jour_etiquette()
         notify_property_list_changed()
 ## Quel équipement le coffre contient (si le contenu est un équipement).
-@export_enum("Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var type_equipement := 0:
+@export_enum("Épée", "Griffe", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket") var type_equipement := 0:
     set(valeur):
         type_equipement = valeur
         _mettre_a_jour_etiquette()
@@ -62,7 +62,7 @@ enum Contenu { POTION, EQUIPEMENT, CARREAUX, CLE, PIECE, BUTIN, MONNAIE }
 @export var poser_au_sol := false
 
 const NOMS := ["petite potion", "grande potion", "potion de magie"]
-const NOMS_EQUIPEMENTS := ["épée", "couteau", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues", "planeur", "double saut", "pickpocket"]
+const NOMS_EQUIPEMENTS := ["épée", "griffe", "arbalète", "grappin", "lunettes de vision", "bottes de sept lieues", "planeur", "double saut", "pickpocket"]
 const ANGLE_OUVERT := 110.0
 
 var _ouvert := false

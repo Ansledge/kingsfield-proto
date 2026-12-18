@@ -8,9 +8,11 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 15 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Les 17 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
 # Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
-const NB_PRINCIPALES := 15
+const NB_PRINCIPALES := 17
+# Le bouton « Placer le joueur » n'est pas une pièce : un clic déplace le nœud Joueur de la scène à l'endroit visé.
+const NOM_PLACER_JOUEUR := "Placer le joueur"
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -27,6 +29,8 @@ const PIECES := [
 	["Corniche", "res://blocking/corniche.tscn"],
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
+	["Coffre", "res://blocking/coffre_equipement.tscn"],
+	["Placer le joueur", "@joueur"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
 	["Cloison", "res://blocking/cloison.tscn"],
@@ -275,7 +279,9 @@ func _trouver_decor() -> Node:
 func _montrer_statut() -> void:
 	if _statut == null:
 		return
-	if _scene_choisie != null:
+	if _scene_choisie != null and _nom_choisi == NOM_PLACER_JOUEUR:
+		_statut.text = "PLACER LE JOUEUR : clique à l'endroit où tu veux le mettre. Échap annule."
+	elif _scene_choisie != null:
 		var detail: String = (" (" + _preset_nom + ")") if _preset_nom != "" else ""
 		_statut.text = "POSE EN COURS : " + _nom_choisi + detail + ". Clique pour poser en continu, Échap pour arrêter. R tourne, T change le preset."
 	else:
@@ -288,7 +294,7 @@ func _bouton_change(actif: bool, nom: String, chemin: String, preset: int = -1) 
 		_preset_valeur = preset
 		_preset_nom = nom if preset >= 0 else ""
 		_modele.clear()
-		_scene_choisie = load(chemin)
+		_scene_choisie = _scene_marqueur_joueur() if chemin == "@joueur" else load(chemin)
 		_nom_choisi = nom
 		_remplir_menu_tailles()
 		# Il faut qu'un noeud soit sélectionné pour que la vue 3D nous envoie les clics.
@@ -302,6 +308,53 @@ func _bouton_change(actif: bool, nom: String, chemin: String, preset: int = -1) 
 		_nom_choisi = ""
 		_menu_tailles.visible = false
 	_montrer_statut()
+
+
+# Le « fantôme » du bouton Placer le joueur : une capsule bleue transparente de la taille du joueur (origine aux pieds).
+func _scene_marqueur_joueur() -> PackedScene:
+	var racine := Node3D.new()
+	racine.name = "MarqueurJoueur"
+	var forme := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = Color(0.2, 0.6, 1.0, 0.5)
+	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	capsule.material = materiau
+	forme.mesh = capsule
+	forme.position.y = 0.9
+	racine.add_child(forme)
+	forme.owner = racine
+	var scene := PackedScene.new()
+	scene.pack(racine)
+	racine.free()
+	return scene
+
+
+# Déplace le joueur de la scène sur le point visé (ses pieds sur le point). Annulable avec Ctrl+Z.
+func _placer_joueur(point: Vector3) -> void:
+	var racine := EditorInterface.get_edited_scene_root()
+	var joueur: Node3D = null
+	if racine != null:
+		joueur = racine.find_child("Joueur", true, false) as Node3D
+	if joueur == null:
+		EditorInterface.get_editor_toaster().push_toast("Il n'y a pas de nœud « Joueur » dans cette scène.", EditorToaster.SEVERITY_WARNING)
+		return
+	var hauteur := 1.8
+	var valeur: Variant = joueur.get("hauteur_debout")
+	if valeur != null:
+		hauteur = float(valeur)
+	var voulue := point + Vector3.UP * (hauteur * 0.5 + 0.02)
+	var annuler := get_undo_redo()
+	annuler.create_action("Placer le joueur")
+	annuler.add_do_property(joueur, "global_position", voulue)
+	annuler.add_undo_property(joueur, "global_position", joueur.global_position)
+	annuler.commit_action()
+	EditorInterface.mark_scene_as_unsaved()
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(joueur)
 
 
 func _arreter() -> void:
@@ -495,7 +548,7 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 # Nom de la propriété "preset" de la pièce (gabarit, passage ou pente), ou "".
 func _propriete_preset(objet: Object) -> String:
 	for p in objet.get_property_list():
-		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base", "mode"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base", "mode", "type_equipement"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
 			return p["name"]
 	return ""
 
@@ -1202,6 +1255,15 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 	_fantome.global_position = (point as Vector3) + decalage
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
+	# Coffre (objet du jeu, origine en son centre) : calé sur la grille, et sa base posée sur le point visé.
+	if _fantome.has_method("_decalage_sol"):
+		var pas_coffre := float(Engine.get_meta("blocking_pas", 0.5))
+		var p_coffre := _fantome.global_position
+		if pas_coffre > 0.0:
+			p_coffre.x = snappedf(p_coffre.x, pas_coffre)
+			p_coffre.z = snappedf(p_coffre.z, pas_coffre)
+		p_coffre.y = (point as Vector3).y + float(_fantome.call("_decalage_sol"))
+		_fantome.global_position = p_coffre
 	if est_plateau:
 		_fantome.global_position.y = _y_support   # le plateau repose exactement sur le sol ou sur le plateau visé
 	# Eau « au niveau du sol » : le fantôme se cale sur le dessus du Sol auto.
@@ -2493,6 +2555,13 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 		return AFTER_GUI_INPUT_PASS
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			if _nom_choisi == NOM_PLACER_JOUEUR:
+				# Un seul clic : le joueur est déplacé là, puis le bouton se relâche.
+				_mettre_a_jour_fantome(camera, event.position)
+				if _fantome != null and is_instance_valid(_fantome) and _fantome.visible:
+					_placer_joueur(_fantome.global_position)
+				_arreter.call_deferred()
+				return AFTER_GUI_INPUT_STOP
 			if _nom_choisi.to_lower() == "maison":
 				_point_vise(camera, event.position)
 				var bloc := _bloc_creusable_vise()

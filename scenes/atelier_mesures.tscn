@@ -42,7 +42,7 @@ script = ExtResource("2_horloge")
 [node name="Joueur" parent="." instance=ExtResource("1_joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
 possede_epee = true
-possede_couteau = true
+possede_griffe = true
 possede_arbalete = true
 possede_grappin = true
 possede_lunettes = true
@@ -458,7 +458,7 @@ pixel_size = 0.01
 billboard = 1
 font_size = 56
 outline_size = 12
-text = "D. CHEMINEES : sauts de mur au couteau"
+text = "D. CHEMINEES : sauts de mur à la griffe"
 
 [node name="CheminéeABloc" type="CSGBox3D" parent="D_Cheminees"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.5, -47)

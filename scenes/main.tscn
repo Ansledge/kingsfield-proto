@@ -22,7 +22,7 @@
 [ext_resource type="Resource" uid="uid://cyj3lfywy5gxw" path="res://pieces/armure_legere_test.tres" id="32_armure_legere"]
 [ext_resource type="Resource" uid="uid://be2l5apa8ee11" path="res://pieces/bracelet_test.tres" id="33_bracelet"]
 [ext_resource type="Resource" uid="uid://cafrqr5clbxqg" path="res://pieces/epee_lourde_test.tres" id="34_epee_lourde"]
-[ext_resource type="Resource" uid="uid://dtg673josenxw" path="res://pieces/couteau_leger_test.tres" id="35_couteau_leger"]
+[ext_resource type="Resource" uid="uid://dtg673josenxw" path="res://pieces/griffe_legere_test.tres" id="35_griffe_legere"]
 [ext_resource type="Script" uid="uid://c0vjj2shf2x5k" path="res://scripts/courant_ascendant.gd" id="36_courant"]
 [ext_resource type="Script" uid="uid://bjlges4iouuos" path="res://scripts/eau.gd" id="37_eau"]
 
@@ -121,7 +121,7 @@ transform = Transform3D(1, 0, 0, 0, 0.7070999, 0.7070999, 0, -0.7070999, 0.70709
 [node name="Joueur" parent="." unique_id=1977333838 instance=ExtResource("21_joueur")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -14.829422, 7.2, 6.351224)
 possede_epee = true
-possede_couteau = true
+possede_griffe = true
 possede_arbalete = true
 possede_grappin = true
 possede_lunettes = true
@@ -377,7 +377,7 @@ type_objet = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.9, -5)
 script = ExtResource("19_equipement")
 
-[node name="EquipementCouteau" type="Area3D" parent="." unique_id=1763627850]
+[node name="EquipementGriffe" type="Area3D" parent="." unique_id=1763627850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, -5)
 script = ExtResource("19_equipement")
 type_equipement = 1
@@ -448,10 +448,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.9, -8)
 script = ExtResource("30_piecesol")
 piece = ExtResource("34_epee_lourde")
 
-[node name="PieceSolCouteauLeger" type="Area3D" parent="." unique_id=493254702]
+[node name="PieceSolGriffeLegere" type="Area3D" parent="." unique_id=493254702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.9, -8)
 script = ExtResource("30_piecesol")
-piece = ExtResource("35_couteau_leger")
+piece = ExtResource("35_griffe_legere")
 
 [node name="CoffrePiece" type="StaticBody3D" parent="." unique_id=296600237]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.32, -2)

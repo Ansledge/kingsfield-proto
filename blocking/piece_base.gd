@@ -201,7 +201,7 @@ func _aimanter_rotation() -> void:
 # quelle que soit la rotation. Le long du mur on cale le centre ; dans l'épaisseur on cale la face de la pièce.
 # Tourné en biais, on cale le centre sur X et Z.
 func _aimanter_dans_mur(epaisseur_piece: float) -> void:
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+    var pas := float(Engine.get_meta("blocking_pas", 0.0))
     if pas <= 0.0:
         return   # aimantation "Libre"
     _aimanter_rotation()
@@ -231,7 +231,7 @@ func _caler_y(y: float, pas: float) -> float:
 
 
 func _aimanter() -> void:
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+    var pas := float(Engine.get_meta("blocking_pas", 0.0))
     if pas <= 0.0:
         return   # aimantation "Libre"
     _occupe = true

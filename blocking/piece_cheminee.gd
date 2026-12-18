@@ -2,7 +2,7 @@
 extends "res://blocking/piece_base.gd"
 
 # Cheminée : un conduit vertical, fermé sur ses quatre côtés. On y entre par une ouverture en bas (côté avant),
-# on monte par sauts de mur au couteau, et on sort en haut en se hissant sur le bord du tube.
+# on monte par sauts de mur à la griffe, et on sort en haut en se hissant sur le bord du tube.
 # Mesures validées (deux murs face à face, 2 m d'écart) : 8 m passent sans palier, 12 m ne passent pas.
 # Le tube fermé sur quatre côtés n'est pas encore testé en jeu.
 

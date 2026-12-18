@@ -12,7 +12,7 @@ const INTERRUPTEUR := preload("res://scripts/interrupteur.gd")
 # Aimantation : le levier se cale sur le pas le long du mur (côté et hauteur), mais pas dans l'épaisseur,
 # pour rester collé à la surface du mur (qui peut ne pas être sur la grille).
 func _aimanter() -> void:
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+    var pas := float(Engine.get_meta("blocking_pas", 0.0))
     if pas <= 0.0:
         return   # aimantation "Libre"
     var cible := position

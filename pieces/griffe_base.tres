@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://dtg673josenxw"]
+[gd_resource type="Resource" script_class="PieceEquipement" format=3 uid="uid://1loylb1fvyn8"]
 
 [ext_resource type="Script" uid="uid://ccio1ueftt5sj" path="res://scripts/piece_equipement.gd" id="1_piece"]
 [ext_resource type="Script" uid="uid://b0t7t3p5skkm" path="res://scripts/palier_maitrise.gd" id="3_palier"]
@@ -12,11 +12,10 @@ points_requis = 150
 
 [resource]
 script = ExtResource("1_piece")
-nom = "Couteau léger de test"
-description = "Pièce d'essai : plus d'agilité que le couteau de base."
+nom = "Griffe"
+description = "La griffe du héros : discrète, pour grimper et neutraliser."
 emplacement = 1
 paliers = Array[ExtResource("3_palier")]([SubResource("Resource_palier1"), SubResource("Resource_palier2")])
-passive_nom = "Pas feutrés"
-passive_description = "-15 % de bruit des déplacements."
+passive_nom = "Patte de velours"
+passive_description = "-10 % de bruit des déplacements."
 passive_effet = 2
-passive_valeur = 15.0

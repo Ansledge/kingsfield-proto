@@ -24,7 +24,7 @@ const Creusage := preload("res://blocking/creusage.gd")
 
 ## Remplit la hauteur avec les mesures validées en jeu.
 ## Muret : Facile = 1 m, Limite = 1,5 m (les deux se sautent).
-## Mur : Facile = 2,5 m, Limite = 3 m (se hisse depuis le sol). Plus haut, il faut une aide (caisse, couteau, grappin).
+## Mur : Facile = 2,5 m, Limite = 3 m (se hisse depuis le sol). Plus haut, il faut une aide (caisse, griffe, grappin).
 ## Personnalisé : les chiffres restent libres. Vert = facile, jaune = limite, gris-bleu = personnalisé.
 @export var gabarit := Gabarit.PERSONNALISE:
     set(valeur):
@@ -295,7 +295,7 @@ var _rotation_connue := Vector3(INF, INF, INF)
 
 
 func _aimanter() -> void:
-    var pas := float(Engine.get_meta("blocking_pas", PAS_GRILLE))
+    var pas := float(Engine.get_meta("blocking_pas", 0.0))
     if pas <= 0.0:
         return   # aimantation "Libre"
     _occupe = true

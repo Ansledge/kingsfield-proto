@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cly0uqvxtrb3w"]
+
+[ext_resource type="Script" uid="uid://xpbdya7aulex" path="res://scripts/coffre.gd" id="1_coffre"]
+
+[node name="Coffre" type="StaticBody3D" unique_id=2042213439]
+script = ExtResource("1_coffre")
+contenu = 1
+duree_ouverture = 0.5

@@ -31,8 +31,8 @@ const ACCELERATION_COURANT := 8.0
 @export_group("Équipements")
 ## Si coché, le joueur a l'épée dès le départ. Sinon, le coup d'épée n'est débloqué qu'en ramassant l'épée dans le niveau.
 @export var possede_epee := true
-## Si coché, le joueur a le couteau dès le départ. Sinon, pas d'accroche au mur, de hissage au couteau ni de neutralisation avant de le ramasser.
-@export var possede_couteau := true
+## Si coché, le joueur a la griffe dès le départ. Sinon, pas d'accroche au mur, de hissage à la griffe ni de neutralisation avant de le ramasser.
+@export var possede_griffe := true
 ## Si coché, le joueur a l'arbalète dès le départ. Sinon, pas de tir ni de changement d'arme avant de la ramasser.
 @export var possede_arbalete := true
 ## Si coché, le joueur a le grappin dès le départ. Sinon, il ne peut pas l'utiliser avant de le ramasser.
@@ -123,11 +123,11 @@ const ACCELERATION_COURANT := 8.0
 @export_range(0.0, 2.0, 0.1) var effet_glissade := 1.0
 
 @export_group("Escalade")
-## Contrôle simplifié (test manette). Coché : le couteau se plante tout seul en l'air dès qu'on pousse le stick vers un mur (sans tenir LT), à condition d'avoir appuyé sur saut depuis le sol (même en l'air) d'avoir esquivé ou utilisé le grappin, saut au sol face à un rebord = on se hisse, et après un grappin on se hisse sans élan sauf si on appuie sur saut. Maintenir LT empêche de s'accrocher ou décroche. Décoché : contrôle d'origine (LT à maintenir).
+## Contrôle simplifié (test manette). Coché : la griffe se plante toute seule en l'air dès qu'on pousse le stick vers un mur (sans tenir LT), à condition d'avoir appuyé sur saut depuis le sol (même en l'air) d'avoir esquivé ou utilisé le grappin, saut au sol face à un rebord = on se hisse, et après un grappin on se hisse sans élan sauf si on appuie sur saut. Maintenir LT empêche de s'accrocher ou décroche. Décoché : contrôle d'origine (LT à maintenir).
 @export var controle_simplifie := true
-## Distance (mètres) à partir du centre du joueur à laquelle un mur peut être agrippé avec le couteau. Plus grand = on s'accroche de plus loin.
+## Distance (mètres) à partir du centre du joueur à laquelle un mur peut être agrippé avec la griffe. Plus grand = on s'accroche de plus loin.
 @export_range(0.5, 2.0, 0.05) var distance_accroche := 0.9
-## Direction du stick nécessaire pour planter le couteau en l'air ou se hisser depuis le sol : 0 = presque n'importe quelle direction, 1 = droit vers le mur. Plus grand = il faut pousser plus franchement vers le mur, donc on s'accroche moins quand on longe un mur.
+## Direction du stick nécessaire pour planter la griffe en l'air ou se hisser depuis le sol : 0 = presque n'importe quelle direction, 1 = droit vers le mur. Plus grand = il faut pousser plus franchement vers le mur, donc on s'accroche moins quand on longe un mur.
 @export_range(0.0, 1.0, 0.05) var seuil_direction_accroche := 0.6
 ## Écart donné avec le mur quand on saute depuis le mur (m/s). Plus grand = on s'éloigne plus du mur.
 @export_range(0.0, 15.0, 0.5) var repulsion_saut_mur := 1.5
@@ -135,7 +135,7 @@ const ACCELERATION_COURANT := 8.0
 @export_range(0.0, 1.5, 0.05) var force_saut_mur := 1.0
 ## Temps (secondes) pendant lequel on ne peut pas se raccrocher juste après avoir lâché le mur. Plus petit = réaccroche plus rapide.
 @export_range(0.0, 2.0, 0.05) var delai_reaccroche := 0.1
-## Hissage libre : en maintenant la touche d'escalade face à un rebord à portée (de la taille du joueur environ), on se hisse même sans le couteau, et même depuis le sol. Décoché : le hissage demande le couteau, en l'air.
+## Hissage libre : en maintenant la touche d'escalade face à un rebord à portée (de la taille du joueur environ), on se hisse même sans la griffe, et même depuis le sol. Décoché : le hissage demande la griffe, en l'air.
 @export var hissage_libre := true
 ## Hauteur gagnée (mètres) quand on se hisse en haut d'un mur.
 @export_range(0.5, 4.0, 0.1) var hauteur_hissage := 1.6
@@ -282,7 +282,7 @@ const ACCELERATION_COURANT := 8.0
 @export_range(0.0, 1.0, 0.05) var pause_grappin := 0.25
 ## Effet de caméra : le champ de vision se resserre pendant la pause, puis s'élargit pendant la traction. 0 = pas d'effet, 1 = normal, 2 = double.
 @export_range(0.0, 2.0, 0.1) var effet_fov_grappin := 1.0
-## Élan sur un rebord : après la traction, on est projeté dans le prolongement du grappin en gardant cette part de sa vitesse (1 = toute la vitesse). Maintenir le couteau jusqu'à l'arrivée annule l'élan : on se hisse.
+## Élan sur un rebord : après la traction, on est projeté dans le prolongement du grappin en gardant cette part de sa vitesse (1 = toute la vitesse). Maintenir la griffe jusqu'à l'arrivée annule l'élan : on se hisse.
 @export_range(0.1, 1.0, 0.05) var inertie_elan_grappin := 0.35
 
 @export_group("Objets de soin")
@@ -310,7 +310,7 @@ const ACCELERATION_COURANT := 8.0
 @export_range(3.0, 60.0, 1.0) var portee_lunettes := 15.0
 
 @export_group("Neutralisation")
-## Dégâts de la neutralisation : couteau sorti, foncer sur un ennemi qui n'a pas repéré le joueur (ou lui tomber dessus).
+## Dégâts de la neutralisation : griffe sortie, foncer sur un ennemi qui n'a pas repéré le joueur (ou lui tomber dessus).
 @export_range(1, 500, 1) var degats_neutralisation := 80
 ## Distance (mètres) à laquelle la neutralisation se déclenche.
 @export_range(0.5, 3.0, 0.1) var portee_neutralisation := 1.5
@@ -356,8 +356,8 @@ const ACCELERATION_COURANT := 8.0
 @export var pieces_sac_depart: Array[PieceEquipement] = []
 ## Pièce d'arme dominante portée quand le joueur a l'épée mais aucune pièce dans cet emplacement (case « Possédé » cochée, ou épée ramassée).
 @export var piece_epee_defaut: PieceEquipement = preload("res://pieces/epee_base.tres")
-## Pièce d'arme main gauche portée quand le joueur a le couteau mais aucune pièce dans cet emplacement.
-@export var piece_couteau_defaut: PieceEquipement = preload("res://pieces/couteau_base.tres")
+## Pièce d'arme main gauche portée quand le joueur a la griffe mais aucune pièce dans cet emplacement.
+@export var piece_griffe_defaut: PieceEquipement = preload("res://pieces/griffe_base.tres")
 
 # Le sac : les pièces possédées mais pas portées.
 var pieces_sac: Array[PieceEquipement] = []
@@ -636,12 +636,13 @@ var _temps_changement := -1.0
 var _echange_fait := false
 var _decalage_arme := 0.0
 var _position_epee_base := Vector3.ZERO
-var _couteau: Node3D
+var _griffe: Node3D
 var _delai_neutralisation := 0.0
-var _chute_amortie := false  # vrai après être tombé sur un ennemi au couteau : le prochain atterrissage ne fait pas de dégâts
-var _temps_coup_couteau := 0.0
+var _chute_amortie := false  # vrai après être tombé sur un ennemi à la griffe : le prochain atterrissage ne fait pas de dégâts
+var _temps_coup_griffe := 0.0
 var _profondeur_mur := 0.6
-var _couteau_plante := false
+var _griffe_plantee := false
+var _esquive_depuis_mur := false  # vrai le temps d'une image quand on s'élance depuis le mur : l'esquive part à l'opposé du mur si on poussait vers lui
 var _temps_plantage := 0.0
 var _point_plante := Vector3.ZERO
 var _normale_plante := Vector3.ZERO
@@ -773,7 +774,7 @@ func _ready() -> void:
 	_creer_grappin_visuel()
 	_fov_base = camera.fov
 	_masque_normal = collision_mask
-	_creer_couteau()
+	_creer_griffe()
 	_fleches = fleches_max
 	_charges_grappin = charges_grappin_max
 	# Le rayon ignore la zone de l'épée (qui est devant nous) et voit les petits objets.
@@ -905,7 +906,7 @@ func _regenerer_endurance(delta: float) -> void:
 	_hud.mettre_a_jour_endurance(endurance, endurance_max_reelle)
 
 
-# --- Escalade : en l'air, face à un mur, on maintient la touche pour planter le couteau. ---
+# --- Escalade : en l'air, face à un mur, on maintient la touche pour planter la griffe. ---
 
 # Lance un rayon horizontal depuis le joueur (à une hauteur donnée) et renvoie ce qu'il touche.
 func _lancer_rayon_mur(hauteur: float, direction: Vector3) -> Dictionary:
@@ -1039,15 +1040,15 @@ func _mur_continue_au_dessus(impact: Dictionary, haut: float) -> bool:
 	return absf(ecart) < 0.2
 
 
-# Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans couteau.
-# Avec le couteau en l'air, c'est l'escalade normale qui s'en charge.
+# Se hisser sur un rebord proche en maintenant la touche d'escalade, même sans griffe.
+# Avec la griffe en l'air, c'est l'escalade normale qui s'en charge.
 func _essayer_hissage_libre() -> bool:
 	if not hissage_libre or not Input.is_action_pressed(&"accrocher"):
 		return false
-	# Contrôle simplifié : couteau sorti (LT maintenu) = pas de hissage automatique.
-	if controle_simplifie and possede_couteau:
+	# Contrôle simplifié : griffe sortie (LT maintenu) = pas de hissage automatique.
+	if controle_simplifie and possede_griffe:
 		return false
-	if possede_couteau and not is_on_floor():
+	if possede_griffe and not is_on_floor():
 		return false
 	if _accroche or _temps_hissage >= 0.0 or _etat != Etat.REPOS or _delai_accroche > 0.0 \
 			or _grappin_actif or _tension > 0.0:
@@ -1153,20 +1154,20 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 	if _delai_accroche > 0.0:
 		_delai_accroche -= delta
 	# Un hissage lancé va toujours jusqu'au bout : pas de nouvel accrochage au mur pendant qu'on se hisse
-	# (sinon le couteau se replante, le hissage reste figé, et lâcher le bouton fait tomber).
+	# (sinon la griffe se replante, le hissage reste figé, et lâcher le bouton fait tomber).
 	if _temps_hissage >= 0.0:
 		return false
 	# Contrôle simplifié : saut au sol face à un rebord = hissage.
 	if _essayer_hissage_au_saut():
 		return false
-	# Hissage libre : touche maintenue face à un rebord à portée, avec ou sans couteau, au sol ou en l'air.
+	# Hissage libre : touche maintenue face à un rebord à portée, avec ou sans griffe, au sol ou en l'air.
 	if _essayer_hissage_libre():
 		return false
-	# Contrôle simplifié : le couteau se plante tout seul. Maintenir LT l'empêche, ou décroche si on est déjà accroché.
-	var veut := _veut_couteau()
+	# Contrôle simplifié : la griffe se plante toute seule. Maintenir LT l'empêche, ou décroche si on est déjà accroché.
+	var veut := _veut_griffe()
 	if controle_simplifie:
-		veut = possede_couteau and not Input.is_action_pressed(&"accrocher")
-	# Contrôle simplifié : après un saut depuis le sol, le couteau ne se plante qu'une fois passé le haut du saut.
+		veut = possede_griffe and not Input.is_action_pressed(&"accrocher")
+	# Contrôle simplifié : après un saut depuis le sol, la griffe ne se plante qu'une fois passé le haut du saut.
 	if is_on_floor():
 		_attend_apex = true
 	elif velocity.y <= 0.0 or _temps_esquive >= 0.0:
@@ -1200,7 +1201,7 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 			_temps_esquive = -1.0
 			_lancer_hissage(-cible["normal"], cible)
 			return false
-		# Sans endurance, on ne peut plus planter le couteau (mais on peut encore se hisser).
+		# Sans endurance, on ne peut plus planter la griffe (mais on peut encore se hisser).
 		if endurance <= 0.0 or impact.is_empty():
 			return false
 		var normale: Vector3 = impact["normal"]
@@ -1209,12 +1210,12 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 			return false
 		if controle_simplifie and (_attend_apex or not _arme_accroche):
 			return false
-		# Il faut pousser le stick vers le mur pour planter le couteau.
+		# Il faut pousser le stick vers le mur pour planter la griffe.
 		if (global_transform.basis * Vector3(entree_mur.x, 0.0, entree_mur.y)).dot(-normale) <= seuil_direction_accroche:
 			return false
 		_accroche = true
 		_image_plantage = Engine.get_physics_frames()
-		# On peut planter le couteau pendant une esquive : elle s'arrête là.
+		# On peut planter la griffe pendant une esquive : elle s'arrête là.
 		_temps_esquive = -1.0
 		_normale_mur = normale
 		velocity = Vector3.ZERO
@@ -1225,11 +1226,18 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 		_lacher_mur()
 		return false
 	_normale_mur = contre_mur["normal"]
-	# Distance du mur vue de la caméra : c'est là que le couteau vient se planter.
+	# Distance du mur vue de la caméra : c'est là que la griffe vient se planter.
 	_profondeur_mur = maxf((contre_mur["position"] - camera.global_position).dot(-camera.global_transform.basis.z), 0.3)
 
+	# Esquive depuis le mur (bottes) : on se détache, l'esquive normale part juste après (même coût, même bond).
+	if possede_bottes and Input.is_action_just_pressed(&"esquiver") and endurance > 0.0 \
+			and (_temps_esquive < 0.0 or _temps_esquive >= delai_relance_esquive):
+		_esquive_depuis_mur = true
+		_lacher_mur()
+		return false
+
 	# Saut depuis le mur : on se détache et on est projeté loin du mur et vers le haut.
-	# Contrôle simplifié : l'appui sur saut qui vient de planter le couteau ne fait pas aussi sauter du mur.
+	# Contrôle simplifié : l'appui sur saut qui vient de planter la griffe ne fait pas aussi sauter du mur.
 	if Input.is_action_just_pressed(&"sauter") and endurance > 0.0 \
 			and not (controle_simplifie and Engine.get_physics_frames() == _image_plantage):
 		_depenser_endurance(cout_saut_mur)
@@ -1246,7 +1254,7 @@ func _mettre_a_jour_escalade(delta: float) -> bool:
 		_lacher_mur()
 		return false
 
-	# Accroché : on reste en place, le couteau tient. On ne grimpe qu'en sautant de mur en mur.
+	# Accroché : on reste en place, la griffe tient. On ne grimpe qu'en sautant de mur en mur.
 	velocity = -_normale_mur
 	return true
 
@@ -1422,7 +1430,7 @@ func _creer_actions() -> void:
 	_ajouter_action(&"courir", [_touche(KEY_SHIFT)])
 	# Course à la manette : un appui sur le joystick gauche, la course continue tant qu'on avance.
 	_ajouter_action(&"courir_manette", [_bouton_manette(JOY_BUTTON_LEFT_STICK)])
-	# Accrocher le couteau au mur (à maintenir) : clic droit ou gâchette gauche.
+	# Accrocher la griffe au mur (à maintenir) : clic droit ou gâchette gauche.
 	_ajouter_action(&"accrocher", [_bouton_souris(MOUSE_BUTTON_RIGHT), _axe(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	# Se pencher (à maintenir) : Alt gauche ou bouton Y de la manette, puis gauche / droite / avancer.
 	_ajouter_action(&"pencher", [_touche(KEY_ALT), _bouton_manette(JOY_BUTTON_Y)])
@@ -1523,7 +1531,7 @@ func _process(delta: float) -> void:
 	if lecture_active:
 		return
 	_poser_epee(delta)
-	_poser_couteau(delta)
+	_poser_griffe(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -1576,7 +1584,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	# Accroché à un mur : on grimpe, la marche normale est ignorée (pas de couteau planté sous l'eau).
+	# Accroché à un mur : on grimpe, la marche normale est ignorée (pas de griffe plantée sous l'eau).
 	if not _nage and _mettre_a_jour_escalade(delta):
 		move_and_slide()
 		return
@@ -1619,10 +1627,14 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y = vitesse_saut * force_bond_esquive_aerienne
 		_direction_esquive = direction.normalized() if bouge else transform.basis.z
+		# Depuis le mur : jamais vers le mur, on s'élance à l'opposé.
+		if _esquive_depuis_mur and _direction_esquive.dot(-_normale_mur) > 0.0:
+			_direction_esquive = Vector3(_normale_mur.x, 0.0, _normale_mur.z).normalized()
 		_temps_esquive = 0.0
 		_planeur_actif = false
 		_course_manette = false
 		_depenser_endurance(cout_esquive)
+	_esquive_depuis_mur = false
 	# Glissade : appui sur accroupi pendant qu'on court, au sol.
 	if _delai_glissade > 0.0:
 		_delai_glissade -= delta
@@ -1828,12 +1840,12 @@ func _physics_process(delta: float) -> void:
 # Il garde l'élan qu'on avait. Stick gauche vers l'avant : on accélère (jusqu'à une vitesse maximale). Vers l'arrière : on ralentit.
 # Sur les côtés ou vers l'avant, le stick fait tourner la direction.
 # Il se ferme au sol, quand l'endurance est vide, en s'accrochant à un mur, en se hissant, à l'esquive, en sautant
-# (le saut est le deuxième saut du double saut), et quand on utilise l'arbalète, le grappin ou le couteau.
+# (le saut est le deuxième saut du double saut), et quand on utilise l'arbalète, le grappin ou la griffe.
 func _mettre_a_jour_planeur(delta: float) -> void:
 	var au_sol := is_on_floor()
 	var y_appuye := Input.is_action_just_pressed(&"pencher")
 	var utilise_un_outil := _tension > 0.0 or _vise_grappin or _grappin_vol or _grappin_actif \
-			or (possede_couteau and Input.is_action_pressed(&"accrocher"))
+			or (possede_griffe and Input.is_action_pressed(&"accrocher"))
 	if _planeur_actif:
 		if au_sol or endurance <= 0.0 or _accroche or _sur_echelle or _temps_hissage >= 0.0 or _temps_esquive >= 0.0 or utilise_un_outil or y_appuye:
 			_planeur_actif = false
@@ -2406,15 +2418,15 @@ func _gerer_focus(delta: float) -> bool:
 
 # --- Équipements : chaque compétence se débloque en ramassant l'objet correspondant. ---
 
-const NOMS_EQUIPEMENTS := ["Épée", "Couteau", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
+const NOMS_EQUIPEMENTS := ["Épée", "Griffe", "Arbalète", "Grappin", "Lunettes de vision", "Bottes de sept lieues", "Planeur", "Double saut", "Pickpocket"]
 
 
-# Le bouton du couteau est maintenu ET le joueur a le couteau.
-func _veut_couteau() -> bool:
-	return possede_couteau and Input.is_action_pressed(&"accrocher")
+# Le bouton de la griffe est maintenu ET le joueur a la griffe.
+func _veut_griffe() -> bool:
+	return possede_griffe and Input.is_action_pressed(&"accrocher")
 
 
-# Appelé par un équipement ramassé (0 épée, 1 couteau, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes, 6 planeur).
+# Appelé par un équipement ramassé (0 épée, 1 griffe, 2 arbalète, 3 grappin, 4 lunettes, 5 bottes, 6 planeur).
 func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -> bool:
 	var deja := false
 	match type_equipement:
@@ -2422,8 +2434,8 @@ func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -
 			deja = possede_epee
 			possede_epee = true
 		1:
-			deja = possede_couteau
-			possede_couteau = true
+			deja = possede_griffe
+			possede_griffe = true
 		2:
 			deja = possede_arbalete
 			possede_arbalete = true
@@ -2446,11 +2458,11 @@ func recuperer_equipement(type_equipement: int, piece: PieceEquipement = null) -
 			deja = possede_pickpocket
 			possede_pickpocket = true
 	var nom: String = NOMS_EQUIPEMENTS[type_equipement]
-	# Épée et couteau : la pièce d'arme est livrée avec la compétence (la pièce de l'objet si elle est réglée, sinon la pièce de base).
+	# Épée et griffe : la pièce d'arme est livrée avec la compétence (la pièce de l'objet si elle est réglée, sinon la pièce de base).
 	if type_equipement == 0 or type_equipement == 1:
 		var livree := piece
 		if livree == null and not deja:
-			livree = piece_epee_defaut if type_equipement == 0 else piece_couteau_defaut
+			livree = piece_epee_defaut if type_equipement == 0 else piece_griffe_defaut
 		var avant := livree != null and not (pieces_sac.has(livree) or pieces_portees.has(livree))
 		_livrer_piece_arme(livree)
 		if avant and pieces_portees.has(livree):
@@ -2742,16 +2754,16 @@ func _afficher_objet() -> void:
 	_hud.mettre_a_jour_croix(_favori_gauche, gauche, _favori_bas, bas, _vision_active, _arc_equipe, magie >= magie_min_vision and magie > 0.0, visibles)
 
 
-# --- Neutralisation furtive : couteau sorti, on fonce sur un ennemi qui ne nous a pas repérés. ---
+# --- Neutralisation furtive : griffe sortie, on fonce sur un ennemi qui ne nous a pas repérés. ---
 
 func _gerer_neutralisation(delta: float) -> void:
 	if _delai_neutralisation > 0.0:
 		_delai_neutralisation -= delta
-	if _temps_coup_couteau > 0.0:
-		_temps_coup_couteau -= delta
+	if _temps_coup_griffe > 0.0:
+		_temps_coup_griffe -= delta
 	if _delai_neutralisation > 0.0 or _accroche or _temps_hissage >= 0.0:
 		return
-	if not _veut_couteau():
+	if not _veut_griffe():
 		return
 	var vitesse_horizontale := Vector3(velocity.x, 0.0, velocity.z)
 	for ennemi in get_tree().get_nodes_in_group(&"ennemi"):
@@ -2772,50 +2784,76 @@ func _gerer_neutralisation(delta: float) -> void:
 			if tombe:
 				_chute_amortie = true
 			_delai_neutralisation = delai_neutralisation
-			_temps_coup_couteau = 0.25
+			_temps_coup_griffe = 0.25
 			return
 
 
-# --- Couteau d'escalade : sorti quand on maintient le bouton, planté dans le mur quand on est accroché. ---
+# --- Griffe d'escalade : sortie quand on maintient le bouton, plantée dans le mur quand on est accroché. ---
 
 const DUREE_SORTIE_ARME := 0.12
 const DUREE_ENTREE_ARME := 0.25
 const PROFONDEUR_ARME := 0.7
 
-const COUTEAU_CACHE := Vector3(-0.3, -0.7, -0.3)
-const COUTEAU_EN_MAIN := Vector3(-0.28, -0.26, -0.5)
-const DUREE_RECUL_COUTEAU := 0.09
-const DUREE_COUP_COUTEAU := 0.05
+const GRIFFE_CACHEE := Vector3(-0.3, -0.7, -0.3)
+const GRIFFE_EN_MAIN := Vector3(-0.2, -0.2, -0.65)
+const DUREE_RECUL_GRIFFE := 0.09
+const DUREE_COUP_GRIFFE := 0.05
 
 
-func _creer_couteau() -> void:
-	_couteau = Node3D.new()
-	_couteau.position = COUTEAU_CACHE
-	_couteau.visible = false
-	camera.add_child(_couteau)
-	# L'origine du couteau est la pointe de la lame, le reste est derrière.
-	for morceau in [
-		[Vector3(0.025, 0.012, 0.22), Vector3(0.0, 0.0, 0.11), Color(0.82, 0.84, 0.9)],
-		[Vector3(0.03, 0.03, 0.1), Vector3(0.0, 0.0, 0.27), Color(0.3, 0.2, 0.1)],
-		[Vector3(0.07, 0.015, 0.02), Vector3(0.0, 0.0, 0.22), Color(0.5, 0.4, 0.2)],
-	]:
-		var boite := CSGBox3D.new()
-		boite.size = morceau[0]
-		boite.position = morceau[1]
-		var materiau := StandardMaterial3D.new()
-		materiau.albedo_color = morceau[2]
-		boite.material = materiau
-		_couteau.add_child(boite)
+func _creer_griffe() -> void:
+	_griffe = Node3D.new()
+	_griffe.position = GRIFFE_CACHEE
+	_griffe.visible = false
+	camera.add_child(_griffe)
+	# Gant à lames : quatre lames d'acier fines et courbes, chacune sur une plaque de cuir de doigt,
+	# et un dos de gant en toile. L'origine est la pointe des lames du milieu, le gant est derrière.
+	var acier := StandardMaterial3D.new()
+	acier.albedo_color = Color(0.72, 0.74, 0.8)
+	var cuir := StandardMaterial3D.new()
+	cuir.albedo_color = Color(0.33, 0.19, 0.1)
+	var laiton := StandardMaterial3D.new()
+	laiton.albedo_color = Color(0.7, 0.55, 0.2)
+	var xs := [-0.066, -0.022, 0.022, 0.066]
+	for i in 4:
+		var xt: float = xs[i]
+		var zt := 0.0 if (i == 1 or i == 2) else 0.04
+		var xb := xt * 0.7
+		var precedent := Vector3(xt, 0.0, zt)
+		for etape in range(1, 5):
+			var t := etape / 4.0
+			var p := Vector3(lerpf(xt, xb, t), 0.075 * pow(t, 0.6), lerpf(zt, 0.17, t))
+			_ajouter_segment_griffe(precedent, p, lerpf(0.009, 0.02, t), acier)
+			precedent = p
+		_ajouter_boite_griffe(Vector3(0.036, 0.014, 0.11), Vector3(xb, 0.09, 0.24), cuir)
+		_ajouter_boite_griffe(Vector3(0.012, 0.018, 0.012), Vector3(xb, 0.097, 0.21), laiton)
 
 
-func _poser_couteau(delta: float) -> void:
+func _ajouter_boite_griffe(taille: Vector3, pos: Vector3, materiau: StandardMaterial3D) -> void:
+	var boite := CSGBox3D.new()
+	boite.size = taille
+	boite.position = pos
+	boite.material = materiau
+	_griffe.add_child(boite)
+
+
+# Une boîte fine qui relie deux points : sert à dessiner une serre courbe en deux morceaux.
+func _ajouter_segment_griffe(a: Vector3, b: Vector3, epaisseur: float, materiau: StandardMaterial3D) -> void:
+	var boite := CSGBox3D.new()
+	boite.size = Vector3(epaisseur, epaisseur, a.distance_to(b))
+	boite.position = (a + b) * 0.5
+	boite.basis = Basis.looking_at((b - a).normalized(), Vector3.UP)
+	boite.material = materiau
+	_griffe.add_child(boite)
+
+
+func _poser_griffe(delta: float) -> void:
 	if not _accroche:
-		_couteau_plante = false
+		_griffe_plantee = false
 
-	# Accroché : le couteau est planté dans le mur et reste fixe dans le monde,
+	# Accroché : la griffe est plantée dans le mur et reste fixe dans le monde,
 	# même quand on tourne la caméra. Geste en trois temps : recul, coup, vibration.
 	if _accroche:
-		if not _couteau_plante:
+		if not _griffe_plantee:
 			_preparer_plantage()
 		_temps_plantage += delta
 		var t := _temps_plantage
@@ -2823,45 +2861,45 @@ func _poser_couteau(delta: float) -> void:
 		var recul := cible + _normale_plante * 0.3 + Vector3.UP * 0.08
 		var orientation_finale := Basis.looking_at(-_normale_plante, Vector3.UP)
 		var position_monde: Vector3
-		if t < DUREE_RECUL_COUTEAU:
-			var k := smoothstep(0.0, 1.0, t / DUREE_RECUL_COUTEAU)
+		if t < DUREE_RECUL_GRIFFE:
+			var k := smoothstep(0.0, 1.0, t / DUREE_RECUL_GRIFFE)
 			position_monde = _depart_pos.lerp(recul, k)
-		elif t < DUREE_RECUL_COUTEAU + DUREE_COUP_COUTEAU:
-			var k := (t - DUREE_RECUL_COUTEAU) / DUREE_COUP_COUTEAU
+		elif t < DUREE_RECUL_GRIFFE + DUREE_COUP_GRIFFE:
+			var k := (t - DUREE_RECUL_GRIFFE) / DUREE_COUP_GRIFFE
 			position_monde = recul.lerp(cible, k * k)
 		else:
 			# Après l'impact, le manche vibre un instant.
-			var dt := t - DUREE_RECUL_COUTEAU - DUREE_COUP_COUTEAU
+			var dt := t - DUREE_RECUL_GRIFFE - DUREE_COUP_GRIFFE
 			var secousse := sin(dt * 80.0) * exp(-dt * 16.0)
 			position_monde = cible + Vector3.UP * secousse * 0.012 + _normale_plante * secousse * 0.01
-		var rotation_monde := _depart_quat.slerp(Quaternion(orientation_finale), clampf(t / DUREE_RECUL_COUTEAU, 0.0, 1.0))
-		_couteau.global_position = position_monde
-		_couteau.global_basis = Basis(rotation_monde)
-		_couteau.visible = true
+		var rotation_monde := _depart_quat.slerp(Quaternion(orientation_finale), clampf(t / DUREE_RECUL_GRIFFE, 0.0, 1.0))
+		_griffe.global_position = position_monde
+		_griffe.global_basis = Basis(rotation_monde)
+		_griffe.visible = true
 		return
 
-	var cible_locale := COUTEAU_CACHE
+	var cible_locale := GRIFFE_CACHEE
 	var angle := -30.0
-	if _veut_couteau():
-		cible_locale = COUTEAU_EN_MAIN
-		angle = -20.0
+	if _veut_griffe():
+		cible_locale = GRIFFE_EN_MAIN
+		angle = 15.0
 	var facteur := 1.0 - exp(-14.0 * delta)
-	# Coup de couteau de la neutralisation : il part vers l'avant, vite.
-	if _temps_coup_couteau > 0.0:
+	# Coup de griffe de la neutralisation : il part vers l'avant, vite.
+	if _temps_coup_griffe > 0.0:
 		cible_locale = Vector3(-0.05, -0.05, -0.8)
 		angle = 0.0
 		facteur = 1.0 - exp(-40.0 * delta)
-	_couteau.position = _couteau.position.lerp(cible_locale, facteur)
-	_couteau.rotation = _couteau.rotation.lerp(Vector3(deg_to_rad(angle), 0.0, 0.0), facteur)
-	_couteau.visible = _couteau.position.distance_to(COUTEAU_CACHE) > 0.05
+	_griffe.position = _griffe.position.lerp(cible_locale, facteur)
+	_griffe.rotation = _griffe.rotation.lerp(Vector3(deg_to_rad(angle), 0.0, 0.0), facteur)
+	_griffe.visible = _griffe.position.distance_to(GRIFFE_CACHEE) > 0.05
 
 
-# Cherche le point du mur où le couteau va se planter (à hauteur des yeux, un peu à gauche).
+# Cherche le point du mur où la griffe va se planter (à hauteur des yeux, un peu à gauche).
 func _preparer_plantage() -> void:
-	_couteau_plante = true
+	_griffe_plantee = true
 	_temps_plantage = 0.0
-	_depart_pos = _couteau.global_position
-	_depart_quat = Quaternion(_couteau.global_basis.orthonormalized())
+	_depart_pos = _griffe.global_position
+	_depart_quat = Quaternion(_griffe.global_basis.orthonormalized())
 	_normale_plante = _normale_mur
 	var origine := camera.global_position - camera.global_transform.basis.x * 0.12 + Vector3.DOWN * 0.05
 	var requete := PhysicsRayQueryParameters3D.create(origine, origine - _normale_mur * (distance_accroche + 0.6))
@@ -3151,7 +3189,7 @@ func _lancer_grappin() -> void:
 	_elan_actif = false
 	_elan_possible = false
 	# Si on vise le côté d'un mur dont le haut est un rebord libre, on prépare le point au-dessus
-	# du rebord où mène l'élan (par défaut, sauf couteau maintenu).
+	# du rebord où mène l'élan (par défaut, sauf griffe maintenue).
 	if absf(_normale_impact.y) <= 0.3:
 		var base: Vector3 = _point_impact - _normale_impact * 0.1
 		var haut_requete := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 1.6, base + Vector3.DOWN * 1.4)
@@ -3191,10 +3229,10 @@ func _lancer_grappin() -> void:
 
 
 func _deplacer_grappin(delta: float) -> void:
-	# Élan : si on maintient le bouton du couteau pendant la pause ou le trajet, le trajet est
+	# Élan : si on maintient le bouton de la griffe pendant la pause ou le trajet, le trajet est
 	# dévié vers le point au-dessus du rebord.
 	if _elan_possible:
-		var veut_elan := not _veut_couteau()
+		var veut_elan := not _veut_griffe()
 		# Contrôle simplifié : pas d'élan par défaut (on se hisse), un appui sur saut le déclenche.
 		if controle_simplifie:
 			veut_elan = _elan_actif or Input.is_action_just_pressed(&"sauter")
@@ -3235,7 +3273,7 @@ func _finir_grappin() -> void:
 		_attend_apex = false
 	var elan := _elan_actif
 	_elan_actif = false
-	# Élan : on est arrivé au-dessus du rebord. Si on maintient le couteau, on est projeté dans le
+	# Élan : on est arrivé au-dessus du rebord. Si on maintient la griffe, on est projeté dans le
 	# prolongement du trajet en gardant une partie de la vitesse du grappin ; sinon on retombe
 	# simplement sur le rebord.
 	if elan:
@@ -3246,7 +3284,7 @@ func _finir_grappin() -> void:
 	# Visé par le dessus (sommet d'un mur, sol) ou par le dessous : on se pose, pas de hissage.
 	if absf(_normale_impact.y) > 0.3:
 		return
-	# Arrivée contre un rebord : on se hisse tout seul. Sinon, si on maintient le couteau il se
+	# Arrivée contre un rebord : on se hisse tout seul. Sinon, si on maintient la griffe elle se
 	# plante (voir l'escalade), et sinon on tombe.
 	var mur := _lancer_rayon_mur(0.0, -_normale_impact)
 	if mur.is_empty():
@@ -3823,15 +3861,15 @@ func _est_emplacement_arme(emplacement: int) -> bool:
 	return emplacement == PieceEquipement.Emplacement.ARME_DOMINANTE or emplacement == PieceEquipement.Emplacement.ARME_GAUCHE
 
 
-# Au départ : si le joueur possède l'épée ou le couteau sans pièce dans l'emplacement, il porte la pièce de base.
+# Au départ : si le joueur possède l'épée ou la griffe sans pièce dans l'emplacement, il porte la pièce de base.
 func _equiper_armes_possedees() -> void:
 	if possede_epee and pieces_portees[PieceEquipement.Emplacement.ARME_DOMINANTE] == null and piece_epee_defaut != null:
 		equiper_piece(piece_epee_defaut)
-	if possede_couteau and pieces_portees[PieceEquipement.Emplacement.ARME_GAUCHE] == null and piece_couteau_defaut != null:
-		equiper_piece(piece_couteau_defaut)
+	if possede_griffe and pieces_portees[PieceEquipement.Emplacement.ARME_GAUCHE] == null and piece_griffe_defaut != null:
+		equiper_piece(piece_griffe_defaut)
 
 
-# Livre la pièce d'arme liée à l'épée ou au couteau ramassé : équipée si l'emplacement est vide, sinon dans le sac.
+# Livre la pièce d'arme liée à l'épée ou à la griffe ramassée : équipée si l'emplacement est vide, sinon dans le sac.
 func _livrer_piece_arme(piece: PieceEquipement) -> void:
 	if piece == null or pieces_sac.has(piece) or pieces_portees.has(piece):
 		return

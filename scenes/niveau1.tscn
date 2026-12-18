@@ -129,7 +129,7 @@ script = ExtResource("15_horloge")
 [node name="Joueur" parent="." unique_id=447278492 instance=ExtResource("21_joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.099990845, 5.5999994, 4.8999724)
 possede_epee = true
-possede_couteau = true
+possede_griffe = true
 possede_arbalete = true
 possede_grappin = true
 possede_lunettes = true
@@ -470,33 +470,33 @@ use_collision = true
 size = Vector3(2.4, 0.9, 0.8)
 material = SubResource("StandardMaterial3D_salle_tour")
 
-[node name="CouloirCouteau" type="Node3D" parent="Decor" unique_id=730110001]
+[node name="CouloirGriffe" type="Node3D" parent="Decor" unique_id=730110001]
 
-[node name="Sol" type="CSGBox3D" parent="Decor/CouloirCouteau" unique_id=730110002]
+[node name="Sol" type="CSGBox3D" parent="Decor/CouloirGriffe" unique_id=730110002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -72.6)
 use_collision = true
 size = Vector3(4, 0.2, 8.4)
 material = SubResource("StandardMaterial3D_salle_sol")
 
-[node name="MurOuest" type="CSGBox3D" parent="Decor/CouloirCouteau" unique_id=730110003]
+[node name="MurOuest" type="CSGBox3D" parent="Decor/CouloirGriffe" unique_id=730110003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9000001, 2.1, -72.6)
 use_collision = true
 size = Vector3(1, 4, 8.4)
 material = SubResource("StandardMaterial3D_salle_mur")
 
-[node name="MurEst" type="CSGBox3D" parent="Decor/CouloirCouteau" unique_id=730110004]
+[node name="MurEst" type="CSGBox3D" parent="Decor/CouloirGriffe" unique_id=730110004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9000001, 2.1, -72.6)
 use_collision = true
 size = Vector3(1, 4, 8.4)
 material = SubResource("StandardMaterial3D_salle_mur")
 
-[node name="PlafondBas" type="CSGBox3D" parent="Decor/CouloirCouteau" unique_id=730110022]
+[node name="PlafondBas" type="CSGBox3D" parent="Decor/CouloirGriffe" unique_id=730110022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -72.7)
 use_collision = true
 size = Vector3(3.8, 4.4, 9)
 material = SubResource("StandardMaterial3D_salle_mur")
 
-[node name="Ouverture2" type="CSGBox3D" parent="Decor/CouloirCouteau/PlafondBas" unique_id=654991473]
+[node name="Ouverture2" type="CSGBox3D" parent="Decor/CouloirGriffe/PlafondBas" unique_id=654991473]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.09999902, -1.6000001, 0.021614075)
 operation = 2
 size = Vector3(1.2, 1.1, 9.7)
@@ -2271,13 +2271,13 @@ note_texte = "Attaque à l'épée avec {attaquer}. Charge le coup pour qu'il soi
 Surveille ton endurance, c'est la clé du combat.
 Voyons de quoi tu es capable."
 
-[node name="EquipementCouteau" type="Area3D" parent="Interactions/Objets/Equipements" unique_id=730110006]
+[node name="EquipementGriffe" type="Area3D" parent="Interactions/Objets/Equipements" unique_id=730110006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.70000005, 0.99999994, -65.49999)
 script = ExtResource("19_equipement")
 type_equipement = 1
-note_titre = "Tuto - Couteau"
-note_texte = "Le couteau... une arme indispensable pour rester discret.
-Maintiens {accrocher} pour le sortir et fonce sur un garde qui ne t'as pas encore détecté pour le mettre hors d'état de nuire instantanément."
+note_titre = "Tuto - Griffe"
+note_texte = "La griffe... une arme indispensable pour rester discret.
+Maintiens {accrocher} pour la sortir et fonce sur un garde qui ne t'as pas encore détecté pour le mettre hors d'état de nuire instantanément."
 
 [node name="EquipementBottes" type="Area3D" parent="Interactions/Objets/Equipements" unique_id=730110421]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.650002, -6.9, -96.399994)
@@ -2432,7 +2432,7 @@ transform = Transform3D(0.9659259, 3.856704e-09, 0.25881904, 0.258819, 0, -0.965
 collision_layer = 524288
 script = ExtResource("23_note")
 texte = "Tu peux t'accroupir avec {s_accroupir} pour passer dans les conduits étroit ou te cacher derrière le décors.
-Tu ne fais aucun bruit en te déplaçant accroupis. Pratique pour suprendre les gardes avec le couteau."
+Tu ne fais aucun bruit en te déplaçant accroupis. Pratique pour suprendre les gardes avec la griffe."
 titre = "Tuto - Déplacements furtifs"
 bloque_le_passage = false
 taille_collision = Vector3(0.3, 0.2, 0.4)
@@ -2443,7 +2443,7 @@ transform = Transform3D(-2.9802322e-08, 1.0000001, 8.195639e-08, 0.25881904, 0, 
 collision_layer = 524288
 script = ExtResource("23_note")
 texte = "Tu peux te hisser sur un rebord en maintenant {accrocher}.
-Le couteau peut également te servir pour escalader des murs.
+La griffe peut également te servir pour escalader des murs.
 Mais surveille ton endurance. Impossible d'escalader quand tu es épuisé."
 titre = "Tuto - Escalade"
 bloque_le_passage = false
