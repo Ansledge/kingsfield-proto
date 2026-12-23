@@ -32,8 +32,13 @@ enum Comportement { POSTE, PATROUILLE, SOMMEIL }
 @export_range(1.0, 20.0, 0.5) var intervalle_poste := 4.0
 
 # Patrouille : ce point est la première étape, ses enfants (des Marker3D, dans l'ordre) sont les suivantes.
-# Aller-retour, avec cette pause (secondes) à chaque étape.
+# Aller-retour (A, B, C, B, A...) avec cette pause (secondes) à chaque étape, ou en boucle (A, B, C, A...) si "Boucle" est coché.
 @export_range(0.0, 20.0, 0.5) var pause_patrouille := 2.0
+## Décoché : aller-retour (A, B, C, B, A...). Coché : il tourne en boucle (A, B, C, A, B, C...), sans demi-tour.
+@export var boucle := false:
+	set(valeur):
+		boucle = valeur
+		_mettre_a_jour_aides()
 # Si coché, il se tourne dans le sens de la flèche de ce point pendant sa pause (première étape).
 @export var regarder_fleche_patrouille := false
 # Les étapes suivantes peuvent avoir leur propre pause et leur propre sens (nœud EtapePatrouille).
@@ -72,7 +77,7 @@ func _validate_property(propriete: Dictionary) -> void:
 	var cache := false
 	if nom in ["angle_poste", "intervalle_poste"]:
 		cache = comportement != Comportement.POSTE
-	elif nom in ["pause_patrouille", "regarder_fleche_patrouille"]:
+	elif nom in ["pause_patrouille", "regarder_fleche_patrouille", "boucle"]:
 		cache = comportement != Comportement.PATROUILLE
 	elif nom in ["duree_coucher", "ecoute_endormi"]:
 		cache = comportement != Comportement.SOMMEIL
@@ -181,6 +186,9 @@ func _agir_patrouille(ennemi, delta: float) -> void:
 	_attente = _pauses[_index]
 	if _etapes.size() < 2:
 		return
+	if boucle:
+		_index = (_index + 1) % _etapes.size()
+		return
 	var suivant := _index + _sens
 	if suivant < 0 or suivant >= _etapes.size():
 		_sens = -_sens
@@ -202,6 +210,8 @@ func texte_heure() -> String:
 func _mettre_a_jour_aides() -> void:
 	if _etiquette != null:
 		_etiquette.text = "%s  %s" % [texte_heure(), nom_comportement()]
+		if comportement == Comportement.PATROUILLE:
+			_etiquette.text += " en boucle (A)" if boucle else " (A)"
 		_etiquette.modulate = couleur_editeur()
 	if _materiau_fleche != null:
 		_materiau_fleche.albedo_color = couleur_editeur()
@@ -233,6 +243,7 @@ func _creer_aides_editeur() -> void:
 	_lignes.mesh = ImmediateMesh.new()
 	var materiau_lignes := StandardMaterial3D.new()
 	materiau_lignes.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau_lignes.no_depth_test = true   # visible même à travers le décor
 	_lignes.material_override = materiau_lignes
 	add_child(_lignes)
 	_mettre_a_jour_aides()
@@ -249,10 +260,14 @@ func _process(_delta: float) -> void:
 	var points: Array[Vector3] = [Vector3.ZERO]
 	for enfant in get_children():
 		if enfant is Marker3D:
+			if enfant is EtapePatrouille:
+				(enfant as EtapePatrouille).montrer_rang(points.size())
 			points.append((enfant as Marker3D).position)
 	if points.size() < 2:
 		return
+	if boucle and points.size() > 2:
+		points.append(Vector3.ZERO)   # la ligne revient au départ
 	maillage.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 	for point in points:
-		maillage.surface_add_vertex(point)
+		maillage.surface_add_vertex(point + Vector3.UP * 0.25)
 	maillage.surface_end()

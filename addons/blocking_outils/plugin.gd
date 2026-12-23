@@ -8,11 +8,13 @@ extends EditorPlugin
 
 const MODES_PAS := [["Libre", 0.0], ["0,1 m", 0.1], ["0,5 m", 0.5], ["1 m", 1.0]]
 const MODES_ROT := [["90°", 90.0], ["45°", 45.0], ["15°", 15.0], ["Libre", 0.0]]
-# Les 17 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
+# Les 20 premières sont les pièces de la macro et de la circulation moyenne (palette courte). Les suivantes sont repliées dans « Détails ».
 # Une entrée peut avoir un 3e élément : le preset de la pièce choisi d'office (ex. Conduit = format Conduit du Passage).
-const NB_PRINCIPALES := 17
+const NB_PRINCIPALES := 20
 # Le bouton « Placer le joueur » n'est pas une pièce : un clic déplace le nœud Joueur de la scène à l'endroit visé.
 const NOM_PLACER_JOUEUR := "Placer le joueur"
+# Le bouton « Tracer une ronde » : chaque clic ajoute une étape à la patrouille du garde sélectionné.
+const NOM_RONDE := "Tracer une ronde"
 const PIECES := [
 	["Sol auto", "res://blocking/sol_auto.tscn"],
 	["Plateau", "res://blocking/plateau.tscn"],
@@ -30,6 +32,9 @@ const PIECES := [
 	["Balcon", "res://blocking/balcon.tscn"],
 	["Eau", "res://blocking/eau.tscn"],
 	["Coffre", "res://blocking/coffre_equipement.tscn"],
+	["Garde", "res://scenes/garde.tscn"],
+	["PNJ", "res://scenes/pnj.tscn"],
+	["Tracer une ronde", "@ronde"],
 	["Placer le joueur", "@joueur"],
 	["Mur", "res://blocking/mur.tscn"],
 	["Muret", "res://blocking/muret.tscn"],
@@ -198,7 +203,7 @@ func _enter_tree() -> void:
 		_xray_rayon = v
 		EditorInterface.get_editor_settings().set_project_metadata("blocking_outils", "xray_rayon", v))
 	ligne_xray.add_child(curseur_xray)
-	scene_changed.connect(func(_r: Node) -> void: _xray_fantomes.clear())
+	scene_changed.connect(_scene_changee)
 	var enregistre: Variant = EditorInterface.get_editor_settings().get_project_metadata("blocking_outils", "mode_pas", 2)
 	_mode_pas = clampi(int(enregistre), 0, MODES_PAS.size() - 1)
 	_choisir_pas(_mode_pas)
@@ -279,7 +284,10 @@ func _trouver_decor() -> Node:
 func _montrer_statut() -> void:
 	if _statut == null:
 		return
-	if _scene_choisie != null and _nom_choisi == NOM_PLACER_JOUEUR:
+	if _scene_choisie != null and _nom_choisi == NOM_RONDE and is_instance_valid(_ronde_point):
+		_statut.text = "RONDE DE " + String(_ronde_garde.name) + (" (en boucle)" if _ronde_point.boucle else " (aller-retour)") \
+				+ ". Clique les étapes au sol, dans l'ordre. T change entre aller-retour et boucle. Ctrl+Z enlève la dernière étape. Échap termine."
+	elif _scene_choisie != null and _nom_choisi == NOM_PLACER_JOUEUR:
 		_statut.text = "PLACER LE JOUEUR : clique à l'endroit où tu veux le mettre. Échap annule."
 	elif _scene_choisie != null:
 		var detail: String = (" (" + _preset_nom + ")") if _preset_nom != "" else ""
@@ -290,15 +298,24 @@ func _montrer_statut() -> void:
 
 func _bouton_change(actif: bool, nom: String, chemin: String, preset: int = -1) -> void:
 	if actif:
+		if chemin == "@ronde" and not _choisir_garde_ronde():
+			EditorInterface.get_editor_toaster().push_toast("Sélectionne d'abord un garde ou un PNJ, puis clique sur « Tracer une ronde ».", EditorToaster.SEVERITY_WARNING)
+			_arreter.call_deferred()
+			return
 		_supprimer_fantome()
 		_preset_valeur = preset
 		_preset_nom = nom if preset >= 0 else ""
 		_modele.clear()
-		_scene_choisie = _scene_marqueur_joueur() if chemin == "@joueur" else load(chemin)
+		if chemin == "@joueur":
+			_scene_choisie = _scene_marqueur_joueur()
+		elif chemin == "@ronde":
+			_scene_choisie = _scene_marqueur_etape()
+		else:
+			_scene_choisie = load(chemin)
 		_nom_choisi = nom
 		_remplir_menu_tailles()
 		# Il faut qu'un noeud soit sélectionné pour que la vue 3D nous envoie les clics.
-		var decor := _trouver_decor()
+		var decor: Node = _ronde_garde if chemin == "@ronde" else _trouver_decor()
 		if decor != null:
 			EditorInterface.get_selection().clear()
 			EditorInterface.get_selection().add_node(decor)
@@ -307,6 +324,107 @@ func _bouton_change(actif: bool, nom: String, chemin: String, preset: int = -1) 
 		_scene_choisie = null
 		_nom_choisi = ""
 		_menu_tailles.visible = false
+	_montrer_statut()
+
+
+# ---- Tracer une ronde ----
+
+var _ronde_garde: Node3D = null
+var _ronde_point: PointRoutine = null
+
+
+# Le garde sélectionné (ou un de ses points) et son point de patrouille. Faux si aucun garde n'est sélectionné.
+func _choisir_garde_ronde() -> bool:
+	_ronde_garde = null
+	_ronde_point = null
+	var racine := EditorInterface.get_edited_scene_root()
+	for noeud in EditorInterface.get_selection().get_selected_nodes():
+		var n: Node = noeud
+		var point_choisi: PointRoutine = null
+		while n != null and n != racine:
+			if n is PointRoutine:
+				point_choisi = n as PointRoutine
+			if n is CharacterBody3D and "apparence" in n:
+				var points: Array[PointRoutine] = []
+				for enfant in n.get_children():
+					if enfant is PointRoutine:
+						points.append(enfant as PointRoutine)
+				if points.is_empty():
+					return false
+				if point_choisi == null:
+					# Une patrouille existante est continuée. Sinon on transforme le premier point (son poste).
+					point_choisi = points[0]
+					for p in points:
+						if p.comportement == PointRoutine.Comportement.PATROUILLE:
+							point_choisi = p
+							break
+				_ronde_garde = n as Node3D
+				_ronde_point = point_choisi
+				return true
+			n = n.get_parent()
+	return false
+
+
+func _scene_marqueur_etape() -> PackedScene:
+	var racine := Node3D.new()
+	racine.name = "MarqueurEtape"
+	var forme := MeshInstance3D.new()
+	var disque := CylinderMesh.new()
+	disque.top_radius = 0.45
+	disque.bottom_radius = 0.45
+	disque.height = 0.06
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = Color(1.0, 0.7, 0.3, 0.7)
+	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	disque.material = materiau
+	forme.mesh = disque
+	forme.position.y = 0.05
+	racine.add_child(forme)
+	forme.owner = racine
+	var scene := PackedScene.new()
+	scene.pack(racine)
+	racine.free()
+	return scene
+
+
+# Un clic : une étape de plus. Une seule action d'annulation par étape.
+func _ajouter_etape(point: Vector3) -> void:
+	var racine := EditorInterface.get_edited_scene_root()
+	if racine == null or not is_instance_valid(_ronde_garde) or not is_instance_valid(_ronde_point) or not _ronde_point.is_inside_tree():
+		_arreter.call_deferred()
+		return
+	var etape := EtapePatrouille.new()
+	etape.name = "Etape"
+	etape.position = _ronde_point.global_transform.affine_inverse() * (point + Vector3.UP * 0.05)
+	var annuler := get_undo_redo()
+	annuler.create_action("Ajouter une étape à la ronde")
+	if _ronde_garde != racine and not racine.is_editable_instance(_ronde_garde):
+		# Sans cela, Godot n'enregistre pas ce qu'on change à l'intérieur du garde.
+		annuler.add_do_method(racine, "set_editable_instance", _ronde_garde, true)
+	if _ronde_point.comportement != PointRoutine.Comportement.PATROUILLE:
+		annuler.add_do_property(_ronde_point, "comportement", PointRoutine.Comportement.PATROUILLE)
+		annuler.add_undo_property(_ronde_point, "comportement", _ronde_point.comportement)
+	annuler.add_do_method(_ronde_point, "add_child", etape, true)
+	annuler.add_do_method(etape, "set_owner", racine)
+	annuler.add_do_reference(etape)
+	annuler.add_undo_method(_ronde_point, "remove_child", etape)
+	annuler.commit_action()
+	EditorInterface.mark_scene_as_unsaved()
+
+
+func _changer_boucle() -> void:
+	if not is_instance_valid(_ronde_point):
+		return
+	var racine := EditorInterface.get_edited_scene_root()
+	var annuler := get_undo_redo()
+	annuler.create_action("Ronde : aller-retour ou boucle")
+	if racine != null and _ronde_garde != racine and not racine.is_editable_instance(_ronde_garde):
+		annuler.add_do_method(racine, "set_editable_instance", _ronde_garde, true)
+	annuler.add_do_property(_ronde_point, "boucle", not _ronde_point.boucle)
+	annuler.add_undo_property(_ronde_point, "boucle", _ronde_point.boucle)
+	annuler.commit_action()
+	EditorInterface.mark_scene_as_unsaved()
 	_montrer_statut()
 
 
@@ -355,6 +473,21 @@ func _placer_joueur(point: Vector3) -> void:
 	EditorInterface.mark_scene_as_unsaved()
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(joueur)
+
+
+# On passe à une autre scène : la pose en cours s'arrête. Sinon le fantôme, resté dans l'ancienne scène,
+# provoquait une erreur « !is_inside_tree() » à chaque mouvement de souris.
+func _scene_changee(_racine: Node) -> void:
+	_xray_fantomes.clear()
+	_xray_etat.clear()
+	_red_piece = null
+	_red_actif = false
+	_etire = null
+	_lasso_actif = false
+	_lasso_piece = null
+	_ronde_garde = null
+	_ronde_point = null
+	_arreter()
 
 
 func _arreter() -> void:
@@ -548,7 +681,9 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 # Nom de la propriété "preset" de la pièce (gabarit, passage ou pente), ou "".
 func _propriete_preset(objet: Object) -> String:
 	for p in objet.get_property_list():
-		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base", "mode", "type_equipement"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+		if p["name"] in ["format", "gabarit", "passage", "pente", "taille_base", "mode", "type_equipement", "apparence"] and (int(p["usage"]) & PROPERTY_USAGE_EDITOR) != 0:
+			if p["name"] == "apparence" and objet.get("fichier_dialogue") != null and int(objet.get("apparence")) == 3:
+				return ""   # un PNJ reste un civil : T ne le change pas en garde
 			return p["name"]
 	return ""
 
@@ -566,6 +701,8 @@ func _liste_presets(objet: Object, propriete: String) -> Array:
 			index = valeur + 1
 			if morceaux[0].to_upper().begins_with("PERSONNALIS"):
 				continue
+			if propriete == "apparence" and morceaux[0].to_upper() == "CIVIL":
+				continue   # les civils ne sont pas des gardes
 			resultat.append([morceaux[0].capitalize(), valeur])
 	return resultat
 
@@ -614,6 +751,9 @@ func _menu_taille_choisie(index: int) -> void:
 
 
 func _changer_preset() -> void:
+	if _nom_choisi == NOM_RONDE:
+		_changer_boucle()
+		return
 	if _fantome == null or not is_instance_valid(_fantome):
 		return
 	_modele.clear()
@@ -733,6 +873,11 @@ func _enregistrer_annulation(titre: String, pieces: Array, avant: Array, apres: 
 	annuler.commit_action(false)
 
 
+# Une pièce posée dans une autre (porte, fenêtre, escalier d'une maison) ne se cale pas sur la grille : elle se décollerait du mur.
+func _est_dans_une_piece(piece: Node) -> bool:
+	return piece.has_method("_dans_une_piece") and bool(piece.call("_dans_une_piece"))
+
+
 func _arrondir_pieces() -> void:
 	var racine := EditorInterface.get_edited_scene_root()
 	if racine == null:
@@ -755,7 +900,8 @@ func _arrondir_pieces() -> void:
 	for piece in pieces:
 		avant.append(_etat_de(piece))
 	for piece in pieces:
-		piece.call("_aimanter")
+		if not _est_dans_une_piece(piece):
+			piece.call("_aimanter")
 	Engine.set_meta("blocking_pas", pas_avant)
 	var apres: Array = []
 	for piece in pieces:
@@ -979,7 +1125,7 @@ func _finir_etirement(arreter_apres := true) -> void:
 	if is_instance_valid(piece):
 		if "aimanter" in piece:
 			piece.aimanter = true
-		if piece.has_method("_aimanter"):
+		if piece.has_method("_aimanter") and not _est_dans_une_piece(piece):
 			piece.call("_aimanter")
 		EditorInterface.get_selection().clear()
 		EditorInterface.get_selection().add_node(piece)
@@ -1097,7 +1243,7 @@ func _fin_redim(relache: bool) -> void:
 	if avait_glisse:
 		if "aimanter" in piece:
 			piece.aimanter = true
-		if piece.has_method("_aimanter"):
+		if piece.has_method("_aimanter") and not _est_dans_une_piece(piece):
 			piece.call("_aimanter")
 		_enregistrer_annulation("Redimensionner " + piece.name, [piece], [_red_avant], [_etat_de(piece)])
 		EditorInterface.mark_scene_as_unsaved()
@@ -1194,6 +1340,8 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		return
 	if _fantome != null and not is_instance_valid(_fantome):
 		_fantome = null
+	if _fantome != null and not _fantome.is_inside_tree():
+		_supprimer_fantome()
 	var est_plateau := _nom_choisi.to_lower() == "plateau"
 	var point: Variant = _point_plateau(camera, position_ecran) if est_plateau else _point_vise(camera, position_ecran)
 	if point == null:
@@ -1213,6 +1361,8 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		_appliquer_preset(_fantome)
 		if _modele.is_empty() and _fantome.has_method("sans_sol"):
 			_fantome.avec_sol = false   # les bâtiments neufs n'ont pas de sol par défaut
+		if "afficher_cone_vision" in _fantome:
+			_fantome.afficher_cone_vision = true   # garde : on voit sa zone de vue pendant la pose
 		_fantome.set_meta("fantome", true)   # le fantôme ne creuse pas les blocs
 		if _modele.is_empty() and "creuse_les_blocs" in _fantome:
 			_fantome.creuse_les_blocs = true
@@ -1253,9 +1403,16 @@ func _mettre_a_jour_fantome(camera: Camera3D, position_ecran: Vector2) -> void:
 		else:
 			decalage = _fantome.global_basis * Vector3(ef.x * 0.5, 0.0, ef.y * 0.5)
 	_fantome.global_position = (point as Vector3) + decalage
+	if _nom_choisi == NOM_RONDE:
+		# Étape de ronde : calée sur la grille, posée sur le sol visé.
+		var pas_etape := float(Engine.get_meta("blocking_pas", 0.5))
+		if pas_etape > 0.0:
+			_fantome.global_position.x = snappedf(_fantome.global_position.x, pas_etape)
+			_fantome.global_position.z = snappedf(_fantome.global_position.z, pas_etape)
+		return
 	if _fantome.has_method("_aimanter"):
 		_fantome.call("_aimanter")
-	# Coffre (objet du jeu, origine en son centre) : calé sur la grille, et sa base posée sur le point visé.
+	# Coffre et garde (objets du jeu, origine en leur centre) : calé sur la grille, et sa base posée sur le point visé.
 	if _fantome.has_method("_decalage_sol"):
 		var pas_coffre := float(Engine.get_meta("blocking_pas", 0.5))
 		var p_coffre := _fantome.global_position
@@ -1654,6 +1811,20 @@ func _caler_corniche(point: Vector3) -> bool:
 	return false
 
 
+const CARTE_DE_MARCHE := "res://scripts/navigation_niveau.gd"
+
+
+# La scène a-t-elle déjà sa carte de marche (nœud « Navigation ») ?
+func _a_carte_de_marche(noeud: Node) -> bool:
+	var script := noeud.get_script() as Script
+	if script != null and script.resource_path == CARTE_DE_MARCHE:
+		return true
+	for enfant in noeud.get_children():
+		if enfant.owner != null and _a_carte_de_marche(enfant):
+			return true
+	return false
+
+
 func _poser() -> Node3D:
 	var racine := EditorInterface.get_edited_scene_root()
 	var decor := _trouver_decor()
@@ -1672,6 +1843,15 @@ func _poser() -> Node3D:
 	annuler.add_do_method(piece, "set_owner", racine)
 	annuler.add_do_reference(piece)
 	annuler.add_undo_method(decor, "remove_child", piece)
+	if _nom_choisi in ["Garde", "PNJ"] and not _a_carte_de_marche(racine):
+		# Premier garde ou PNJ de la scène : on ajoute la carte de marche, sans laquelle il ne contourne pas les murs.
+		var carte := Node.new()
+		carte.name = "Navigation"
+		carte.set_script(load(CARTE_DE_MARCHE))
+		annuler.add_do_method(racine, "add_child", carte, true)
+		annuler.add_do_method(carte, "set_owner", racine)
+		annuler.add_do_reference(carte)
+		annuler.add_undo_method(racine, "remove_child", carte)
 	annuler.commit_action()
 	# Le preset est réappliqué maintenant que la pièce est prête, pour que le menu remplisse bien les chiffres.
 	if _modele.is_empty() and _preset_valeur >= 0:
@@ -2128,7 +2308,7 @@ func _collecter_pieces(noeud: Node, racine: Node, liste: Array[Node3D]) -> void:
 	for enfant in noeud.get_children():
 		if enfant == _fantome:
 			continue
-		if enfant is Node3D and enfant.has_method("_aimanter") and enfant.owner == racine:
+		if enfant is Node3D and (enfant.has_method("_aimanter") or enfant.has_method("_decalage_sol")) and enfant.owner == racine:
 			liste.append(enfant as Node3D)
 		elif enfant.owner == racine or enfant == racine:
 			_collecter_pieces(enfant, racine, liste)
@@ -2442,7 +2622,7 @@ func _xray_selection_bouge() -> bool:
 	var bouge := false
 	var nouveau := {}
 	for noeud in EditorInterface.get_selection().get_selected_nodes():
-		if not (noeud is Node3D) or not is_instance_valid(noeud):
+		if not (noeud is Node3D) or not is_instance_valid(noeud) or not noeud.is_inside_tree():
 			continue
 		var etat: Array = [noeud.global_transform, noeud.taille_poignees() if noeud.has_method("taille_poignees") else Vector3.ZERO]
 		nouveau[noeud.get_instance_id()] = etat
@@ -2555,6 +2735,11 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 		return AFTER_GUI_INPUT_PASS
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			if _nom_choisi == NOM_RONDE:
+				_mettre_a_jour_fantome(camera, event.position)
+				if _fantome != null and is_instance_valid(_fantome) and _fantome.visible:
+					_ajouter_etape(_fantome.global_position)
+				return AFTER_GUI_INPUT_STOP
 			if _nom_choisi == NOM_PLACER_JOUEUR:
 				# Un seul clic : le joueur est déplacé là, puis le bouton se relâche.
 				_mettre_a_jour_fantome(camera, event.position)

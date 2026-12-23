@@ -26,8 +26,9 @@ const PORTE := preload("res://scripts/porte.gd")
 		_reconstruire()
 
 ## Sorte de porte : normale (touche d'action), interrupteur (ouverte par un interrupteur), clé, secrète (s'enfonce dans le sol),
-## ou passage libre (aucune porte : juste le trou, de la taille réglée ci-dessus).
-@export_enum("Normale", "Interrupteur", "Clé", "Secrète", "Passage libre") var type_porte := 0:
+## passage libre (aucune porte : juste le trou, de la taille réglée ci-dessus),
+## ou fermée de l'intérieur (ne s'ouvre que du côté marqué « S'ouvre d'ici » ; tourne la porte de 180 degrés pour changer de côté).
+@export_enum("Normale", "Interrupteur", "Clé", "Secrète", "Passage libre", "Fermée de l'intérieur") var type_porte := 0:
 	set(valeur):
 		type_porte = valeur
 		_reconstruire()
@@ -63,12 +64,13 @@ func _trous_locaux() -> Array:
 
 
 func _construire() -> void:
-	if type_porte < 4:
+	if type_porte != 4:
 		var porte := PORTE.new()
 		porte.name = "Porte"
 		porte.largeur = largeur
 		porte.hauteur = hauteur
-		porte.type_porte = type_porte as PORTE.TypePorte
+		# « Passage libre » (4) n'existe pas dans la porte du jeu : « Fermée de l'intérieur » est 5 ici et 4 là-bas.
+		porte.type_porte = (4 if type_porte == 5 else type_porte) as PORTE.TypePorte
 		porte.identifiant = identifiant
 		# Le point d'origine de la porte est sa charnière, à mi-hauteur.
 		porte.position = Vector3(-largeur * 0.5, hauteur * 0.5, 0.0)

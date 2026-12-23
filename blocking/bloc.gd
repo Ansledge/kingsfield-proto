@@ -54,7 +54,10 @@ const Creusage := preload("res://blocking/creusage.gd")
 
 ## Pas d'aimantation choisi dans la palette (Libre, 0,1, 0,5 ou 1 m). Le plugin le range dans Engine.
 ## Mis à false par la palette pour le fantôme, qui se cale lui-même.
-var aimanter := true
+var aimanter := true:
+    set(valeur):
+        aimanter = valeur
+        _position_connue = position   # posée ou étirée par l'outil : c'est sa place, on ne la recale pas
 
 ## Plateau : l'angle reste libre (pas de calage sur 90, 45 ou 15 degrés), la position reste calée sur la grille.
 @export var rotation_libre := false
@@ -199,7 +202,7 @@ func _ready() -> void:
         add_child(_forme)
     _forme.use_collision = true
     _pret = true
-    _rotation_connue = rotation_degrees
+    _memoriser_place()
     add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _appliquer()
     if Engine.is_editor_hint():
@@ -286,8 +289,40 @@ func _notification(quoi: int) -> void:
     if quoi == NOTIFICATION_TRANSFORM_CHANGED and _pret:
         Creusage.demander(get_tree())
     if quoi == NOTIFICATION_TRANSFORM_CHANGED and aimanter and _pret and not _occupe \
-            and Engine.is_editor_hint():
+            and Engine.is_editor_hint() and _a_bouge():
         _aimanter()
+        _memoriser_place()
+
+
+# L'aimantation ne doit agir que si la pièce a VRAIMENT été déplacée. Godot prévient d'un « mouvement » de toutes les
+# pièces quand on change d'onglet de scène ou qu'on la rouvre : sans ce contrôle, toute la ville se recalait sur la grille.
+# Les places déjà occupées sont gardées : un Ctrl+Z y ramène la pièce exactement, même hors de la grille.
+var _position_connue := Vector3(INF, INF, INF)
+var _places: Array = []
+
+
+func _memoriser_place() -> void:
+    _position_connue = position
+    _rotation_connue = rotation_degrees
+    for place in _places:
+        if position.is_equal_approx(place[0]) and rotation_degrees.is_equal_approx(place[1]):
+            return
+    _places.append([position, rotation_degrees])
+    if _places.size() > 64:
+        _places.pop_front()
+
+
+func _a_bouge() -> bool:
+    if _position_connue.x == INF:
+        _memoriser_place()   # première nouvelle de cette pièce (ouverture, script rechargé) : on note sa place, sans y toucher
+        return false
+    if position.is_equal_approx(_position_connue) and rotation_degrees.is_equal_approx(_rotation_connue):
+        return false
+    for place in _places:
+        if position.is_equal_approx(place[0]) and rotation_degrees.is_equal_approx(place[1]):
+            _memoriser_place()
+            return false
+    return true
 
 
 # Dernière rotation vue par l'aimantation (pour ne caler que quand on tourne vraiment).

@@ -42,6 +42,8 @@ var _synchro := false
                 var nom := String(enfant.name)
                 if enfant is Node3D and (nom == "EscalierAuto" or nom == "PorteAuto" or nom.begins_with("FenetreAuto")):
                     (enfant as Node3D).position.y += decalage
+                    if enfant.has_method("_noter_place"):
+                        enfant.call("_noter_place")   # nouvelle place de référence pour l'aimantation
         _reconstruire()
         if is_inside_tree():
             Creusage.demander(get_tree())

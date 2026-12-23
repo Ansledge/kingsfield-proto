@@ -22,7 +22,13 @@ var decoupable := false
 
 ## Pas d'aimantation choisi dans la palette (Libre, 0,1, 0,5 ou 1 m). Le plugin le range dans Engine.
 ## Mis à false par la palette pour le fantôme, qui se cale lui-même.
-var aimanter := true
+var aimanter := true:
+    set(valeur):
+        aimanter = valeur
+        if _dans_une_piece():
+            _noter_place()
+        else:
+            _position_connue = position   # posée ou étirée par l'outil : c'est sa place, on ne la recale pas
 
 var _formes: Node3D
 var _pret := false
@@ -31,7 +37,7 @@ var _occupe := false
 
 func _ready() -> void:
     _pret = true
-    _rotation_connue = rotation_degrees
+    _noter_place()
     if has_method("racine_csg") or decoupable:
         add_to_group("blocking_creusable")   # bloc plein qui peut être percé par un passage
     _maj_groupe_percage()
@@ -101,7 +107,95 @@ func _notification(quoi: int) -> void:
         Creusage.demander(get_tree())
     if quoi == NOTIFICATION_TRANSFORM_CHANGED and aimanter and _pret and not _occupe \
             and Engine.is_editor_hint():
-        _aimanter()
+        if not _a_bouge():
+            _place_reference = position
+            return
+        if _dans_une_piece():
+            _aimanter_enfant()
+        else:
+            _aimanter()
+        _memoriser_place()
+
+
+# L'aimantation ne doit agir que si la pièce a VRAIMENT été déplacée. Godot prévient d'un « mouvement » de toutes les
+# pièces quand on change d'onglet de scène ou qu'on la rouvre : sans ce contrôle, toute la ville se recalait sur la grille.
+# Les places déjà occupées sont gardées : un Ctrl+Z y ramène la pièce exactement, même hors de la grille.
+var _position_connue := Vector3(INF, INF, INF)
+var _places: Array = []
+
+
+func _memoriser_place() -> void:
+    _position_connue = position
+    _rotation_connue = rotation_degrees
+    for place in _places:
+        if position.is_equal_approx(place[0]) and rotation_degrees.is_equal_approx(place[1]):
+            return
+    _places.append([position, rotation_degrees])
+    if _places.size() > 64:
+        _places.pop_front()
+
+
+func _a_bouge() -> bool:
+    if _position_connue.x == INF:
+        _memoriser_place()   # première nouvelle de cette pièce (ouverture, script rechargé) : on note sa place, sans y toucher
+        return false
+    if position.is_equal_approx(_position_connue) and rotation_degrees.is_equal_approx(_rotation_connue):
+        return false
+    for place in _places:
+        if position.is_equal_approx(place[0]) and rotation_degrees.is_equal_approx(place[1]):
+            _memoriser_place()
+            return false
+    return true
+
+
+func _dans_une_piece() -> bool:
+    var parent := get_parent()
+    return parent != null and parent.has_method("_aimanter")
+
+
+# Place de référence d'une pièce posée DANS une autre (porte, fenêtre, escalier d'une maison).
+var _place_reference := Vector3.ZERO
+var _pas_connu := -1.0
+var _taille_connue := Vector3.ZERO
+
+
+func _taille_actuelle() -> Vector3:
+    return call("taille_poignees") if has_method("taille_poignees") else Vector3.ZERO
+
+
+func _noter_place() -> void:
+    _place_reference = position
+    _memoriser_place()
+    if _pret:
+        _taille_connue = _taille_actuelle()
+
+
+# Aimantation d'une pièce posée dans une autre. Sa place est calculée sur la surface du mur, qui n'est pas sur la grille :
+# on ne la cale donc pas sur la grille, on la fait avancer par pas entiers depuis sa place de référence.
+# Un axe sur lequel on ne la bouge pas ne change jamais : elle reste collée dans l'épaisseur du mur.
+# Si seule la maison bouge, la position dans la maison ne change pas : rien à faire.
+func _aimanter_enfant() -> void:
+    var tourne := not rotation_degrees.is_equal_approx(_rotation_connue)
+    var pas := float(Engine.get_meta("blocking_pas", 0.0))
+    if pas <= 0.0:
+        _noter_place()   # aimantation "Libre"
+        return
+    if tourne:
+        _aimanter_rotation()
+        _noter_place()
+        return
+    # Taille changée avec les poignées : le centre se déplace d'une demi-mesure, c'est normal.
+    if not _taille_actuelle().is_equal_approx(_taille_connue):
+        _noter_place()
+        return
+    if not is_equal_approx(pas, _pas_connu):
+        _pas_connu = pas
+        _place_reference = _position_connue
+    var cible := _place_reference + ((position - _place_reference) / pas).round() * pas
+    if not position.is_equal_approx(cible):
+        _occupe = true
+        position = cible
+        _occupe = false
 
 
 func _exit_tree() -> void:

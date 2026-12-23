@@ -24,6 +24,7 @@ albedo_color = Color(0.2, 0.5, 1, 1)
 [node name="Joueur" type="CharacterBody3D" unique_id=698812437]
 script = ExtResource("1_joueur")
 possede_epee = false
+possede_griffe = false
 possede_arbalete = false
 possede_grappin = false
 possede_lunettes = false

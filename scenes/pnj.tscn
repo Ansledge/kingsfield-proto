@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bb8aes11kwmag" path="res://scenes/garde.tscn" id="1_garde"]
+
+[node name="PNJ" instance=ExtResource("1_garde")]
+couleur_repos = Color(0.55, 0.42, 0.3, 1)
+apparence = 3
+repliques = "Bonjour."

@@ -13,7 +13,7 @@ const ANGLE_IMPACT := -55.0
 # Vitesse à laquelle l'épée revient à sa place quand la récupération est coupée (plus grand = plus vite).
 const VITESSE_RETOUR_EPEE := 12.0
 # Distance entre le haut de la tête et les yeux.
-const DECALAGE_YEUX := 0.3
+const DECALAGE_YEUX := 0.1
 # Escalade : hauteur (au-dessus du centre du joueur) du rayon qui détecte le haut d'un mur,
 # et durée / vitesse du mouvement qui nous hisse par-dessus le rebord.
 const HAUTEUR_RAYON_HAUT := 0.9

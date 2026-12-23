@@ -281,7 +281,10 @@ const ANGLE_IMPACT := -55.0
 @export_group("Apparence")
 enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
 ## Le type de garde : change son casque, sa cape et ses épaulettes. La couleur du corps reste réservée à son état (repos, élan, touché). Civil = un PNJ sans arme : il ne combat pas, se tourne vers le joueur s'il le repère de près (ou entend un bruit près de lui), continue sa vie s'il le repère de loin, et se tue à la griffe même s'il t'a repéré. Il a la même vue, la même ouïe, les mêmes routines et les mêmes points de vie qu'un garde.
-@export var apparence := Apparence.GARDE
+@export var apparence := Apparence.GARDE:
+	set(valeur):
+		apparence = valeur
+		_rhabiller()
 
 @export_group("Civil")
 ## (Apparence Civil seulement) Distance (mètres) en dessous de laquelle il sursaute : s'il découvre le joueur (le voit ou l'entend) seulement quand celui-ci est déjà aussi près, il s'arrête et le regarde. S'il le repère de plus loin, il ne réagit pas et continue sa vie.
@@ -467,6 +470,8 @@ func _construire_corps() -> void:
 	corps.position = Vector3(0.0, -0.175, 0.0)
 	corps.material = _materiau
 	add_child(corps)
+	# Outil de blocking : ce bloc permet de cliquer sur l'ennemi dans la vue 3D de l'éditeur.
+	corps.set_meta("selectionnable", true)
 
 	var materiau_bras := StandardMaterial3D.new()
 	materiau_bras.albedo_color = Color(0.2, 0.2, 0.2)
@@ -735,6 +740,26 @@ func _habiller_garde() -> void:
 			_ajouter_bloc(_tete, Vector3(0.1, 0.1, 0.5), Vector3(0.0, 0.3, 0.0), accent)
 
 
+# Dans l'éditeur seulement : la tenue suit tout de suite le type choisi (outil de placement, Inspecteur).
+var _tenue: Array[Node] = []
+
+
+func _rhabiller() -> void:
+	if not Engine.is_editor_hint() or _tete == null or _epee_visuel == null:
+		return
+	for bloc in _tenue:
+		if is_instance_valid(bloc):
+			bloc.queue_free()
+	_tenue.clear()
+	_epee_visuel.visible = true
+	_habiller_garde()
+
+
+# Outil de blocking : hauteur de l'origine au-dessus du sol (le centre du corps, pieds à 0,9 m dessous).
+func _decalage_sol() -> float:
+	return 0.92
+
+
 func _ajouter_bloc(parent: Node3D, taille: Vector3, position_: Vector3, couleur: Color) -> void:
 	var bloc := CSGBox3D.new()
 	bloc.size = taille
@@ -743,6 +768,7 @@ func _ajouter_bloc(parent: Node3D, taille: Vector3, position_: Vector3, couleur:
 	materiau.albedo_color = couleur
 	bloc.material = materiau
 	parent.add_child(bloc)
+	_tenue.append(bloc)
 
 
 func _creer_cone() -> void:

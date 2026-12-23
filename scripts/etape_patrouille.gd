@@ -37,3 +37,25 @@ func _assurer_fleche() -> void:
 		_fleche.material_override = _materiau
 		add_child(_fleche)
 	_materiau.albedo_color = Color(1.0, 0.7, 0.3) if regarder_dans_le_sens_de_la_fleche else Color(0.6, 0.6, 0.6)
+
+
+# Dans l'éditeur : la lettre de l'étape (B, C, D...). Le point de départ de la patrouille est A.
+var _lettre: Label3D
+
+
+func montrer_rang(rang: int) -> void:
+	if not Engine.is_editor_hint():
+		return
+	if _lettre == null:
+		_lettre = Label3D.new()
+		_lettre.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_lettre.no_depth_test = true
+		_lettre.pixel_size = 0.01
+		_lettre.font_size = 64
+		_lettre.outline_size = 14
+		_lettre.modulate = Color(1.0, 0.7, 0.3)
+		_lettre.position = Vector3(0.0, 0.7, 0.0)
+		add_child(_lettre)
+	var texte := String.chr(65 + rang) if rang < 26 else str(rang + 1)
+	if _lettre.text != texte:
+		_lettre.text = texte

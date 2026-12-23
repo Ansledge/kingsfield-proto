@@ -2,14 +2,15 @@
 extends AnimatableBody3D
 
 # Porte à charnière. Le point d'origine du nœud est la charnière.
-# Quatre sortes de portes (réglage « Type Porte ») :
+# Cinq sortes de portes (réglage « Type Porte ») :
 # - Normale : on appuie sur la touche d'interaction, elle s'ouvre.
 # - Interrupteur : elle ne s'ouvre que si on actionne un interrupteur de même identifiant.
 # - Clé : elle ne s'ouvre que si on possède la clé de même identifiant.
 # - Secrète : aucun indice (pas de texte à l'écran), mais en appuyant sur la touche
 #   d'interaction face à elle, elle s'enfonce dans le sol.
+# - Fermée de l'intérieur : elle ne s'ouvre que depuis son côté +Z (l'intérieur). Une fois ouverte, elle le reste : c'est un raccourci.
 
-enum TypePorte { NORMALE, INTERRUPTEUR, CLE, SECRETE }
+enum TypePorte { NORMALE, INTERRUPTEUR, CLE, SECRETE, FERMEE_INTERIEUR }
 
 @export var type_porte: TypePorte = TypePorte.NORMALE:
     set(valeur):
@@ -63,7 +64,7 @@ func _ready() -> void:
 
 
 # Une porte normale fermée s'ouvre quand un ennemi (réveillé, vivant) arrive près d'elle.
-# Les portes à interrupteur, à clé et secrètes restent fermées pour eux.
+# Les portes à interrupteur, à clé, secrètes et fermées de l'intérieur restent fermées pour eux.
 func _physics_process(_delta: float) -> void:
     if Engine.is_editor_hint() or _ouverte or type_porte != TypePorte.NORMALE or distance_ouverture_ennemi <= 0.0:
         return
@@ -111,6 +112,14 @@ func _construire() -> void:
         materiau.albedo_color = Color(0.45, 0.28, 0.14)
         _visuel.material = materiau
     if _etiquette != null:
+        _placer_etiquette()
+
+
+# L'étiquette est au-dessus de la porte. Fermée de l'intérieur : à hauteur des yeux, du côté d'où elle s'ouvre.
+func _placer_etiquette() -> void:
+    if type_porte == TypePorte.FERMEE_INTERIEUR:
+        _etiquette.position = Vector3(largeur * 0.5, 0.0, 1.0)
+    else:
         _etiquette.position = Vector3(largeur * 0.5, hauteur * 0.5 + 0.35, 0.0)
 
 
@@ -124,8 +133,8 @@ func _mettre_a_jour_etiquette() -> void:
         _etiquette.no_depth_test = true
         _etiquette.font_size = 48
         _etiquette.pixel_size = 0.01
-        _etiquette.position = Vector3(largeur * 0.5, hauteur * 0.5 + 0.35, 0.0)
         add_child(_etiquette)
+    _placer_etiquette()
     match type_porte:
         TypePorte.NORMALE:
             _etiquette.text = ""
@@ -135,6 +144,14 @@ func _mettre_a_jour_etiquette() -> void:
             _etiquette.text = "Porte clé : %s" % identifiant
         TypePorte.SECRETE:
             _etiquette.text = "Porte secrète"
+        TypePorte.FERMEE_INTERIEUR:
+            _etiquette.text = "S'ouvre d'ici"
+
+
+# Porte fermée de l'intérieur : le joueur est-il du bon côté (+Z de la porte) ?
+func _joueur_dedans() -> bool:
+    var joueur := get_tree().get_first_node_in_group(&"joueur") as Node3D
+    return joueur != null and to_local(joueur.global_position).z > 0.0
 
 
 # Texte affiché au joueur quand il la regarde. Vide = pas d'interaction possible.
@@ -151,6 +168,8 @@ func texte_interaction() -> String:
             if joueur != null and joueur.has_method(&"possede_cle") and joueur.call(&"possede_cle", identifiant):
                 return "Ouvrir avec la clé %s" % identifiant
             return "Porte verrouillée"
+        TypePorte.FERMEE_INTERIEUR:
+            return "Ouvrir la porte" if _joueur_dedans() else "Porte fermée"
     return ""
 
 
@@ -166,6 +185,8 @@ func message_interaction() -> String:
             if joueur != null and joueur.has_method(&"possede_cle") and joueur.call(&"possede_cle", identifiant):
                 return ""
             return "Verrouillée par une clé"
+        TypePorte.FERMEE_INTERIEUR:
+            return "" if _joueur_dedans() else "Fermée de l'intérieur"
     return ""
 
 
@@ -195,6 +216,11 @@ func interagir(joueur: Node) -> void:
             _ouvrir()
             if joueur.has_method(&"gagner_xp_action"):
                 joueur.call(&"gagner_xp_action", &"xp_porte_secrete")
+        TypePorte.FERMEE_INTERIEUR:
+            if _joueur_dedans():
+                _ouvrir()
+            else:
+                _dire(joueur, "Fermée de l'intérieur. Il faut passer par l'autre côté.")
 
 
 # Appelée par l'interrupteur de même identifiant.
