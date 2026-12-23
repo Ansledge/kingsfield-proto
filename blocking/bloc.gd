@@ -223,12 +223,20 @@ func _hauteur_du_gabarit() -> float:
 # Une couleur par hauteur de dalle (dessus au-dessus du Sol auto, par pas de 0,5 m). Sans Sol auto : le gris habituel.
 static var _couleurs_niveau := {}
 
+## Coche pour qu'un plateau garde la couleur des murs, au lieu d'une couleur par hauteur (socles des maisons d'un quartier importé).
+@export var couleur_de_mur := false:
+    set(valeur):
+        couleur_de_mur = valeur
+        _appliquer()
+
 
 func maj_couleur_niveau(niveau_sol: float) -> void:
     if not _pret or type_piece != TypePiece.DALLE or _forme == null:
         return
     var voulu: Material = MAT_DALLE
-    if not is_nan(niveau_sol):
+    if couleur_de_mur:
+        voulu = MAT_MUR
+    elif not is_nan(niveau_sol):
         var cran := int(roundf((global_position.y + hauteur - niveau_sol) * 2.0))
         if not _couleurs_niveau.has(cran) or not is_instance_valid(_couleurs_niveau[cran]):
             var mat := MAT_DALLE.duplicate() as StandardMaterial3D
@@ -241,7 +249,7 @@ func maj_couleur_niveau(niveau_sol: float) -> void:
 
 func _materiau() -> Material:
     if type_piece == TypePiece.DALLE:
-        return MAT_DALLE
+        return MAT_MUR if couleur_de_mur else MAT_DALLE
     match gabarit:
         Gabarit.FACILE:
             return MAT_FACILE

@@ -12,7 +12,7 @@ extends RefCounted
 const DOSSIER := "res://scenes/"
 const SCENES := {
 	"sol_auto": "res://blocking/sol_auto.tscn", "plateau": "res://blocking/plateau.tscn", "eau": "res://blocking/eau.tscn",
-	"escalier": "res://blocking/escalier.tscn", "batiment": "res://blocking/batiment.tscn", "toit": "res://blocking/toit.tscn",
+	"escalier": "res://blocking/escalier.tscn", "rampe": "res://blocking/rampe.tscn", "rampe_courbe": "res://blocking/rampe_courbe.tscn", "terrain": "res://blocking/terrain.tscn", "marches": "res://blocking/marches.tscn", "batiment": "res://blocking/batiment.tscn", "toit": "res://blocking/toit.tscn",
 	"passage": "res://blocking/passage.tscn", "mur": "res://blocking/mur.tscn", "pont": "res://blocking/pont.tscn",
 	"echelle": "res://blocking/echelle.tscn", "arbre": "res://blocking/arbre.tscn", "cloison": "res://blocking/cloison.tscn",
 	"porte_maison": "res://blocking/porte_maison.tscn", "fenetre_maison": "res://blocking/fenetre_maison.tscn",
@@ -21,7 +21,7 @@ const SCENES := {
 	"escalier_maison": "res://blocking/escalier_maison.tscn", "garde": "res://scenes/garde.tscn", "pnj": "res://scenes/pnj.tscn",
 }
 const NOMS := {
-	"sol_auto": "SolAuto", "plateau": "Plateau", "eau": "Eau", "escalier": "Escalier", "batiment": "Batiment", "toit": "Toit",
+	"sol_auto": "SolAuto", "plateau": "Plateau", "eau": "Eau", "escalier": "Escalier", "rampe": "Rampe", "rampe_courbe": "RueCourbe", "terrain": "Terrain", "marches": "Marches", "batiment": "Batiment", "toit": "Toit",
 	"passage": "Passage", "mur": "Mur", "pont": "Pont", "echelle": "Echelle", "arbre": "Arbre", "cloison": "Cloison",
 	"porte_maison": "Porte", "fenetre_maison": "Fenetre", "escalier_maison": "EscalierMaison", "garde": "Garde", "pnj": "PNJ",
 	"meuble": "Meuble", "butin": "Butin", "balcon": "Balcon", "corniche": "Corniche", "colonne": "Colonne", "muret": "Muret", "arche": "Arche", "cheminee": "Cheminee", "atre": "Atre",
@@ -97,12 +97,13 @@ func construire(donnees: Dictionary) -> Node3D:
 		if not maisons.has(cle):
 			var groupe := _noeud("Maison" + str(maisons.size() + 1), decor)
 			groupe.position = Vector3(p["x"], p["y"], p["z"])
+			groupe.rotation_degrees.y = float(p["rot"])   # une maison en biais : tout son groupe est tourné
 			maisons[cle] = groupe
 		var etage := _poser(p, maisons[cle], "Etage")
 		var l := float(p["reglages"]["largeur"]) * 0.5
 		var d := float(p["reglages"]["profondeur"]) * 0.5
 		etages.append({"noeud": etage, "groupe": maisons[cle], "bas": float(p["y"]), "haut": float(p["y"]) + float(p["reglages"]["hauteur"]),
-				"zone": Rect2(float(p["x"]) - l, float(p["z"]) - d, l * 2.0, d * 2.0)})
+				"zone": Rect2(-l, -d, l * 2.0, d * 2.0), "centre": Vector2(p["x"], p["z"]), "angle": deg_to_rad(float(p["rot"]))})
 
 	# 2. Tout le reste.
 	var gardes := _noeud("Gardes", decor)
@@ -148,7 +149,11 @@ func _etage_de(etages: Array, p: Dictionary) -> Dictionary:
 	var point := Vector2(p["x"], p["z"])
 	var y := float(p["y"])
 	for e in etages:
-		if not (e["zone"] as Rect2).has_point(point):
+		# Le point, vu depuis la maison (elle peut être tournée).
+		var ecart := point - (e["centre"] as Vector2)
+		var a := float(e["angle"])
+		var dedans := Vector2(ecart.x * cos(a) - ecart.y * sin(a), ecart.x * sin(a) + ecart.y * cos(a))
+		if not (e["zone"] as Rect2).has_point(dedans):
 			continue
 		if p["piece"] == "toit":
 			if absf(y - float(e["haut"])) < 0.05:
@@ -242,15 +247,17 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 		return null
 	_compteurs[nom] = int(_compteurs.get(nom, 0)) + 1
 	noeud.name = nom + str(_compteurs[nom])
-	# Position donnée dans le monde, à ramener dans le repère du parent (les parents ne sont jamais tournés).
-	var decalage := Vector3.ZERO
+	# Position et rotation données dans le monde, à ramener dans le repère du parent (qui peut être tourné).
+	var repere := Transform3D.IDENTITY
 	var n: Node = parent
 	while n != null and n != _racine:
 		if n is Node3D:
-			decalage += (n as Node3D).position
+			repere = (n as Node3D).transform * repere
 		n = n.get_parent()
-	noeud.position = Vector3(p["x"], p["y"], p["z"]) - decalage
-	noeud.rotation_degrees.y = float(p["rot"])
+	var voulu := Transform3D(Basis(Vector3.UP, deg_to_rad(float(p["rot"]))), Vector3(p["x"], p["y"], p["z"]))
+	var local := repere.affine_inverse() * voulu
+	noeud.position = local.origin.snapped(Vector3.ONE * 0.001)
+	noeud.rotation_degrees.y = snappedf(rad_to_deg(local.basis.get_euler().y), 0.01)
 	match type:
 		"meuble":
 			_regler_meuble(noeud, reglages)
@@ -277,6 +284,10 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 func _valeur(noeud: Node, cle: String, valeur: Variant) -> Variant:
 	if valeur is float and typeof(noeud.get(cle)) == TYPE_INT:
 		return int(valeur)
+	if valeur is Array and typeof(noeud.get(cle)) == TYPE_PACKED_FLOAT32_ARRAY:
+		return PackedFloat32Array(valeur)
+	if valeur is Array and typeof(noeud.get(cle)) == TYPE_PACKED_INT32_ARRAY:
+		return PackedInt32Array(valeur)
 	return valeur
 
 

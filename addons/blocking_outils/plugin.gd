@@ -665,7 +665,14 @@ func _meilleur_rayon(noeud: Node, origine: Vector3, direction: Vector3, meilleur
 			if t >= 0.0 and t < meilleur:
 				meilleur = t
 				_boite_touchee = boite
-	elif noeud is CSGPolygon3D or noeud is CSGCylinder3D:
+	elif noeud.has_method("toucher_rayon") and (noeud as Node3D).is_visible_in_tree():
+		# Terrain et marches d'un quartier importé : la pièce teste elle-même le rayon sur ses triangles.
+		var t_forme := float(noeud.call("toucher_rayon", origine, direction))
+		if t_forme >= 0.0 and t_forme < meilleur:
+			meilleur = t_forme
+			_boite_touchee = noeud
+		return meilleur
+	elif noeud is CSGPolygon3D or noeud is CSGCylinder3D or noeud is CSGMesh3D:
 		# Formes non droites (toit en pente, cylindre) : on teste le rayon sur les vrais triangles.
 		var forme := noeud as CSGShape3D
 		if forme.use_collision and forme.operation == CSGShape3D.OPERATION_UNION and forme.is_visible_in_tree():

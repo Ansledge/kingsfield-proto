@@ -49,6 +49,11 @@ func _construire() -> void:
 			donnees.add_faces(maillage.get_faces(), boite.global_transform)
 			nombre += 1
 
+	# Le terrain des quartiers importés (une forme libre, voir piece_maillage.gd).
+	for terrain in get_tree().get_nodes_in_group(&"terrain_de_marche"):
+		donnees.add_faces(terrain.call("faces_de_marche"), (terrain as Node3D).global_transform)
+		nombre += 1
+
 	# Cases fines (0,1 m) : le chemin colle mieux aux murs. La carte du monde doit avoir les mêmes cases.
 	var monde := get_tree().root.get_world_3d().navigation_map
 	NavigationServer3D.map_set_cell_size(monde, 0.1)
