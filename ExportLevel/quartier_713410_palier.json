@@ -1,0 +1,11879 @@
+{
+ "format": "quartier-kingsfield",
+ "version": 2,
+ "reglages": {
+  "graine": 713410,
+  "largeur": 100,
+  "profondeur": 100,
+  "densite": 80,
+  "ilot": 24,
+  "rue": 5,
+  "ruelle": 2.5,
+  "place": 18,
+  "canaux": 1,
+  "largeurCanal": 6.5,
+  "canalAutour": true,
+  "ponts": 2,
+  "etagesMin": 2,
+  "etagesMax": 4,
+  "toits": 75,
+  "pentes": 45,
+  "passerelles": 3,
+  "relief": 1,
+  "cible": "loin",
+  "arbres": true,
+  "echelles": true,
+  "ouvertes": 30,
+  "richesse": 45,
+  "butin": 50,
+  "gardes": 8,
+  "passants": 20
+ },
+ "arrivee": {
+  "x": 20.5,
+  "y": 5,
+  "z": 42
+ },
+ "pieces": [
+  {
+   "piece": "sol_auto",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "taille_base": 5,
+    "base_largeur": 100,
+    "base_profondeur": 100
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 20.5,
+   "y": 1,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "longueur": 46,
+    "largeur": 87,
+    "hauteur": 4
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 1,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "longueur": 34.5,
+    "largeur": 87,
+    "hauteur": 4
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 31.5,
+   "y": 5,
+   "z": -34.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 18,
+    "largeur": 12,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 31.5,
+   "y": 5,
+   "z": -17.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 18,
+    "largeur": 13.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 31.5,
+   "y": 5,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 10,
+    "largeur": 4,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 11.25,
+   "y": 5,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 21.5,
+    "largeur": 23.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 33.25,
+   "y": 5,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 14.5,
+    "largeur": 23.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": 24,
+   "y": 5,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 4,
+    "largeur": 15.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": -31.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 28.5,
+    "largeur": 17.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "longueur": 28.5,
+    "largeur": 16.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": -20.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 20.5,
+    "largeur": 5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": 11.25,
+   "rot": 0,
+   "reglages": {
+    "longueur": 28.5,
+    "largeur": 15.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": 32.25,
+   "rot": 0,
+   "reglages": {
+    "longueur": 28.5,
+    "largeur": 16.5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "plateau",
+   "x": -26.25,
+   "y": 5,
+   "z": 21.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 20.5,
+    "largeur": 5,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "eau",
+   "x": 0,
+   "y": 1,
+   "z": -46.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 100,
+    "longueur": 6.5,
+    "hauteur": 3.75
+   }
+  },
+  {
+   "piece": "eau",
+   "x": 0,
+   "y": 1,
+   "z": 46.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 100,
+    "longueur": 6.5,
+    "hauteur": 3.75
+   }
+  },
+  {
+   "piece": "eau",
+   "x": -46.75,
+   "y": 1,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "largeur": 6.5,
+    "longueur": 87,
+    "hauteur": 3.75
+   }
+  },
+  {
+   "piece": "eau",
+   "x": 46.75,
+   "y": 1,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "largeur": 6.5,
+    "longueur": 87,
+    "hauteur": 3.75
+   }
+  },
+  {
+   "piece": "eau",
+   "x": -5.75,
+   "y": 1,
+   "z": 0,
+   "rot": 0,
+   "reglages": {
+    "largeur": 6.5,
+    "longueur": 87,
+    "hauteur": 3.75
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": 24.7,
+   "y": 5,
+   "z": -26.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 4,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": 38.3,
+   "y": 5,
+   "z": -26.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 4,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": 24,
+   "y": 5,
+   "z": 19.2,
+   "rot": -180,
+   "reglages": {
+    "largeur": 4,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": 24,
+   "y": 5,
+   "z": 38.3,
+   "rot": 0,
+   "reglages": {
+    "largeur": 4,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": -38.3,
+   "y": 5,
+   "z": -20.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 5,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": -14.2,
+   "y": 5,
+   "z": -20.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 5,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": -38.3,
+   "y": 5,
+   "z": 21.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 5,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "escalier",
+   "x": -14.2,
+   "y": 5,
+   "z": 21.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 5,
+    "hauteur": 3,
+    "prolongement_rampe": 0
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 9,
+   "y": 19,
+   "z": -37,
+   "rot": 90,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 7,
+    "longueur": 17
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 26.25,
+   "y": 8,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 35.25,
+   "y": 8,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 10.5,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 35.25,
+   "y": 18.5,
+   "z": -37.5,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 25.75,
+   "y": 8,
+   "z": -31.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6.5,
+    "profondeur": 6,
+    "hauteur": 8
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 34.75,
+   "y": 15,
+   "z": -31.5,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 11.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 27.25,
+   "y": 22,
+   "z": -21,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 7,
+    "longueur": 9.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 28,
+   "y": 8,
+   "z": -14.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 11,
+    "profondeur": 6.5,
+    "hauteur": 15
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 28,
+   "y": 23,
+   "z": -14.25,
+   "rot": 90,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6.5,
+    "longueur": 11
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 37,
+   "y": 8,
+   "z": -14.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 6.5,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 5,
+   "y": 8,
+   "z": 20,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 5,
+   "y": 18.5,
+   "z": 20,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 9
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 19,
+   "y": 8,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 11.5,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 19,
+   "y": 22,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6,
+    "longueur": 11.5
+   }
+  },
+  {
+   "piece": "passage",
+   "x": 19,
+   "y": 8,
+   "z": 28.75,
+   "rot": 90,
+   "reglages": {
+    "format": 6,
+    "largeur": 2,
+    "hauteur": 2.9,
+    "longueur": 6.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 5.75,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 10.5,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 5.75,
+   "y": 18.5,
+   "z": 37.5,
+   "rot": 90,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6,
+    "longueur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 16.5,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 11,
+    "profondeur": 6,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 3.5,
+   "y": 8,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 11.5,
+    "hauteur": 16
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 3.5,
+   "y": 24,
+   "z": 28.75,
+   "rot": 0,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6,
+    "longueur": 11.5
+   }
+  },
+  {
+   "piece": "passage",
+   "x": 3.5,
+   "y": 8,
+   "z": 28.75,
+   "rot": 90,
+   "reglages": {
+    "format": 6,
+    "largeur": 2,
+    "hauteur": 2.9,
+    "longueur": 6.2
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 29.75,
+   "y": 18.5,
+   "z": 23,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 7.5,
+    "longueur": 12
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 29.75,
+   "y": 17.5,
+   "z": 34.75,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 7.5,
+    "longueur": 11.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 37,
+   "y": 8,
+   "z": 22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 10.5,
+    "hauteur": 12
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 37,
+   "y": 20,
+   "z": 22.25,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 7,
+    "longueur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 37,
+   "y": 8,
+   "z": 31,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 7,
+    "hauteur": 12
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 37,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 6,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": 37,
+   "y": 22,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 7,
+    "longueur": 6
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -37.5,
+   "y": 8,
+   "z": -35.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 10,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -37.5,
+   "y": 22,
+   "z": -35.5,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 10
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -37.5,
+   "y": 8,
+   "z": -26.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 7.5,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -31.5,
+   "y": 23,
+   "z": -28,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 10
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -21.25,
+   "y": 8,
+   "z": -27,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6.5,
+    "profondeur": 8,
+    "hauteur": 11.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -21.25,
+   "y": 19.5,
+   "z": -27,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6.5,
+    "longueur": 8
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -15,
+   "y": 8,
+   "z": -27.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 9,
+    "hauteur": 13.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -35.75,
+   "y": 8,
+   "z": -5.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9.5,
+    "profondeur": 8.5,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -35.75,
+   "y": 22,
+   "z": -5.75,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 9.5,
+    "longueur": 8.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16,
+   "y": 8,
+   "z": -15.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 5,
+    "hauteur": 13
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -14.5,
+   "y": 8,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 6.5,
+    "hauteur": 12
+   }
+  },
+  {
+   "piece": "passage",
+   "x": -14.5,
+   "y": 8,
+   "z": -9.75,
+   "rot": 90,
+   "reglages": {
+    "format": 6,
+    "largeur": 2,
+    "hauteur": 2.9,
+    "longueur": 5.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -22.5,
+   "y": 8,
+   "z": -4,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 5,
+    "hauteur": 11
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -15,
+   "y": 8,
+   "z": -4,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 5,
+    "hauteur": 10
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -15,
+   "y": 18,
+   "z": -4,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 5,
+    "longueur": 6
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -36.5,
+   "y": 8,
+   "z": 6.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 5.5,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -36.5,
+   "y": 22,
+   "z": 6.25,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 5.5,
+    "longueur": 8
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -28.75,
+   "y": 8,
+   "z": 6.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 5.5,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -36.5,
+   "y": 18.5,
+   "z": 16.25,
+   "rot": 90,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 5.5,
+    "longueur": 8
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -28.75,
+   "y": 20.5,
+   "z": 16.25,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 5.5,
+    "longueur": 7.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -37.75,
+   "y": 8,
+   "z": 11.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5.5,
+    "profondeur": 4.5,
+    "hauteur": 13.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -37.75,
+   "y": 21.5,
+   "z": 11.25,
+   "rot": 0,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 5.5,
+    "longueur": 4.5
+   }
+  },
+  {
+   "piece": "passage",
+   "x": -37.75,
+   "y": 8,
+   "z": 11.25,
+   "rot": 90,
+   "reglages": {
+    "format": 6,
+    "largeur": 2,
+    "hauteur": 2.9,
+    "longueur": 5.7
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16.5,
+   "y": 8,
+   "z": 15.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 7.5,
+    "hauteur": 14
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -26.5,
+   "y": 8,
+   "z": 27,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -26.5,
+   "y": 18.5,
+   "z": 27,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 7
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -17.5,
+   "y": 8,
+   "z": 27,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 11,
+    "profondeur": 6,
+    "hauteur": 8
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -15,
+   "y": 8,
+   "z": 32.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 4.5,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -35.25,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 10.5,
+    "profondeur": 6,
+    "hauteur": 8
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -26,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 6,
+    "hauteur": 7
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -26,
+   "y": 15,
+   "z": 37.5,
+   "rot": 90,
+   "reglages": {
+    "pente": 1,
+    "angle": 30,
+    "largeur": 6,
+    "longueur": 8
+   }
+  },
+  {
+   "piece": "passage",
+   "x": -26,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 6,
+    "largeur": 2,
+    "hauteur": 2.9,
+    "longueur": 6.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -17,
+   "y": 8,
+   "z": 37.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 10,
+    "profondeur": 6,
+    "hauteur": 10.5
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -17,
+   "y": 18.5,
+   "z": 37.5,
+   "rot": 90,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6,
+    "longueur": 10
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -37.5,
+   "y": 8,
+   "z": 32.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 4.5,
+    "hauteur": 8
+   }
+  },
+  {
+   "piece": "toit",
+   "x": -37.5,
+   "y": 16,
+   "z": 32.25,
+   "rot": 0,
+   "reglages": {
+    "pente": 0,
+    "angle": 20,
+    "largeur": 6,
+    "longueur": 4.5
+   }
+  },
+  {
+   "piece": "mur",
+   "x": 6.5,
+   "y": 5,
+   "z": -11.2,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.4,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "mur",
+   "x": 11.5,
+   "y": 5,
+   "z": -11.2,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.4,
+    "hauteur": 3
+   }
+  },
+  {
+   "piece": "pont",
+   "x": -5.75,
+   "y": 4.7,
+   "z": -8.5,
+   "rot": 90,
+   "reglages": {
+    "format": 3,
+    "largeur": 4,
+    "longueur": 6.5,
+    "denivele": 0
+   }
+  },
+  {
+   "piece": "pont",
+   "x": -5.75,
+   "y": 4.7,
+   "z": 14.5,
+   "rot": 90,
+   "reglages": {
+    "format": 3,
+    "largeur": 2,
+    "longueur": 6.5,
+    "denivele": 0
+   }
+  },
+  {
+   "piece": "pont",
+   "x": -29,
+   "y": 21.7,
+   "z": -8.25,
+   "rot": 90,
+   "reglages": {
+    "format": 3,
+    "largeur": 1.2,
+    "longueur": 4,
+    "denivele": 0
+   }
+  },
+  {
+   "piece": "pont",
+   "x": -36.5,
+   "y": 21.7,
+   "z": 1,
+   "rot": 0,
+   "reglages": {
+    "format": 3,
+    "largeur": 1.2,
+    "longueur": 5,
+    "denivele": 0
+   }
+  },
+  {
+   "piece": "pont",
+   "x": -15,
+   "y": 21.2,
+   "z": -20.5,
+   "rot": 0,
+   "reglages": {
+    "format": 3,
+    "largeur": 1.2,
+    "longueur": 5,
+    "denivele": -0.5
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": 30.5,
+   "y": 8,
+   "z": -28.44,
+   "rot": 0,
+   "reglages": {
+    "longueur": 7
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": 33.5,
+   "y": 8,
+   "z": -24.56,
+   "rot": 180,
+   "reglages": {
+    "longueur": 14
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": 7.5,
+   "y": 5,
+   "z": 0.94,
+   "rot": 180,
+   "reglages": {
+    "longueur": 10.5
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": 6.56,
+   "y": 8,
+   "z": 24.5,
+   "rot": 90,
+   "reglages": {
+    "longueur": 16
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": 25.94,
+   "y": 8,
+   "z": 30.5,
+   "rot": -90,
+   "reglages": {
+    "longueur": 9.5
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": -28.44,
+   "y": 8,
+   "z": -39,
+   "rot": 90,
+   "reglages": {
+    "longueur": 14
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": -21.5,
+   "y": 8,
+   "z": 30.06,
+   "rot": 0,
+   "reglages": {
+    "longueur": 8
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": -17.94,
+   "y": 8,
+   "z": -39,
+   "rot": 90,
+   "reglages": {
+    "longueur": 10.5
+   }
+  },
+  {
+   "piece": "echelle",
+   "x": -28.5,
+   "y": 8,
+   "z": 34.44,
+   "rot": 180,
+   "reglages": {
+    "longueur": 7
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 18.5,
+   "y": 5,
+   "z": -3,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 18.5,
+   "y": 5,
+   "z": 9,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 28,
+   "y": 5,
+   "z": -3,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 28,
+   "y": 5,
+   "z": 9,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 37.5,
+   "y": 5,
+   "z": -3,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 37.5,
+   "y": 5,
+   "z": 9,
+   "rot": 0,
+   "reglages": {
+    "format": 0
+   }
+  },
+  {
+   "piece": "arbre",
+   "x": 11.5,
+   "y": 8,
+   "z": 29,
+   "rot": 0,
+   "reglages": {
+    "format": 1
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 9,
+   "y": 5,
+   "z": -37,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 17,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 9,
+   "y": 8.5,
+   "z": -37,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 17,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 9,
+   "y": 12,
+   "z": -37,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 17,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 9,
+   "y": 15.5,
+   "z": -37,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 17,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 8.99,
+   "y": 5,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 5
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 3.6,
+   "y": 6,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 7.45,
+   "y": 6,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.75,
+   "y": 6,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 3.35,
+   "y": 9.5,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.5,
+   "y": 9.5,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.5,
+   "y": 9.5,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 3.35,
+   "y": 13,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.5,
+   "y": 13,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.5,
+   "y": 13,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 3.6,
+   "y": 16.5,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 3.6,
+   "y": 16.5,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.75,
+   "y": 16.5,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 8.75,
+   "y": 16.5,
+   "z": -40.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 14.15,
+   "y": 16.5,
+   "z": -33.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 15.25,
+   "y": 5,
+   "z": -39.45,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 15.25,
+   "y": 8.5,
+   "z": -34.55,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 15.25,
+   "y": 12,
+   "z": -39.45,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6.5,
+   "y": 5,
+   "z": -35.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6.5,
+   "y": 5,
+   "z": -39.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 5,
+   "z": -34.845,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.0900000000000034,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 5,
+   "z": -38.645,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.1099999999999994,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6,
+   "y": 8.5,
+   "z": -35.05,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.5,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6,
+   "y": 8.5,
+   "z": -38.85,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.700000000000003,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 8.5,
+   "z": -34.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 8.5,
+   "z": -38.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6,
+   "y": 12,
+   "z": -34.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6,
+   "y": 12,
+   "z": -38.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 12,
+   "z": -34.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 12,
+   "z": -38.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6.5,
+   "y": 15.5,
+   "z": -35.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 6.5,
+   "y": 15.5,
+   "z": -39.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 15.5,
+   "z": -34.725,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.8500000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 11,
+   "y": 15.5,
+   "z": -38.525,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.3500000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 3,
+   "y": 5,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 3,
+   "y": 8.5,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 3,
+   "y": 12,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 4.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 5.35,
+   "y": 5,
+   "z": -29.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 5
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 6,
+   "z": -31.7,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 6,
+   "z": -22,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 6,
+   "z": -22,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 6,
+   "z": -14.6,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 6,
+   "z": -14.6,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 9.5,
+   "z": -22.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 9.5,
+   "z": -22.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 9.5,
+   "z": -15.1,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 9.5,
+   "z": -15.1,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 13,
+   "z": -29.65,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 13,
+   "z": -22.25,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 13,
+   "z": -22.25,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 5.35,
+   "y": 13,
+   "z": -14.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 0.65,
+   "y": 13,
+   "z": -14.85,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 1.35,
+   "y": 5,
+   "z": -31.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 4.65,
+   "y": 8.5,
+   "z": -31.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.6,
+   "y": 5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.2000000000000002,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.8,
+   "y": 5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.2,
+   "y": 5,
+   "z": -18,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.4,
+   "y": 5,
+   "z": -18,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.2000000000000002,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.355,
+   "y": 8.5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6900000000000004,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.555,
+   "y": 8.5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.5100000000000002,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.2,
+   "y": 8.5,
+   "z": -19,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.4,
+   "y": 8.5,
+   "z": -19,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.2000000000000002,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.6,
+   "y": 12,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.2000000000000002,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.8,
+   "y": 12,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 4.345,
+   "y": 12,
+   "z": -18.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.71,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 1.545,
+   "y": 12,
+   "z": -18.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.4900000000000002,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15,
+   "y": 5,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15,
+   "y": 8.5,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15,
+   "y": 12,
+   "z": -22.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 22.5,
+    "hauteur": 4.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 12.65,
+   "y": 5,
+   "z": -29.49,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 5
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 6,
+   "z": -31.7,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 6,
+   "z": -29.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 6,
+   "z": -22.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 6,
+   "z": -22.5,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 2
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 6,
+   "z": -15.1,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 9.5,
+   "z": -29.4,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 9.5,
+   "z": -29.4,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 9.5,
+   "z": -21.75,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 9.5,
+   "z": -21.75,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 13,
+   "z": -29.65,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 13,
+   "z": -29.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.65,
+   "y": 13,
+   "z": -22.25,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 13,
+   "z": -22.25,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 17.35,
+   "y": 13,
+   "z": -14.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 16.65,
+   "y": 5,
+   "z": -13.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 13.35,
+   "y": 8.5,
+   "z": -13.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.8,
+   "y": 5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.6,
+   "y": 5,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.4,
+   "y": 5,
+   "z": -19,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.2,
+   "y": 5,
+   "z": -19,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.8,
+   "y": 8.5,
+   "z": -25.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.6,
+   "y": 8.5,
+   "z": -25.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.61,
+   "y": 8.5,
+   "z": -18,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6199999999999992,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.41,
+   "y": 8.5,
+   "z": -18,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.5799999999999983,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.8,
+   "y": 12,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.6,
+   "y": 12,
+   "z": -26,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 13.8,
+   "y": 12,
+   "z": -18.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16.6,
+   "y": 12,
+   "z": -18.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 34.75,
+   "y": 8,
+   "z": -31.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 11.5,
+    "profondeur": 6,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 34.75,
+   "y": 11.5,
+   "z": -31.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 11.5,
+    "profondeur": 6,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 32.59,
+   "y": 8,
+   "z": -28.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 30.59,
+   "y": 9,
+   "z": -28.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 37.9,
+   "y": 9,
+   "z": -28.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 32.35,
+   "y": 12.5,
+   "z": -28.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 37.9,
+   "y": 12.5,
+   "z": -28.65,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 31.25,
+   "y": 8,
+   "z": -33.45,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 35.5,
+   "y": 8,
+   "z": -29.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 35.5,
+   "y": 8,
+   "z": -32.9,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 35.5,
+   "y": 11.5,
+   "z": -29.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 35.5,
+   "y": 11.5,
+   "z": -32.9,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 27.25,
+   "y": 8,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 27.25,
+   "y": 11.5,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 27.25,
+   "y": 15,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 27.25,
+   "y": 18.5,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 23.83,
+   "y": 8,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 28.65,
+   "y": 9,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 24.1,
+   "y": 12.5,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 24.1,
+   "y": 16,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 24.1,
+   "y": 19.5,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 28.65,
+   "y": 19.5,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 29.75,
+   "y": 8,
+   "z": -18.55,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 29.75,
+   "y": 11.5,
+   "z": -23.45,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 29.75,
+   "y": 15,
+   "z": -18.55,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 8,
+   "z": -23.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 8,
+   "z": -19.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 11.5,
+   "z": -22.555,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.289999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 11.5,
+   "z": -18.755,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.9100000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 15,
+   "z": -23.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 15,
+   "z": -19.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 3.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 18.5,
+   "z": -22.85,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.6999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 25.5,
+   "y": 18.5,
+   "z": -19.05,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.5,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 36.25,
+   "y": 8,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 36.25,
+   "y": 11.5,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 36.25,
+   "y": 15,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 36.25,
+   "y": 18.5,
+   "z": -21,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8.5,
+    "profondeur": 7,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 36.57,
+   "y": 8,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 34.09,
+   "y": 9,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 36.25,
+   "y": 19.5,
+   "z": -24.35,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 34.25,
+   "y": 8,
+   "z": -18.55,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 34.25,
+   "y": 11.5,
+   "z": -23.45,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 34.25,
+   "y": 15,
+   "z": -18.55,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 8.75,
+   "y": 5,
+   "z": 6.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5.5,
+    "profondeur": 11,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 8.75,
+   "y": 8.5,
+   "z": 6.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5.5,
+    "profondeur": 11,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 8.75,
+   "y": 12,
+   "z": 6.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5.5,
+    "profondeur": 11,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 11.35,
+   "y": 5,
+   "z": 4.29,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 11.35,
+   "y": 6,
+   "z": 6.2,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 11.35,
+   "y": 6,
+   "z": 9.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 6.15,
+   "y": 6,
+   "z": 9.65,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 11.35,
+   "y": 9.5,
+   "z": 9.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 6.15,
+   "y": 9.5,
+   "z": 9.65,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 6.15,
+   "y": 13,
+   "z": 4.35,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 11.35,
+   "y": 13,
+   "z": 9.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 6.15,
+   "y": 13,
+   "z": 9.65,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 6.85,
+   "y": 5,
+   "z": 3.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 10.65,
+   "y": 8.5,
+   "z": 3.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 10.6,
+   "y": 5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 7.55,
+   "y": 5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.500000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 10.6,
+   "y": 8.5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 7.55,
+   "y": 8.5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.500000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 10.6,
+   "y": 12,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.1999999999999993,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 7.55,
+   "y": 12,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.500000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15.75,
+   "y": 8,
+   "z": 20,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 12.5,
+    "profondeur": 6,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15.75,
+   "y": 11.5,
+   "z": 20,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 12.5,
+    "profondeur": 6,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 15.75,
+   "y": 15,
+   "z": 20,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 12.5,
+    "profondeur": 6,
+    "hauteur": 4.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 12.59,
+   "y": 8,
+   "z": 22.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 14.6,
+   "y": 9,
+   "z": 22.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 18.9,
+   "y": 9,
+   "z": 17.15,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 18.9,
+   "y": 12.5,
+   "z": 17.15,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 12.85,
+   "y": 16,
+   "z": 17.15,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 18.9,
+   "y": 16,
+   "z": 17.15,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 11.75,
+   "y": 8,
+   "z": 18.05,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 11.75,
+   "y": 11.5,
+   "z": 21.95,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 8,
+   "z": 21.9,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 8,
+   "z": 18.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 11.5,
+   "z": 21.4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 11.5,
+   "z": 18.1,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 15,
+   "z": 21.9,
+   "rot": 90,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 16,
+   "y": 15,
+   "z": 18.6,
+   "rot": 90,
+   "reglages": {
+    "longueur": 2.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 29.75,
+   "y": 8,
+   "z": 23,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 12,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 29.75,
+   "y": 11.5,
+   "z": 23,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 12,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 29.75,
+   "y": 15,
+   "z": 23,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 12,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 26.15,
+   "y": 8,
+   "z": 26.53,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 9,
+   "z": 20.35,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 9,
+   "z": 24.72,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 12.5,
+   "z": 26.15,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 16,
+   "z": 26.15,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 32.45,
+   "y": 8,
+   "z": 19.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 27.05,
+   "y": 11.5,
+   "z": 19.25,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 28.35,
+   "y": 8,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 4.099999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 32.4,
+   "y": 8,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 28.05,
+   "y": 11.5,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 3.5,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 32.1,
+   "y": 11.5,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.200000000000003,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 28.35,
+   "y": 15,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 4.099999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 32.4,
+   "y": 15,
+   "z": 23.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 29.75,
+   "y": 8,
+   "z": 34.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 11.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": 29.75,
+   "y": 11.5,
+   "z": 34.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 11.5,
+    "hauteur": 6,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": 26.15,
+   "y": 8,
+   "z": 36.91,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 9,
+   "z": 31.6,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 9,
+   "z": 38.9,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 12.5,
+   "z": 31.6,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": 26.15,
+   "y": 12.5,
+   "z": 37.15,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": 32.45,
+   "y": 8,
+   "z": 38.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 27.1,
+   "y": 8,
+   "z": 34,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 31.15,
+   "y": 8,
+   "z": 34,
+   "rot": 0,
+   "reglages": {
+    "longueur": 4.100000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 27.335,
+   "y": 11.5,
+   "z": 34,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.0700000000000003,
+    "largeur": 0.2,
+    "hauteur": 5.7
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": 31.385,
+   "y": 11.5,
+   "z": 34,
+   "rot": 0,
+   "reglages": {
+    "longueur": 3.6300000000000026,
+    "largeur": 0.2,
+    "hauteur": 5.7
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 8,
+   "z": -36.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 7.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 11.5,
+   "z": -36.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 7.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 15,
+   "z": -36.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 7.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 18.5,
+   "z": -36.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 7.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -28.65,
+   "y": 8,
+   "z": -36.67,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 9,
+   "z": -38.78,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 19.5,
+   "z": -36.75,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -33.45,
+   "y": 8,
+   "z": -35.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -29.55,
+   "y": 11.5,
+   "z": -35.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -33.45,
+   "y": 15,
+   "z": -35.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 8,
+   "z": -28,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 10,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 11.5,
+   "z": -28,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 10,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 15,
+   "z": -28,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 10,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -31.5,
+   "y": 18.5,
+   "z": -28,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6,
+    "profondeur": 10,
+    "hauteur": 4.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -28.65,
+   "y": 8,
+   "z": -29.28,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 9,
+   "z": -31.34,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 9,
+   "z": -24.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 12.5,
+   "z": -24.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 16,
+   "z": -24.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 19.5,
+   "z": -29.65,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.65,
+   "y": 19.5,
+   "z": -24.85,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -33.45,
+   "y": 8,
+   "z": -30.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -29.55,
+   "y": 11.5,
+   "z": -30.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -33.45,
+   "y": 15,
+   "z": -30.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -29.945,
+   "y": 8,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.289999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -33.245,
+   "y": 8,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.9100000000000037,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -29.82,
+   "y": 11.5,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.039999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -33.12,
+   "y": 11.5,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.1600000000000037,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -30.1,
+   "y": 15,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -33.4,
+   "y": 15,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -30.1,
+   "y": 18.5,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.599999999999998,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -33.4,
+   "y": 18.5,
+   "z": -26.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.6000000000000014,
+    "largeur": 0.2,
+    "hauteur": 4.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -21.25,
+   "y": 8,
+   "z": -35.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6.5,
+    "profondeur": 9.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -21.25,
+   "y": 11.5,
+   "z": -35.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6.5,
+    "profondeur": 9.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -21.25,
+   "y": 15,
+   "z": -35.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 6.5,
+    "profondeur": 9.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -24.35,
+   "y": 8,
+   "z": -34.56,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -24.35,
+   "y": 9,
+   "z": -38.9,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -18.15,
+   "y": 9,
+   "z": -38.9,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -24.35,
+   "y": 9,
+   "z": -32.58,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -24.35,
+   "y": 12.5,
+   "z": -38.9,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -18.15,
+   "y": 12.5,
+   "z": -38.9,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -24.35,
+   "y": 16,
+   "z": -38.9,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -18.15,
+   "y": 16,
+   "z": -38.9,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -18.15,
+   "y": 16,
+   "z": -34.35,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -19.05,
+   "y": 8,
+   "z": -33.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -23.45,
+   "y": 11.5,
+   "z": -33.25,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -23.015,
+   "y": 8,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.370000000000001,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -19.465,
+   "y": 8,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 2.3299999999999983,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -22.65,
+   "y": 11.5,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 3.099999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -19.1,
+   "y": 11.5,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -22.65,
+   "y": 15,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 3.099999999999998,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -19.1,
+   "y": 15,
+   "z": -37.5,
+   "rot": 0,
+   "reglages": {
+    "longueur": 1.5999999999999979,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -23.5,
+   "y": 8,
+   "z": -15.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -23.5,
+   "y": 11.5,
+   "z": -15.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -23.5,
+   "y": 15,
+   "z": -15.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -23.5,
+   "y": 18.5,
+   "z": -15.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7,
+    "profondeur": 5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -23.71,
+   "y": 8,
+   "z": -17.85,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -21.65,
+   "y": 9,
+   "z": -17.85,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -23.5,
+   "y": 19.5,
+   "z": -17.85,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -24.75,
+   "y": 8,
+   "z": -13.85,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -24.75,
+   "y": 11.5,
+   "z": -17.15,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -24.75,
+   "y": 15,
+   "z": -13.85,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -24.5,
+   "y": 8,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 6.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -24.5,
+   "y": 11.5,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 6.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -24.5,
+   "y": 15,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 6.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -24.5,
+   "y": 18.5,
+   "z": -9.75,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 5,
+    "profondeur": 6.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -26.85,
+   "y": 8,
+   "z": -9.66,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -26.85,
+   "y": 9,
+   "z": -11.53,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -26.85,
+   "y": 19.5,
+   "z": -9.75,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -22.85,
+   "y": 8,
+   "z": -10.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -26.15,
+   "y": 11.5,
+   "z": -10.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -22.85,
+   "y": 15,
+   "z": -10.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -36.5,
+   "y": 8,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 5.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -36.5,
+   "y": 11.5,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 5.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -36.5,
+   "y": 15,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 8,
+    "profondeur": 5.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -36.33,
+   "y": 8,
+   "z": 18.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -38.62,
+   "y": 9,
+   "z": 18.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -34.75,
+   "y": 8,
+   "z": 14.35,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -34.75,
+   "y": 11.5,
+   "z": 18.15,
+   "rot": -90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -28.75,
+   "y": 8,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 5.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -28.75,
+   "y": 11.5,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 5.5,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -28.75,
+   "y": 15,
+   "z": 16.25,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 7.5,
+    "profondeur": 5.5,
+    "hauteur": 5.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -29.03,
+   "y": 8,
+   "z": 18.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -26.81,
+   "y": 9,
+   "z": 18.85,
+   "rot": -180,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -28.75,
+   "y": 16,
+   "z": 13.65,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -30.25,
+   "y": 8,
+   "z": 14.35,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -30.25,
+   "y": 11.5,
+   "z": 18.15,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.1,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16.5,
+   "y": 8,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 8,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16.5,
+   "y": 11.5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 8,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16.5,
+   "y": 15,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 8,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "batiment",
+   "x": -16.5,
+   "y": 18.5,
+   "z": 7.5,
+   "rot": 0,
+   "reglages": {
+    "format": 5,
+    "largeur": 9,
+    "profondeur": 8,
+    "hauteur": 3.5,
+    "maison_creuse": true,
+    "avec_sol": false
+   }
+  },
+  {
+   "piece": "porte_maison",
+   "x": -20.85,
+   "y": 8,
+   "z": 7.53,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.4,
+    "hauteur": 2.3,
+    "type_porte": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -20.85,
+   "y": 9,
+   "z": 5.32,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 0
+   }
+  },
+  {
+   "piece": "fenetre_maison",
+   "x": -20.85,
+   "y": 19.5,
+   "z": 7.5,
+   "rot": 90,
+   "reglages": {
+    "largeur": 1.2,
+    "hauteur": 1.4,
+    "mode": 1
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -13.05,
+   "y": 8,
+   "z": 5.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -19.95,
+   "y": 11.5,
+   "z": 5.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "escalier_maison",
+   "x": -13.05,
+   "y": 15,
+   "z": 5.75,
+   "rot": 0,
+   "reglages": {
+    "largeur": 1.5,
+    "hauteur": 3.5,
+    "profondeur_marche": 0.2785714285714286,
+    "palier": 1,
+    "perce_l_etage": true
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 8,
+   "z": 4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 0.40000000000000036,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 8,
+   "z": 8.3,
+   "rot": 90,
+   "reglages": {
+    "longueur": 5.799999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 11.5,
+   "z": 4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 0.40000000000000036,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 11.5,
+   "z": 8.3,
+   "rot": 90,
+   "reglages": {
+    "longueur": 5.799999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 15,
+   "z": 4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 0.40000000000000036,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 15,
+   "z": 8.3,
+   "rot": 90,
+   "reglages": {
+    "longueur": 5.799999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 18.5,
+   "z": 4,
+   "rot": 90,
+   "reglages": {
+    "longueur": 0.40000000000000036,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "cloison",
+   "x": -16.5,
+   "y": 18.5,
+   "z": 8.3,
+   "rot": 90,
+   "reglages": {
+    "longueur": 5.799999999999999,
+    "largeur": 0.2,
+    "hauteur": 3.2
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.105,
+   "y": 5,
+   "z": -35.17,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Livre (ancien)",
+      "categorie": "Livres et art",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 5.17,
+   "y": 5,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Livre (relié)",
+      "categorie": "Livres et art",
+      "rarete": 1
+     },
+     {
+      "nom": "Boîte à musique (argent)",
+      "categorie": "Décoration",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 3.91,
+   "y": 5,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Lorgnette de théâtre (nacre)",
+      "categorie": "Objets personnels",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.39,
+   "y": 5,
+   "z": -34.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.595,
+   "y": 5,
+   "z": -38.53,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Soupière (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 6.93,
+   "y": 5,
+   "z": -35.44,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Théière (vermeil)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.21,
+   "y": 5,
+   "z": -34.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Cafetière (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     },
+     {
+      "nom": "Saucier (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     },
+     {
+      "argent": 229
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 12.71,
+   "y": 5,
+   "z": -34.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "argent": 247
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 14.46,
+   "y": 5,
+   "z": -34.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Livre (ancien)",
+      "categorie": "Livres et art",
+      "rarete": 2
+     },
+     {
+      "nom": "Décoration militaire (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     },
+     {
+      "argent": 186
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.945,
+   "y": 5,
+   "z": -37.44,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.87,
+   "y": 5,
+   "z": -35.44,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Monnaie de collection (frappe d'essai rarissime)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 3
+     },
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "argent": 123
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 8.5,
+   "z": -35.37,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Tiare (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.01,
+   "y": 8.5,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 125
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 8.5,
+   "z": -37.84,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 9.77,
+   "y": 8.5,
+   "z": -34.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Cachet armorié (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.57,
+   "y": 8.5,
+   "z": -34.79,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Livre (ancien)",
+      "categorie": "Livres et art",
+      "rarete": 2
+     },
+     {
+      "nom": "Pierre démontée (rubis)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "argent": 213
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 8.37,
+   "y": 8.5,
+   "z": -34.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Monnaie de collection (or)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 11.43,
+   "y": 8.5,
+   "z": -38.12,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Châle (soie)",
+      "categorie": "Textiles de luxe",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.895,
+   "y": 8.5,
+   "z": -36.78,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 11.43,
+   "y": 8.5,
+   "z": -39.45,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Collier (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.47,
+   "y": 12,
+   "z": -34.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Collier (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.83,
+   "y": 12,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 12,
+   "z": -37.57,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 102
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.645,
+   "y": 12,
+   "z": -39.48,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Lingot (or)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 8.19,
+   "y": 12,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Titre au porteur (obligation d'emprunt russe)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 3
+     },
+     {
+      "nom": "Monnaie de collection (bronze)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 0
+     },
+     {
+      "argent": 199
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.645,
+   "y": 12,
+   "z": -37.6,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Cachet armorié (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.87,
+   "y": 12,
+   "z": -37.72,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 11.43,
+   "y": 12,
+   "z": -37.41,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 15.5,
+   "z": -37.63,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Broche d'émeraude (péridot)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "argent": 209
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 2.6,
+   "y": 15.5,
+   "z": -34.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 15.5,
+   "z": -34.88,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 6.095,
+   "y": 15.5,
+   "z": -39.41,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Fourrure (zibeline)",
+      "categorie": "Textiles de luxe",
+      "rarete": 3
+     },
+     {
+      "nom": "Miroir à main (or)",
+      "categorie": "Décoration",
+      "rarete": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 6.855,
+   "y": 15.5,
+   "z": -35.26,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "nom": "Pierre démontée (grenat)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 8.32,
+   "y": 15.5,
+   "z": -34.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Pierre démontée (grenat)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 0
+     },
+     {
+      "nom": "Décoration militaire (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     },
+     {
+      "argent": 75
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 9.2,
+   "y": 15.5,
+   "z": -34.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.39,
+   "y": 15.5,
+   "z": -34.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.895,
+   "y": 15.5,
+   "z": -36.29,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 11.43,
+   "y": 15.5,
+   "z": -39.15,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Pendentif de topaze (topaze dorée)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 14.47,
+   "y": 15.5,
+   "z": -34.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Collier (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.81,
+   "y": 5,
+   "z": -26.405,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     },
+     {
+      "argent": 225
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 2.54,
+   "y": 5,
+   "z": -32.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.895,
+   "y": 5,
+   "z": -27.26,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.895,
+   "y": 5,
+   "z": -20.06,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.09,
+   "y": 5,
+   "z": -18.43,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 237
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.68,
+   "y": 5,
+   "z": -25.595,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Saucier (vermeil)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 2
+     },
+     {
+      "nom": "Saucier (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.27,
+   "y": 5,
+   "z": -11.555,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Titre au porteur (action d'une société en faillite)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.87,
+   "y": 5,
+   "z": -13.94,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Monnaie de collection (argent)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 1
+     },
+     {
+      "nom": "Décoration militaire (or émaillé)",
+      "categorie": "Honneurs",
+      "rarete": 2
+     },
+     {
+      "argent": 199
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.945,
+   "y": 5,
+   "z": -16.1,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.2,
+   "y": 8.5,
+   "z": -26.43,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Pendentif de topaze (verre jaune)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.105,
+   "y": 8.5,
+   "z": -27.28,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Parure de turquoises (turquoise du commerce)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.055,
+   "y": 8.5,
+   "z": -21.21,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 8.5,
+   "z": -23.17,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Lingot (or)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "nom": "Monnaie de collection (or)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "argent": 117
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.945,
+   "y": 8.5,
+   "z": -20.59,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.23,
+   "y": 8.5,
+   "z": -18.57,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bracelet (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     },
+     {
+      "nom": "Parure d'améthystes (quartz fumé)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.45,
+   "y": 8.5,
+   "z": -11.605,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Châle (soie)",
+      "categorie": "Textiles de luxe",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.13,
+   "y": 8.5,
+   "z": -16.84,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure d'améthystes (améthyste sertie d'argent)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     },
+     {
+      "nom": "Dentelle (Chantilly)",
+      "categorie": "Textiles de luxe",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.51,
+   "y": 12,
+   "z": -26.43,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.895,
+   "y": 12,
+   "z": -27.38,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.65,
+   "y": 12,
+   "z": -32.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 177
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.945,
+   "y": 12,
+   "z": -19,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Livre (relié)",
+      "categorie": "Livres et art",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 4.87,
+   "y": 12,
+   "z": -23.74,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Décoration militaire (or émaillé)",
+      "categorie": "Honneurs",
+      "rarete": 2
+     },
+     {
+      "nom": "Décoration militaire (grand-croix sertie)",
+      "categorie": "Honneurs",
+      "rarete": 3
+     },
+     {
+      "argent": 86
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.34,
+   "y": 12,
+   "z": -18.855,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Cachet armorié (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     },
+     {
+      "argent": 228
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 2.86,
+   "y": 12,
+   "z": -11.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 3.96,
+   "y": 12,
+   "z": -11.605,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Broche d'émeraude (émeraude sertie d'or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 1.55,
+   "y": 12,
+   "z": -18.07,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Châle (cachemire brodé des Indes)",
+      "categorie": "Textiles de luxe",
+      "rarete": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.84,
+   "y": 5,
+   "z": -26.405,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.895,
+   "y": 5,
+   "z": -31.53,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 14.73,
+   "y": 5,
+   "z": -32.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.105,
+   "y": 5,
+   "z": -23.06,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Cafetière (vermeil)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 5,
+   "z": -20.48,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.895,
+   "y": 5,
+   "z": -20.96,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Ménagère de couverts (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     },
+     {
+      "argent": 122
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.055,
+   "y": 5,
+   "z": -11.82,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.87,
+   "y": 5,
+   "z": -17.71,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Pierre démontée (rubis)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "nom": "Livre (manuscrit rarissime)",
+      "categorie": "Livres et art",
+      "rarete": 3
+     },
+     {
+      "argent": 76
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.055,
+   "y": 5,
+   "z": -17.41,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Livre (manuscrit rarissime)",
+      "categorie": "Livres et art",
+      "rarete": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 8.5,
+   "z": -32.03,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.105,
+   "y": 8.5,
+   "z": -29.19,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 192
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 8.5,
+   "z": -27.71,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.945,
+   "y": 8.5,
+   "z": -24.44,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "argent": 218
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 8.5,
+   "z": -20.79,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "nom": "Livre (ancien)",
+      "categorie": "Livres et art",
+      "rarete": 2
+     },
+     {
+      "argent": 196
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.945,
+   "y": 8.5,
+   "z": -21.58,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.43,
+   "y": 8.5,
+   "z": -17.57,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Châle (cachemire)",
+      "categorie": "Textiles de luxe",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.43,
+   "y": 8.5,
+   "z": -17.57,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 12,
+   "z": -32.13,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (turquoise sertie d'or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.13,
+   "y": 12,
+   "z": -32.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Solitaire de diamant (topaze blanche)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "nom": "Collier (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.13,
+   "y": 12,
+   "z": -28.09,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 82
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.945,
+   "y": 12,
+   "z": -24.47,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.87,
+   "y": 12,
+   "z": -22.46,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 3,
+    "lot": [
+     {
+      "nom": "Lingot (argent)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 1
+     },
+     {
+      "nom": "Titre au porteur (action de chemin de fer)",
+      "categorie": "Valeurs et métaux",
+      "rarete": 2
+     },
+     {
+      "argent": 55
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.51,
+   "y": 12,
+   "z": -18.855,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.11,
+   "y": 12,
+   "z": -11.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Cachet armorié (laiton)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 13.83,
+   "y": 12,
+   "z": -18.095,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.87,
+   "y": 12,
+   "z": -13.44,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bracelet (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "argent": 242
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.105,
+   "y": 8,
+   "z": 16.15,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.57,
+   "y": 8,
+   "z": 18.445,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Plat (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.895,
+   "y": 8,
+   "z": 15.51,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -34.53,
+   "y": 8,
+   "z": 18.445,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Théière (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.13,
+   "y": 11.5,
+   "z": 16.98,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.895,
+   "y": 11.5,
+   "z": 16.34,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bague (or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -38.92,
+   "y": 11.5,
+   "z": 14.13,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.895,
+   "y": 11.5,
+   "z": 15.18,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39,
+   "y": 15,
+   "z": 18.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (coquille)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.945,
+   "y": 15,
+   "z": 18.29,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -39.87,
+   "y": 15,
+   "z": 15.2,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -37.57,
+   "y": 15,
+   "z": 14.055,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Livre (relié)",
+      "categorie": "Livres et art",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 11.05,
+   "y": 8,
+   "z": 22.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.055,
+   "y": 8,
+   "z": 20.97,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 14.09,
+   "y": 8,
+   "z": 22.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 21.37,
+   "y": 8,
+   "z": 20.43,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 17.6,
+   "y": 8,
+   "z": 17.605,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 20.82,
+   "y": 8,
+   "z": 22.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     },
+     {
+      "nom": "Décoration militaire (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 15.57,
+   "y": 11.5,
+   "z": 18.07,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.105,
+   "y": 11.5,
+   "z": 20.43,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 21.37,
+   "y": 11.5,
+   "z": 19.8,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 20.23,
+   "y": 11.5,
+   "z": 22.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.75,
+   "y": 11.5,
+   "z": 22.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 14.17,
+   "y": 15,
+   "z": 17.63,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.29,
+   "y": 15,
+   "z": 17.555,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 15.57,
+   "y": 15,
+   "z": 19.09,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 16.43,
+   "y": 15,
+   "z": 18.1,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (turquoise sertie d'or)",
+      "categorie": "Bijoux",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 17.24,
+   "y": 15,
+   "z": 22.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 18.73,
+   "y": 15,
+   "z": 22.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.895,
+   "y": 8,
+   "z": -19.69,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "nom": "Assiette (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     },
+     {
+      "argent": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.07,
+   "y": 8,
+   "z": -18.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 9
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.605,
+   "y": 8,
+   "z": -23.17,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     },
+     {
+      "nom": "Bol à sucre (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.945,
+   "y": 8,
+   "z": -20.78,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "argent": 5
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 38.25,
+   "y": 11.5,
+   "z": -18.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.895,
+   "y": 11.5,
+   "z": -23.56,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.87,
+   "y": 11.5,
+   "z": -19.96,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.48,
+   "y": 11.5,
+   "z": -18.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.63,
+   "y": 15,
+   "z": -20.83,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.02,
+   "y": 15,
+   "z": -23.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.87,
+   "y": 15,
+   "z": -21.6,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.895,
+   "y": 15,
+   "z": -19.81,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.63,
+   "y": 18.5,
+   "z": -23.33,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 36.58,
+   "y": 18.5,
+   "z": -23.945,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 13
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.48,
+   "y": 18.5,
+   "z": -23.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.945,
+   "y": 18.5,
+   "z": -22.08,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Camée (coquille)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -26.395,
+   "y": 8,
+   "z": -11.14,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Assiette (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     },
+     {
+      "argent": 8
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -26.445,
+   "y": 8,
+   "z": -7.54,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Assiette (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.75,
+   "y": 8,
+   "z": -12.395,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -24.17,
+   "y": 11.5,
+   "z": -7.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.04,
+   "y": 11.5,
+   "z": -12.37,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -24.98,
+   "y": 15,
+   "z": -7.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Décoration militaire (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -24.97,
+   "y": 18.5,
+   "z": -7.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.53,
+   "y": 18.5,
+   "z": -7.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -26.37,
+   "y": 18.5,
+   "z": -8.21,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (jais)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.605,
+   "y": 8,
+   "z": -14.5,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.555,
+   "y": 8,
+   "z": -15.95,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.605,
+   "y": 8,
+   "z": -16.91,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.63,
+   "y": 11.5,
+   "z": -14.57,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.605,
+   "y": 11.5,
+   "z": -16.01,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -26.37,
+   "y": 11.5,
+   "z": -16.04,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.63,
+   "y": 15,
+   "z": -16.49,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.605,
+   "y": 15,
+   "z": -15.1,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.63,
+   "y": 18.5,
+   "z": -16.51,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -26.445,
+   "y": 18.5,
+   "z": -16.81,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "argent": 14
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.63,
+   "y": 18.5,
+   "z": -14.85,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 7
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -16.905,
+   "y": 8,
+   "z": 6.39,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.71,
+   "y": 8,
+   "z": 4.055,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.395,
+   "y": 8,
+   "z": 5.96,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 13
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -14.77,
+   "y": 8,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -14.76,
+   "y": 8,
+   "z": 4.105,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -12.98,
+   "y": 8,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.67,
+   "y": 11.5,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -16.905,
+   "y": 11.5,
+   "z": 10.14,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.52,
+   "y": 11.5,
+   "z": 4.13,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -15.81,
+   "y": 11.5,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -14.13,
+   "y": 11.5,
+   "z": 10.895,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -12.63,
+   "y": 11.5,
+   "z": 10.38,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.06,
+   "y": 15,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -17.31,
+   "y": 15,
+   "z": 10.895,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.84,
+   "y": 15,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -16.07,
+   "y": 15,
+   "z": 9.54,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (jais)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -15.19,
+   "y": 15,
+   "z": 10.895,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Décoration militaire (argent)",
+      "categorie": "Honneurs",
+      "rarete": 1
+     },
+     {
+      "argent": 9
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -14.63,
+   "y": 15,
+   "z": 4.13,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.2,
+   "y": 18.5,
+   "z": 4.13,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.98,
+   "y": 18.5,
+   "z": 10.945,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.37,
+   "y": 18.5,
+   "z": 9.61,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -15.82,
+   "y": 18.5,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (jais)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -16.095,
+   "y": 18.5,
+   "z": 7.71,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bijou de jais (jais)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -14.68,
+   "y": 18.5,
+   "z": 10.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.12,
+   "y": 8,
+   "z": 17.605,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.25,
+   "y": 8,
+   "z": 17.555,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bol à sucre (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     },
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 14
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 26.605,
+   "y": 8,
+   "z": 20.83,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Plat (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.53,
+   "y": 8,
+   "z": 23.145,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 26.98,
+   "y": 8,
+   "z": 23.93,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.895,
+   "y": 8,
+   "z": 27.45,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.86,
+   "y": 8,
+   "z": 28.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.15,
+   "y": 8,
+   "z": 23.905,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.5,
+   "y": 11.5,
+   "z": 17.63,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.83,
+   "y": 11.5,
+   "z": 23.095,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.89,
+   "y": 11.5,
+   "z": 23.07,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.87,
+   "y": 11.5,
+   "z": 26.12,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 8
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.73,
+   "y": 11.5,
+   "z": 28.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 12
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.65,
+   "y": 11.5,
+   "z": 23.93,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.895,
+   "y": 11.5,
+   "z": 28.11,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.87,
+   "y": 15,
+   "z": 21.37,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.63,
+   "y": 15,
+   "z": 23.145,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 8
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.85,
+   "y": 15,
+   "z": 23.07,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.85,
+   "y": 15,
+   "z": 17.555,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.86,
+   "y": 15,
+   "z": 23.93,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (coquille)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "argent": 7
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.36,
+   "y": 15,
+   "z": 28.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 7
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.87,
+   "y": 15,
+   "z": 25.14,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.47,
+   "y": 15,
+   "z": 23.905,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -30.56,
+   "y": 8,
+   "z": -32.395,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Plat (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     },
+     {
+      "argent": 4
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.57,
+   "y": 8,
+   "z": -26.855,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.99,
+   "y": 8,
+   "z": -32.395,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.87,
+   "y": 8,
+   "z": -23.89,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.12,
+   "y": 8,
+   "z": -23.605,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.43,
+   "y": 11.5,
+   "z": -26.93,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.1,
+   "y": 11.5,
+   "z": -32.37,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.3,
+   "y": 11.5,
+   "z": -23.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.895,
+   "y": 11.5,
+   "z": -24.32,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.85,
+   "y": 15,
+   "z": -32.37,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.41,
+   "y": 15,
+   "z": -26.93,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -30.8,
+   "y": 15,
+   "z": -23.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -32.27,
+   "y": 15,
+   "z": -23.605,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.84,
+   "y": 18.5,
+   "z": -32.37,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.21,
+   "y": 18.5,
+   "z": -26.855,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Livre (usé)",
+      "categorie": "Livres et art",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.83,
+   "y": 18.5,
+   "z": -26.93,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.87,
+   "y": 18.5,
+   "z": -25.43,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.105,
+   "y": 18.5,
+   "z": -24.65,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     },
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.31,
+   "y": 8,
+   "z": -29.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.555,
+   "y": 8,
+   "z": -30.88,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Théière (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.605,
+   "y": 8,
+   "z": -32.12,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 35.93,
+   "y": 8,
+   "z": -29.56,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.895,
+   "y": 8,
+   "z": -30.58,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 34.11,
+   "y": 11.5,
+   "z": -29.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.83,
+   "y": 11.5,
+   "z": -29.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 35.07,
+   "y": 11.5,
+   "z": -33.12,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 14
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.87,
+   "y": 11.5,
+   "z": -33.56,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 39.05,
+   "y": 11.5,
+   "z": -29.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -19.94,
+   "y": 8,
+   "z": -37.905,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Cafetière (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.945,
+   "y": 8,
+   "z": -39.71,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.15,
+   "y": 8,
+   "z": -31.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.895,
+   "y": 8,
+   "z": -36.53,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bijou de jais (jais)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -20.76,
+   "y": 8,
+   "z": -31.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 4
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.58,
+   "y": 11.5,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -23.895,
+   "y": 11.5,
+   "z": -38.21,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -21.62,
+   "y": 11.5,
+   "z": -31.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "argent": 14
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.97,
+   "y": 11.5,
+   "z": -37.095,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -19.12,
+   "y": 15,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -22.22,
+   "y": 15,
+   "z": -37.855,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.91,
+   "y": 15,
+   "z": -37.07,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -22.68,
+   "y": 15,
+   "z": -37.095,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 10
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.96,
+   "y": 15,
+   "z": -31.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -18.605,
+   "y": 15,
+   "z": -34.35,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 13
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 26.605,
+   "y": 8,
+   "z": 31.47,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bol à sucre (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.945,
+   "y": 8,
+   "z": 32.67,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.27,
+   "y": 8,
+   "z": 33.595,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.47,
+   "y": 8,
+   "z": 39.87,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.63,
+   "y": 8,
+   "z": 34.405,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 26.63,
+   "y": 8,
+   "z": 35.18,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.71,
+   "y": 8,
+   "z": 39.895,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.87,
+   "y": 11.5,
+   "z": 32.62,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 29.07,
+   "y": 11.5,
+   "z": 29.555,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.49,
+   "y": 11.5,
+   "z": 29.63,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 32.36,
+   "y": 11.5,
+   "z": 34.43,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 27.41,
+   "y": 11.5,
+   "z": 39.895,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 26.63,
+   "y": 11.5,
+   "z": 34.92,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.58,
+   "y": 11.5,
+   "z": 34.405,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 23.76,
+   "y": 8,
+   "z": -18.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 23.055,
+   "y": 8,
+   "z": -20.87,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Théière (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.14,
+   "y": 8,
+   "z": -23.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.395,
+   "y": 8,
+   "z": -23.42,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.37,
+   "y": 8,
+   "z": -19.96,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     },
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 28.38,
+   "y": 8,
+   "z": -23.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 23.13,
+   "y": 11.5,
+   "z": -21.16,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 24.59,
+   "y": 11.5,
+   "z": -18.105,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Camée (coquille)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     },
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 25.93,
+   "y": 11.5,
+   "z": -21.75,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.395,
+   "y": 11.5,
+   "z": -22.08,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 24,
+   "y": 15,
+   "z": -18.13,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 24.06,
+   "y": 15,
+   "z": -23.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 25.93,
+   "y": 15,
+   "z": -23.57,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.395,
+   "y": 15,
+   "z": -19.88,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     },
+     {
+      "argent": 6
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 25.905,
+   "y": 15,
+   "z": -20.13,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 23.13,
+   "y": 18.5,
+   "z": -20.6,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 24.8,
+   "y": 18.5,
+   "z": -18.055,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 31.37,
+   "y": 18.5,
+   "z": -21,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 11
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 25.905,
+   "y": 18.5,
+   "z": -18.66,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 30.1,
+   "y": 18.5,
+   "z": -23.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 25.905,
+   "y": 18.5,
+   "z": -22.71,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -30.8,
+   "y": 8,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Miroir à main (argent)",
+      "categorie": "Décoration",
+      "rarete": 2
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.12,
+   "y": 8,
+   "z": -33.555,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.105,
+   "y": 8,
+   "z": -34.44,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.945,
+   "y": 8,
+   "z": -39.63,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -32.43,
+   "y": 11.5,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.5,
+   "y": 11.5,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Décoration militaire (métal commun)",
+      "categorie": "Honneurs",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.87,
+   "y": 11.5,
+   "z": -38.84,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.02,
+   "y": 11.5,
+   "z": -33.605,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -32.32,
+   "y": 15,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 10
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.105,
+   "y": 15,
+   "z": -39.54,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -33.46,
+   "y": 15,
+   "z": -39.87,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.06,
+   "y": 15,
+   "z": -39.895,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "argent": 7
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.12,
+   "y": 18.5,
+   "z": -33.63,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "argent": 15
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.055,
+   "y": 18.5,
+   "z": -36.4,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -29.13,
+   "y": 18.5,
+   "z": -38.12,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -30.57,
+   "y": 18.5,
+   "z": -39.945,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "argent": 12
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 9.58,
+   "y": 5,
+   "z": 1.605,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 8.24,
+   "y": 5,
+   "z": 7.145,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.895,
+   "y": 5,
+   "z": 6.17,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Plat (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     },
+     {
+      "nom": "Théière (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.34,
+   "y": 5,
+   "z": 7.93,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Parure de turquoises (pâte de verre bleue)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 8.92,
+   "y": 5,
+   "z": 11.395,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.01,
+   "y": 8.5,
+   "z": 7.07,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 9.12,
+   "y": 8.5,
+   "z": 1.605,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.25,
+   "y": 8.5,
+   "z": 7.93,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Camée (plâtre)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.895,
+   "y": 8.5,
+   "z": 9.15,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.75,
+   "y": 12,
+   "z": 1.63,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.74,
+   "y": 12,
+   "z": 7.145,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 7.97,
+   "y": 12,
+   "z": 7.07,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 9.38,
+   "y": 12,
+   "z": 11.37,
+   "rot": 0,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "argent": 3
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": 10.895,
+   "y": 12,
+   "z": 10.36,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Bague (argent)",
+      "categorie": "Bijoux",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.605,
+   "y": 8,
+   "z": 17.68,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Plat (étain)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 0
+     },
+     {
+      "argent": 13
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.945,
+   "y": 8,
+   "z": 17.97,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Bague (similor)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     },
+     {
+      "nom": "Miroir à main (bronze)",
+      "categorie": "Décoration",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.895,
+   "y": 8,
+   "z": 15.83,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": [
+     {
+      "nom": "Théière (argent)",
+      "categorie": "Vaisselle et argenterie",
+      "rarete": 1
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.87,
+   "y": 11.5,
+   "z": 16.95,
+   "rot": -90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.605,
+   "y": 11.5,
+   "z": 14.7,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 0,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.63,
+   "y": 11.5,
+   "z": 17.71,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.63,
+   "y": 15,
+   "z": 17.49,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": [
+     {
+      "nom": "Bijou de jais (verre noir)",
+      "categorie": "Bijoux",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -31.75,
+   "y": 15,
+   "z": 14.055,
+   "rot": -180,
+   "reglages": {
+    "type_meuble": 1,
+    "lot": [
+     {
+      "nom": "Miroir à main (bois)",
+      "categorie": "Décoration",
+      "rarete": 0
+     }
+    ]
+   }
+  },
+  {
+   "piece": "meuble",
+   "x": -25.63,
+   "y": 15,
+   "z": 15.51,
+   "rot": 90,
+   "reglages": {
+    "type_meuble": 2,
+    "lot": []
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 10.595,
+   "y": 5.9,
+   "z": -38.53,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (or massif)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 3
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 16.945,
+   "y": 5.75,
+   "z": -37.44,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 9.77,
+   "y": 9.25,
+   "z": -34.055,
+   "rot": 0,
+   "reglages": {
+    "nom": "Peinture (toile de maître)",
+    "categorie": "Livres et art",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 8.32,
+   "y": 16.3,
+   "z": -34.13,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (argent)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 2.54,
+   "y": 5.9,
+   "z": -32.895,
+   "rot": 0,
+   "reglages": {
+    "nom": "Peinture (toile amateur)",
+    "categorie": "Livres et art",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 4.87,
+   "y": 5.8,
+   "z": -13.94,
+   "rot": 0,
+   "reglages": {
+    "nom": "Livre (usé)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 1.13,
+   "y": 9.3,
+   "z": -23.17,
+   "rot": 0,
+   "reglages": {
+    "nom": "Pendule de cheminée (bronze doré)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 1.45,
+   "y": 9.4,
+   "z": -11.605,
+   "rot": 0,
+   "reglages": {
+    "nom": "Chandelier (or)",
+    "categorie": "Décoration",
+    "rarete": 3
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 4.87,
+   "y": 12.8,
+   "z": -23.74,
+   "rot": 0,
+   "reglages": {
+    "nom": "Pendule de cheminée (bronze doré)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 13.84,
+   "y": 5.9,
+   "z": -26.405,
+   "rot": 0,
+   "reglages": {
+    "nom": "Pendule de cheminée (zinc)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 13.105,
+   "y": 5.9,
+   "z": -23.06,
+   "rot": 0,
+   "reglages": {
+    "nom": "Saucier (argent)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 16.895,
+   "y": 5.9,
+   "z": -20.96,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (argent)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 16.87,
+   "y": 5.8,
+   "z": -17.71,
+   "rot": 0,
+   "reglages": {
+    "nom": "Livre (ancien)",
+    "categorie": "Livres et art",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 13.105,
+   "y": 9.4,
+   "z": -29.19,
+   "rot": 0,
+   "reglages": {
+    "nom": "Canne à pommeau (pommeau d'argent)",
+    "categorie": "Objets personnels",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 16.13,
+   "y": 12.9,
+   "z": -32.895,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (bronze)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 16.51,
+   "y": 12.75,
+   "z": -18.855,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (argent)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 13.83,
+   "y": 12.9,
+   "z": -18.095,
+   "rot": 0,
+   "reglages": {
+    "nom": "Statuette (argent)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -39.57,
+   "y": 8.75,
+   "z": 18.445,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (porcelaine)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -39.895,
+   "y": 8.9,
+   "z": 15.51,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (porcelaine)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -34.53,
+   "y": 8.75,
+   "z": 18.445,
+   "rot": 0,
+   "reglages": {
+    "nom": "Échiquier (bois)",
+    "categorie": "Jeux et loisirs",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 11.05,
+   "y": 8.9,
+   "z": 22.395,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (porcelaine)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 39.07,
+   "y": 8.75,
+   "z": -18.055,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (argent)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 32.605,
+   "y": 8.9,
+   "z": -23.17,
+   "rot": 0,
+   "reglages": {
+    "nom": "Théière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 39.945,
+   "y": 8.75,
+   "z": -20.78,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 39.48,
+   "y": 12.4,
+   "z": -18.105,
+   "rot": 0,
+   "reglages": {
+    "nom": "Livre (usé)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -26.445,
+   "y": 8.75,
+   "z": -7.54,
+   "rot": 0,
+   "reglages": {
+    "nom": "Théière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -20.555,
+   "y": 8.75,
+   "z": -15.95,
+   "rot": 0,
+   "reglages": {
+    "nom": "Bol à sucre (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -26.445,
+   "y": 19.25,
+   "z": -16.81,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -16.905,
+   "y": 8.9,
+   "z": 6.39,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -18.71,
+   "y": 8.75,
+   "z": 4.055,
+   "rot": 0,
+   "reglages": {
+    "nom": "Théière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -14.13,
+   "y": 12.4,
+   "z": 10.895,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (porcelaine)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 31.83,
+   "y": 12.4,
+   "z": 23.095,
+   "rot": 0,
+   "reglages": {
+    "nom": "Livre (ancien)",
+    "categorie": "Livres et art",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 31.85,
+   "y": 15.75,
+   "z": 17.555,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (porcelaine)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -32.27,
+   "y": 15.9,
+   "z": -23.605,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (faïence)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -33.21,
+   "y": 19.25,
+   "z": -26.855,
+   "rot": 0,
+   "reglages": {
+    "nom": "Chandelier (bois)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -19.94,
+   "y": 8.9,
+   "z": -37.905,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (faïence)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -18.605,
+   "y": 15.9,
+   "z": -34.35,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 32.945,
+   "y": 8.75,
+   "z": 32.67,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cafetière (étain)",
+    "categorie": "Vaisselle et argenterie",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 30.63,
+   "y": 8.9,
+   "z": 34.405,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (faïence)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 31.395,
+   "y": 12.4,
+   "z": -22.08,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 31.395,
+   "y": 15.9,
+   "z": -19.88,
+   "rot": 0,
+   "reglages": {
+    "nom": "Chandelier (bronze)",
+    "categorie": "Décoration",
+    "rarete": 1
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 25.905,
+   "y": 15.9,
+   "z": -20.13,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (argent)",
+    "categorie": "Décoration",
+    "rarete": 2
+   }
+  },
+  {
+   "piece": "butin",
+   "x": 24.8,
+   "y": 19.25,
+   "z": -18.055,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -30.8,
+   "y": 8.9,
+   "z": -39.895,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (faïence)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -29.105,
+   "y": 8.9,
+   "z": -34.44,
+   "rot": 0,
+   "reglages": {
+    "nom": "Vase (faïence)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -31.02,
+   "y": 12.4,
+   "z": -33.605,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -29.105,
+   "y": 15.9,
+   "z": -39.54,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (bois)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -31.06,
+   "y": 15.9,
+   "z": -39.895,
+   "rot": 0,
+   "reglages": {
+    "nom": "Gravure (reproduction)",
+    "categorie": "Livres et art",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "butin",
+   "x": -31.75,
+   "y": 15.75,
+   "z": 14.055,
+   "rot": 0,
+   "reglages": {
+    "nom": "Cadre de portrait (bois)",
+    "categorie": "Décoration",
+    "rarete": 0
+   }
+  },
+  {
+   "piece": "garde",
+   "x": 6.6,
+   "y": 5.92,
+   "z": -32.4,
+   "rot": -90,
+   "reglages": {
+    "apparence": 1,
+    "poche": {
+     "nom": "Solitaire de diamant (strass)",
+     "categorie": "Bijoux",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       6.6,
+       5,
+       -32.4
+      ],
+      [
+       11.4,
+       5,
+       -32.4
+      ],
+      [
+       11.4,
+       5,
+       -12.5
+      ],
+      [
+       6.6,
+       5,
+       -12.5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": -1.3,
+   "y": 5.92,
+   "z": -42.3,
+   "rot": -90,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "argent": 8
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       -1.3,
+       5,
+       -42.3
+      ],
+      [
+       19.3,
+       5,
+       -42.3
+      ],
+      [
+       19.3,
+       5,
+       -9.2
+      ],
+      [
+       -1.3,
+       5,
+       -9.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": 42.3,
+   "y": 5.92,
+   "z": -7.8,
+   "rot": 90,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "nom": "Montre de poche (argent)",
+     "categorie": "Bijoux",
+     "rarete": 1
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       42.3,
+       5,
+       -7.8
+      ],
+      [
+       13.7,
+       5,
+       -7.8
+      ],
+      [
+       13.7,
+       5,
+       13.8
+      ],
+      [
+       42.3,
+       5,
+       13.8
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": -29,
+   "y": 8.92,
+   "z": -16.5,
+   "rot": -180,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "argent": 4
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       -29,
+       8,
+       -16.5
+      ],
+      [
+       -29,
+       8,
+       -3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": -42.3,
+   "y": 5.92,
+   "z": 22.2,
+   "rot": -180,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "nom": "Pipe (bruyère)",
+     "categorie": "Objets personnels",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       -42.3,
+       5,
+       22.2
+      ],
+      [
+       -42.3,
+       5,
+       42.3
+      ],
+      [
+       -10.2,
+       5,
+       42.3
+      ],
+      [
+       -10.2,
+       5,
+       22.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": -1.3,
+   "y": 5.92,
+   "z": -7.8,
+   "rot": -90,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "nom": "Monnaie de collection (bronze)",
+     "categorie": "Valeurs et métaux",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       -1.3,
+       5,
+       -7.8
+      ],
+      [
+       13.3,
+       5,
+       -7.8
+      ],
+      [
+       13.3,
+       5,
+       13.8
+      ],
+      [
+       -1.3,
+       5,
+       13.8
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": 2,
+   "y": 5.92,
+   "z": 14.5,
+   "rot": -90,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "argent": 10
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       2,
+       5,
+       14.5
+      ],
+      [
+       39,
+       5,
+       14.5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "garde",
+   "x": 42.3,
+   "y": 5.92,
+   "z": -42.3,
+   "rot": -180,
+   "reglages": {
+    "apparence": 0,
+    "poche": {
+     "argent": 4
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       42.3,
+       5,
+       -42.3
+      ],
+      [
+       42.3,
+       5,
+       -26.7
+      ],
+      [
+       20.7,
+       5,
+       -26.7
+      ],
+      [
+       20.7,
+       5,
+       -42.3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 16.64,
+   "y": 5.92,
+   "z": -0.66,
+   "rot": -66.66,
+   "reglages": {
+    "nom_pnj": "Passant",
+    "repliques": "Le grand hôtel ? Au nord de la place. On n'y entre pas comme ça.",
+    "poche": {
+     "nom": "Jeu de cartes (carton)",
+     "categorie": "Jeux et loisirs",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       16.64,
+       5,
+       -0.66
+      ],
+      [
+       19.56,
+       5,
+       -1.92
+      ],
+      [
+       28.86,
+       5,
+       6.62
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 13.7,
+   "y": 5.92,
+   "z": 13.8,
+   "rot": -90,
+   "reglages": {
+    "nom_pnj": "Lavandière",
+    "repliques": "J'ai compté 2 gardes autour de l'hôtel. Ils ne plaisantent pas.",
+    "poche": {
+     "nom": "Parure de turquoises (turquoise du commerce)",
+     "categorie": "Bijoux",
+     "rarete": 1
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       13.7,
+       5,
+       13.8
+      ],
+      [
+       42.3,
+       5,
+       13.8
+      ],
+      [
+       42.3,
+       5,
+       -7.8
+      ],
+      [
+       13.7,
+       5,
+       -7.8
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 30.94,
+   "y": 5.92,
+   "z": 8.34,
+   "rot": 53,
+   "reglages": {
+    "nom_pnj": "Ouvrier",
+    "repliques": "La porte de l'hôtel est toujours fermée de l'intérieur. Les fenêtres, c'est autre chose.",
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       30.94,
+       5,
+       8.34
+      ],
+      [
+       20.15,
+       5,
+       0.21
+      ],
+      [
+       28.81,
+       5,
+       -4.5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": -38.65,
+   "y": 7.13,
+   "z": -19.49,
+   "rot": -90,
+   "reglages": {
+    "nom_pnj": "Marchande",
+    "repliques": "Il y a une passerelle entre les toits. Les gardes n'y vont jamais.",
+    "poche": {
+     "argent": 12
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       -38.65,
+       6.21,
+       -19.49
+      ],
+      [
+       -13.85,
+       6.21,
+       -19.49
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 42.3,
+   "y": 5.92,
+   "z": -9.2,
+   "rot": 0,
+   "reglages": {
+    "nom_pnj": "Batelier",
+    "repliques": "Les gardes tournent toujours dans le même sens.",
+    "poche": {
+     "nom": "Pipe (écume de mer)",
+     "categorie": "Objets personnels",
+     "rarete": 1
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       42.3,
+       5,
+       -9.2
+      ],
+      [
+       42.3,
+       5,
+       -26.3
+      ],
+      [
+       20.7,
+       5,
+       -26.3
+      ],
+      [
+       20.7,
+       5,
+       -9.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 19.71,
+   "y": 5.92,
+   "z": -37.3,
+   "rot": -180,
+   "reglages": {
+    "nom_pnj": "Livreur",
+    "repliques": "Le pain a encore augmenté.",
+    "poche": {
+     "nom": "Jeu de cartes (carton)",
+     "categorie": "Jeux et loisirs",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       19.71,
+       5,
+       -37.3
+      ],
+      [
+       19.71,
+       5,
+       -14.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 23.4,
+   "y": 6.99,
+   "z": 18.68,
+   "rot": -180,
+   "reglages": {
+    "nom_pnj": "Bourgeoise",
+    "repliques": "Le pain a encore augmenté.",
+    "poche": {
+     "argent": 4
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       23.4,
+       6.07,
+       18.68
+      ],
+      [
+       23.4,
+       6.07,
+       38.82
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 24.77,
+   "y": 5.92,
+   "z": 7.67,
+   "rot": 33.29,
+   "reglages": {
+    "nom_pnj": "Musicien",
+    "repliques": "Belle journée, non ?",
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       24.77,
+       5,
+       7.67
+      ],
+      [
+       24.33,
+       5,
+       7
+      ],
+      [
+       26.43,
+       5,
+       -2.05
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 21.77,
+   "y": 5.92,
+   "z": -2.17,
+   "rot": 171.71,
+   "reglages": {
+    "nom_pnj": "Étudiant",
+    "repliques": "Les gardes tournent toujours dans le même sens.",
+    "poche": {
+     "nom": "Bijou de jais (verre noir)",
+     "categorie": "Bijoux",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       21.77,
+       5,
+       -2.17
+      ],
+      [
+       20.04,
+       5,
+       9.71
+      ],
+      [
+       31.36,
+       5,
+       -1.02
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 25.32,
+   "y": 5.92,
+   "z": -3.99,
+   "rot": 156.24,
+   "reglages": {
+    "nom_pnj": "Couturière",
+    "repliques": "Le pain a encore augmenté.",
+    "poche": {
+     "nom": "Tabatière (bois)",
+     "categorie": "Objets personnels",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       25.32,
+       5,
+       -3.99
+      ],
+      [
+       21.82,
+       5,
+       3.96
+      ],
+      [
+       18.11,
+       5,
+       4.05
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": -10.2,
+   "y": 5.92,
+   "z": 42.3,
+   "rot": 90,
+   "reglages": {
+    "nom_pnj": "Passant",
+    "repliques": "Belle journée, non ?",
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       -10.2,
+       5,
+       42.3
+      ],
+      [
+       -42.3,
+       5,
+       42.3
+      ],
+      [
+       -42.3,
+       5,
+       22.2
+      ],
+      [
+       -10.2,
+       5,
+       22.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 42.3,
+   "y": 5.92,
+   "z": -42.3,
+   "rot": 90,
+   "reglages": {
+    "nom_pnj": "Lavandière",
+    "repliques": "Belle journée, non ?",
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       42.3,
+       5,
+       -42.3
+      ],
+      [
+       20.7,
+       5,
+       -42.3
+      ],
+      [
+       20.7,
+       5,
+       -26.7
+      ],
+      [
+       42.3,
+       5,
+       -26.7
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": -42.3,
+   "y": 5.92,
+   "z": 22.2,
+   "rot": -90,
+   "reglages": {
+    "nom_pnj": "Ouvrier",
+    "repliques": "Belle journée, non ?",
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       -42.3,
+       5,
+       22.2
+      ],
+      [
+       -10.2,
+       5,
+       22.2
+      ],
+      [
+       -10.2,
+       5,
+       42.3
+      ],
+      [
+       -42.3,
+       5,
+       42.3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": -39.11,
+   "y": 6.75,
+   "z": 21.97,
+   "rot": -90,
+   "reglages": {
+    "nom_pnj": "Marchande",
+    "repliques": "On ne vous a jamais vu par ici.",
+    "poche": {
+     "argent": 2
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       -39.11,
+       5.83,
+       21.97
+      ],
+      [
+       -13.39,
+       5.83,
+       21.97
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 42.3,
+   "y": 5.92,
+   "z": 42.3,
+   "rot": 0,
+   "reglages": {
+    "nom_pnj": "Batelier",
+    "repliques": "Je suis pressé, excusez-moi.",
+    "poche": {
+     "argent": 4
+    },
+    "ronde": {
+     "boucle": true,
+     "etapes": [
+      [
+       42.3,
+       5,
+       42.3
+      ],
+      [
+       42.3,
+       5,
+       15.2
+      ],
+      [
+       24.2,
+       5,
+       15.2
+      ],
+      [
+       24.2,
+       5,
+       42.3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 29.68,
+   "y": 5.92,
+   "z": 0.24,
+   "rot": 137.46,
+   "reglages": {
+    "nom_pnj": "Livreur",
+    "repliques": "Les gardes tournent toujours dans le même sens.",
+    "poche": {
+     "nom": "Bijou de jais (verre noir)",
+     "categorie": "Bijoux",
+     "rarete": 0
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       29.68,
+       5,
+       0.24
+      ],
+      [
+       23.43,
+       5,
+       7.05
+      ],
+      [
+       23.86,
+       5,
+       -1.33
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 5.17,
+   "y": 5.92,
+   "z": -8.52,
+   "rot": -90,
+   "reglages": {
+    "nom_pnj": "Bourgeoise",
+    "repliques": "Le pain a encore augmenté.",
+    "poche": {
+     "nom": "Dominos (os)",
+     "categorie": "Jeux et loisirs",
+     "rarete": 1
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       5.17,
+       5,
+       -8.52
+      ],
+      [
+       35.83,
+       5,
+       -8.52
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 30.29,
+   "y": 5.92,
+   "z": 1.13,
+   "rot": -23.14,
+   "reglages": {
+    "nom_pnj": "Musicien",
+    "repliques": "On ne vous a jamais vu par ici.",
+    "poche": {
+     "argent": 4
+    },
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       30.29,
+       5,
+       1.13
+      ],
+      [
+       31.29,
+       5,
+       -1.21
+      ],
+      [
+       18.5,
+       5,
+       2.48
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": -28.46,
+   "y": 8.92,
+   "z": -16.28,
+   "rot": -180,
+   "reglages": {
+    "nom_pnj": "Étudiant",
+    "repliques": "Je suis pressé, excusez-moi.",
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       -28.46,
+       8,
+       -16.28
+      ],
+      [
+       -28.46,
+       8,
+       -3.22
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 19.92,
+   "y": 5.92,
+   "z": -36.06,
+   "rot": -180,
+   "reglages": {
+    "nom_pnj": "Couturière",
+    "repliques": "Je suis pressé, excusez-moi.",
+    "ronde": {
+     "boucle": false,
+     "etapes": [
+      [
+       19.92,
+       5,
+       -36.06
+      ],
+      [
+       19.92,
+       5,
+       -15.44
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "piece": "pnj",
+   "x": 14.15,
+   "y": 16.42,
+   "z": -37,
+   "rot": 91.27,
+   "reglages": {
+    "nom_pnj": "La cible",
+    "repliques": "Qui vous a laissé entrer ?",
+    "poche": {
+     "nom": "Jeu de cartes (nacre)",
+     "categorie": "Jeux et loisirs",
+     "rarete": 2
+    }
+   }
+  }
+ ]
+}

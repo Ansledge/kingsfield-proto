@@ -38,6 +38,11 @@ static func positions_locales(taille: Vector3) -> Array:
 	]
 
 
+# Une pièce peut avoir son milieu à côté de son origine (escalier avec palier).
+static func centre_de(noeud: Node3D) -> Vector3:
+	return noeud.call("centre_poignees") if noeud.has_method("centre_poignees") else Vector3.ZERO
+
+
 static func ids_poignees() -> PackedInt32Array:
 	return PackedInt32Array([0, 1, 2, 4, 5])
 
@@ -50,7 +55,7 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 	var positions := positions_locales(noeud.call("taille_poignees"))
 	var points := PackedVector3Array()
 	for id in ids_poignees():
-		points.append(positions[id])
+		points.append(positions[id] + centre_de(noeud))
 	gizmo.add_handles(points, get_material("poignees", gizmo), ids_poignees())
 
 
@@ -62,7 +67,7 @@ func _get_handle_value(gizmo: EditorNode3DGizmo, _id: int, _secondaire: bool) ->
 		_departs[noeud][2] = maintenant
 		editeur.call("_noter_poses", noeud)
 		return _departs[noeud][0]
-	_departs[noeud] = [noeud.call("taille_poignees"), noeud.global_transform, maintenant]
+	_departs[noeud] = [noeud.call("taille_poignees"), noeud.global_transform, maintenant, centre_de(noeud)]
 	editeur.call("_noter_poses", noeud)
 	return noeud.call("taille_poignees")
 
@@ -89,7 +94,7 @@ func _set_handle(gizmo: EditorNode3DGizmo, id: int, _secondaire: bool, camera: C
 		_: return
 	var base := t0.basis.orthonormalized()
 	var direction: Vector3 = base[axe] * signe
-	var depart: Vector3 = t0.origin + base * (positions_locales(taille0)[id] as Vector3)
+	var depart: Vector3 = t0.origin + base * ((positions_locales(taille0)[id] as Vector3) + (_departs[noeud][3] as Vector3))
 	# Point de l'axe de la poignée le plus proche du rayon de la souris.
 	var origine_rayon := camera.project_ray_origin(ecran)
 	var rayon := camera.project_ray_normal(ecran)

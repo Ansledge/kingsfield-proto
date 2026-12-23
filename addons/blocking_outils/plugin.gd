@@ -179,6 +179,11 @@ func _enter_tree() -> void:
 	nettoyer.tooltip_text = "Recale sur le pas d'aimantation (0,1 m au minimum) les pièces sélectionnées, ou toutes les pièces si rien n'est sélectionné."
 	nettoyer.pressed.connect(_arrondir_pieces)
 	_panneau.add_child(nettoyer)
+	var importer := Button.new()
+	importer.text = "Importer un quartier"
+	importer.tooltip_text = "Ouvre un fichier .json du Générateur de quartiers et en fait une nouvelle scène dans le dossier scenes. Aucune scène existante n'est modifiée."
+	importer.pressed.connect(_choisir_quartier)
+	_panneau.add_child(importer)
 	_xray_bouton = Button.new()
 	_xray_bouton.text = "Vision rayons X (touche X)"
 	_xray_bouton.toggle_mode = true
@@ -259,6 +264,9 @@ func _basculer_grille(actif: bool) -> void:
 
 
 func _exit_tree() -> void:
+	if _fenetre_import != null and is_instance_valid(_fenetre_import):
+		_fenetre_import.queue_free()
+		_fenetre_import = null
 	if _poignees != null:
 		remove_node_3d_gizmo_plugin(_poignees)
 		_poignees = null
@@ -871,6 +879,40 @@ func _enregistrer_annulation(titre: String, pieces: Array, avant: Array, apres: 
 		annuler.add_do_method(self, "_appliquer_etat", pieces[i], apres[i])
 		annuler.add_undo_method(self, "_appliquer_etat", pieces[i], avant[i])
 	annuler.commit_action(false)
+
+
+# ---- Importer un quartier du générateur web ----
+
+const IMPORTEUR := "res://addons/blocking_outils/importeur.gd"
+var _fenetre_import: EditorFileDialog = null
+
+
+func _choisir_quartier() -> void:
+	_arreter()
+	if _fenetre_import == null:
+		_fenetre_import = EditorFileDialog.new()
+		_fenetre_import.title = "Choisir un quartier (.json)"
+		_fenetre_import.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+		_fenetre_import.access = EditorFileDialog.ACCESS_FILESYSTEM
+		_fenetre_import.add_filter("*.json", "Quartier du générateur")
+		_fenetre_import.file_selected.connect(_importer_quartier)
+		EditorInterface.get_base_control().add_child(_fenetre_import)
+		if DirAccess.dir_exists_absolute("res://ExportLevel"):
+			_fenetre_import.current_dir = ProjectSettings.globalize_path("res://ExportLevel")
+	_fenetre_import.popup_file_dialog()
+
+
+# Fabrique la nouvelle scène, puis l'ouvre.
+func _importer_quartier(chemin: String) -> void:
+	var importeur: RefCounted = load(IMPORTEUR).new()
+	var scene: String = importeur.call("importer", chemin)
+	if scene == "":
+		EditorInterface.get_editor_toaster().push_toast("Import impossible : " + str(importeur.get("erreur")), EditorToaster.SEVERITY_ERROR)
+		return
+	EditorInterface.get_resource_filesystem().scan()
+	EditorInterface.open_scene_from_path(scene)
+	print("[Import] %s pièces placées dans %s" % [importeur.get("nombre"), scene])
+	EditorInterface.get_editor_toaster().push_toast("Quartier importé : " + scene.get_file())
 
 
 # Une pièce posée dans une autre (porte, fenêtre, escalier d'une maison) ne se cale pas sur la grille : elle se décollerait du mur.
@@ -2180,7 +2222,7 @@ func _sur_poignee(camera: Camera3D, noeud: Node3D, ecran: Vector2, echelle: floa
 		return false
 	var positions: Array = POIGNEES.positions_locales(noeud.call("taille_poignees"))
 	for id in POIGNEES.ids_poignees():
-		var monde: Vector3 = noeud.global_transform * (positions[id] as Vector3)
+		var monde: Vector3 = noeud.global_transform * ((positions[id] as Vector3) + POIGNEES.centre_de(noeud))
 		if camera.is_position_behind(monde):
 			continue
 		if camera.unproject_position(monde).distance_to(ecran) < 18.0 * echelle:

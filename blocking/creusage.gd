@@ -182,6 +182,10 @@ static func _materiau_des_trous(forme: CSGShape3D) -> void:
                 enfant.set("material", materiau)
 
 
+# Palier plat en haut des escaliers automatiques, contre le mur : on arrive dessus, puis on sort sur le côté.
+const PALIER_ESCALIER := 1.0
+
+
 # Escalier automatique d'une maison : un « Escalier maison » ajouté en enfant du bloc, contre le mur du fond,
 # de l'étage creusé jusqu'au sol de l'étage du dessus. Il est enregistré dans la scène, donc tu peux le bouger à la main.
 # `taille` = taille du bloc (X, hauteur, Z), `epaisseur` = épaisseur des murs.
@@ -209,6 +213,14 @@ static func ajouter_escalier(piece: Node3D, taille: Vector3, epaisseur: float, a
     var longueur: float = nombre * float(escalier.get("profondeur_marche"))
     if longueur > interieur.z:
         escalier.set("profondeur_marche", clampf(interieur.z / nombre, 0.2, 3.0))
+        longueur = nombre * float(escalier.get("profondeur_marche"))
+    # Le palier, si la pièce est assez longue. L'escalier monte alors jusqu'au sol du dessus, et on garde de la place au pied.
+    var hautes := maxi(1, roundi((hauteur_utile + epaisseur) / float(escalier.get("hauteur_marche"))))
+    var palier := minf(PALIER_ESCALIER, interieur.z - 0.7 - hautes * 0.26)
+    if palier >= 0.6:
+        palier = snappedf(palier - 0.049, 0.1)
+        escalier.set("palier", palier)
+        escalier.set("profondeur_marche", clampf(floorf((interieur.z - 0.9 - palier) / hautes * 100.0) / 100.0, 0.26, 0.3))
         longueur = nombre * float(escalier.get("profondeur_marche"))
     var largeur: float = escalier.get("largeur")
     # Contre le mur du fond (côté Z négatif), dans le coin à gauche. L'escalier monte vers ce mur.
