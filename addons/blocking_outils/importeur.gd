@@ -8,6 +8,8 @@ extends RefCounted
 # - Decor : le terrain, les rues, les ponts, les bâtiments fermés...
 # - Decor/Maison1, Maison2... : une maison à visiter, avec ses étages, ses cloisons, ses meubles et son butin.
 # - Decor/Gardes et Decor/Passants.
+# - Decor/SousLaVille : les lampes, les flèches et les objets des égouts et des catacombes.
+# - Decor/Cachettes : des coffres vides, à remplir à la main (Contenu > Equipement).
 
 const DOSSIER := "res://scenes/"
 const SCENES := {
@@ -19,16 +21,19 @@ const SCENES := {
 	"balcon": "res://blocking/balcon.tscn", "corniche": "res://blocking/corniche.tscn", "colonne": "res://blocking/colonne.tscn",
 	"muret": "res://blocking/muret.tscn", "arche": "res://blocking/arche.tscn", "cheminee": "res://blocking/passage.tscn", "atre": "res://blocking/passage.tscn",
 	"escalier_maison": "res://blocking/escalier_maison.tscn", "garde": "res://scenes/garde.tscn", "pnj": "res://scenes/pnj.tscn",
+	"coffre": "res://blocking/coffre_equipement.tscn",
 }
 const NOMS := {
 	"sol_auto": "SolAuto", "plateau": "Plateau", "eau": "Eau", "escalier": "Escalier", "rampe": "Rampe", "rampe_courbe": "RueCourbe", "terrain": "Terrain", "marches": "Marches", "batiment": "Batiment", "toit": "Toit",
 	"passage": "Passage", "mur": "Mur", "pont": "Pont", "echelle": "Echelle", "arbre": "Arbre", "cloison": "Cloison",
 	"porte_maison": "Porte", "fenetre_maison": "Fenetre", "escalier_maison": "EscalierMaison", "garde": "Garde", "pnj": "PNJ",
-	"meuble": "Meuble", "butin": "Butin", "balcon": "Balcon", "corniche": "Corniche", "colonne": "Colonne", "muret": "Muret", "arche": "Arche", "cheminee": "Cheminee", "atre": "Atre",
+	"meuble": "Meuble", "butin": "Butin", "balcon": "Balcon", "corniche": "Corniche", "colonne": "Colonne", "muret": "Muret", "arche": "Arche", "cheminee": "Cheminee", "atre": "Atre", "coffre": "Cachette", "receleur": "Receleur",
 }
+# Les pièces du sous-sol, faites par un script.
+const SOUS_SOL := {"lampe": ["res://blocking/piece_lampe.gd", "Lampe"], "marque": ["res://blocking/piece_marque.gd", "Marque"], "objet_bas": ["res://blocking/piece_objet_bas.gd", "Objet"]}
 const NOMS_MEUBLES := ["Commode", "Tiroir", "Armoire", "CoffreFort"]
 # Ce qui se range dans une maison, et ce qui se fixe sur un étage (la pièce suit l'étage quand on le déplace).
-const DANS_MAISON := ["cloison", "meuble", "butin", "cheminee", "atre"]
+const DANS_MAISON := ["cloison", "meuble", "butin", "cheminee", "atre", "receleur"]
 const SUR_ETAGE := ["porte_maison", "fenetre_maison", "escalier_maison"]
 # Épaisseur de la dalle entre deux étages. Le fichier donne la hauteur jusqu'au plafond : l'escalier doit monter
 # jusqu'au sol du dessus, sinon le joueur bute sur la dalle en haut.
@@ -110,6 +115,8 @@ func construire(donnees: Dictionary) -> Node3D:
 	var passants := _noeud("Passants", decor)
 	var murets := _noeud("Murets", decor)
 	var facades := _noeud("Facades", decor)
+	var cachettes := _noeud("Cachettes", decor)
+	var dessous := _noeud("SousLaVille", decor)
 	for p in pieces:
 		var type := String(p["piece"])
 		if type == "batiment" and bool(p["reglages"].get("maison_creuse", false)):
@@ -121,6 +128,10 @@ func construire(donnees: Dictionary) -> Node3D:
 			parent = passants
 		elif type == "muret":
 			parent = murets
+		elif type == "coffre":
+			parent = cachettes
+		elif SOUS_SOL.has(type):
+			parent = dessous
 		elif type == "colonne":
 			parent = facades
 		elif type in SUR_FACADE:
@@ -135,7 +146,7 @@ func construire(donnees: Dictionary) -> Node3D:
 			if not etage.is_empty():
 				parent = etage["noeud"] if type in SUR_ETAGE else etage["groupe"]
 		_poser(p, parent)
-	for vide in [gardes, passants, murets, facades]:
+	for vide in [gardes, passants, murets, facades, cachettes, dessous]:
 		if vide.get_child_count() == 0:
 			decor.remove_child(vide)
 			vide.free()
@@ -185,6 +196,13 @@ func _ajouter_base(donnees: Dictionary) -> void:
 		noeud.name = nom
 		noeud.set_script(load("res://scripts/horloge.gd" if nom == "Horloge" else "res://scripts/navigation_niveau.gd"))
 		_adopter(noeud, _racine)
+	# Sous la ville, il fait sombre et les lampes éclairent.
+	if donnees.get("sous_sol") is Array and not (donnees["sous_sol"] as Array).is_empty():
+		var sous_sol := Node.new()
+		sous_sol.name = "SousSol"
+		sous_sol.set_script(load("res://scripts/sous_sol.gd"))
+		sous_sol.set("volumes", PackedFloat32Array(donnees["sous_sol"]))
+		_adopter(sous_sol, _racine)
 	var joueur := (load("res://scenes/joueur.tscn") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	joueur.name = "Joueur"
 	var arrivee: Dictionary = donnees.get("arrivee", {"x": 0.0, "y": 5.0, "z": 0.0})
@@ -240,6 +258,13 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 	elif type == "butin":
 		noeud = Area3D.new()
 		noeud.set_script(load("res://scripts/butin.gd"))
+	elif type == "receleur":
+		noeud = Area3D.new()
+		noeud.set_script(load("res://scripts/receleur.gd"))
+	elif SOUS_SOL.has(type):
+		noeud = StaticBody3D.new() if type == "objet_bas" else Node3D.new()
+		noeud.set_script(load(SOUS_SOL[type][0]))
+		nom = String(reglages.get("nom", SOUS_SOL[type][1])).validate_node_name()
 	elif SCENES.has(type):
 		noeud = (load(SCENES[type]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	else:
@@ -265,6 +290,8 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 			pass
 		_:
 			for cle in reglages:
+				if cle == "nom" and SOUS_SOL.has(type):
+					continue
 				noeud.set(cle, _valeur(noeud, cle, reglages[cle]))
 			if type == "passage":
 				noeud.set("creuse_les_blocs", true)
@@ -284,10 +311,14 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 func _valeur(noeud: Node, cle: String, valeur: Variant) -> Variant:
 	if valeur is float and typeof(noeud.get(cle)) == TYPE_INT:
 		return int(valeur)
+	if valeur is String and typeof(noeud.get(cle)) == TYPE_COLOR:
+		return Color.from_string(valeur, Color.GRAY)
 	if valeur is Array and typeof(noeud.get(cle)) == TYPE_PACKED_FLOAT32_ARRAY:
 		return PackedFloat32Array(valeur)
 	if valeur is Array and typeof(noeud.get(cle)) == TYPE_PACKED_INT32_ARRAY:
 		return PackedInt32Array(valeur)
+	if valeur is Array and typeof(noeud.get(cle)) == TYPE_PACKED_STRING_ARRAY:
+		return PackedStringArray(valeur)
 	return valeur
 
 

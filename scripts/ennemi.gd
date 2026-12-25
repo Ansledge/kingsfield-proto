@@ -425,6 +425,7 @@ var _joueur: Node3D
 var _debut_combat_ms := -1
 var _coups_recus := 0
 var _horloge: Node
+var _sous_sol: Node
 var _enquete := 0  # 0 = rien, 1 = il va voir, 2 = il regarde autour
 var _dort := false
 var _lum_cone := 1.0
@@ -814,8 +815,18 @@ func _luminosite() -> float:
 	if _horloge == null or not is_instance_valid(_horloge):
 		_horloge = get_tree().get_first_node_in_group(&"horloge")
 	if _horloge == null:
-		return 1.0
-	return _horloge.call(&"luminosite")
+		return _dans_le_noir(1.0)
+	return _dans_le_noir(_horloge.call(&"luminosite"))
+
+
+# Sous la ville, l'heure ne compte plus : c'est la lampe la plus proche du joueur qui décide.
+func _dans_le_noir(jour: float) -> float:
+	if _sous_sol == null or not is_instance_valid(_sous_sol):
+		_sous_sol = get_tree().get_first_node_in_group(&"sous_sol")
+	if _sous_sol == null:
+		return jour
+	var clarte: float = _sous_sol.call(&"luminosite_du_joueur")
+	return jour if clarte < 0.0 else clarte
 
 
 func _portee_actuelle() -> float:
