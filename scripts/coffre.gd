@@ -233,6 +233,8 @@ func texte_interaction() -> String:
 # Première fois : le coffre s'ouvre et on voit son contenu à l'intérieur.
 # Ensuite : on prend le contenu avec la même touche.
 func interagir(joueur: Node) -> void:
+    # Un habitant qui voit le joueur se servir chez lui donne l'alerte.
+    get_tree().call_group(&"ennemi", &"voir_voler")
     if not _ouvert:
         _ouvrir()
         if joueur.has_method(&"gagner_xp_action"):

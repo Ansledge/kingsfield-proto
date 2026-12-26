@@ -299,6 +299,18 @@ enum Apparence { GARDE, CAPITAINE, GARDIEN_FINAL, CIVIL }
 @export_range(0.5, 15.0, 0.1) var vitesse_fuite := 4.0
 ## (Apparence Civil seulement) Distance maximale à laquelle il repère un garde pour courir vers lui quand il fuit.
 @export_range(2.0, 60.0, 1.0) var distance_fuite_garde := 20.0
+## (Apparence Civil seulement) Coché : s'il surprend le joueur chez lui, il lui dit de partir. Si le joueur reste, revient, ou vole sous ses yeux, il crie et court chercher un garde. Décoché : il sursaute seulement.
+@export var donne_l_alerte := false
+## (Apparence Civil seulement) Temps (secondes) que le joueur peut rester sous ses yeux, après qu'il lui a dit de partir, avant qu'il crie.
+@export_range(1.0, 30.0, 0.5) var delai_depart := 8.0
+## (Apparence Civil seulement) Distance (mètres) à laquelle son cri s'entend. Les gardes qui l'entendent viennent voir.
+@export_range(0.0, 60.0, 1.0) var rayon_cri_civil := 18.0
+## (Apparence Civil seulement) Jusqu'où (mètres) il va chercher un garde quand il donne l'alerte.
+@export_range(5.0, 150.0, 5.0) var distance_course_garde := 70.0
+## (Apparence Civil seulement) Son logis : le centre au sol, la taille et l'angle. Il ne donne l'alerte que si le joueur est dedans. Taille à 0 = il la donne partout, s'il est tout près.
+@export var logis_centre := Vector3.ZERO
+@export var logis_taille := Vector2.ZERO
+@export var logis_angle := 0.0
 ## (Apparence Civil seulement) Quand il fuit : si le joueur s'approche à moins de cette distance, ou se retrouve devant lui, il choisit un nouveau point de fuite.
 @export_range(2.0, 20.0, 0.5) var distance_relance_fuite := 6.0
 ## (Apparence Civil seulement) Ce qu'il dit quand on lui parle (touche d'interaction, de près) : une réplique par ligne, qui défile avec A. Vide = on ne peut pas lui parler. Il ne parle plus à un joueur qui l'a frappé.
@@ -357,6 +369,24 @@ var _civil_prevenu := 0.0  # civil : temps restant pendant lequel il sait que qu
 const DUREE_PREVENU := 10.0
 const DISTANCE_FIN_FUITE := 25.0  # civil : au delà, il se calme au bout de DUREE_FIN_FUITE
 const DUREE_FIN_FUITE := 6.0
+var _temps_sous_yeux := 0.0  # habitant : temps total passé par le joueur sous ses yeux, chez lui, depuis l'avertissement
+var _revu := 0.0  # habitant : la même chose, depuis qu'il l'a aperçu cette fois
+var _averti := -1.0  # habitant : temps écoulé depuis qu'il a dit au joueur de partir (-1 = pas encore)
+var _sorti := false  # habitant : le joueur averti est sorti de chez lui
+var _menace := false  # habitant : il a prévenu qu'il allait appeler la garde
+const DUREE_POUR_SORTIR := 20.0  # après l'avertissement : passé ce temps, revoir le joueur chez lui le fait crier
+const DUREE_RANCUNE := 90.0  # il oublie l'avertissement au bout de ce temps
+const PHRASES_PARTIR: Array[String] = ["Qui êtes-vous ? Sortez de chez moi !", "Dehors ! Tout de suite !", "Vous n'avez rien à faire ici. Partez !", "Sortez d'ici !"]
+const PHRASES_MENACE: Array[String] = ["Partez, ou j'appelle la garde !", "Dernière fois : dehors, ou je crie !"]
+const PHRASES_ENCORE: Array[String] = ["Encore vous !", "Je vous avais dit de partir !"]
+const PHRASES_VOLEUR: Array[String] = ["Au voleur ! À la garde !", "Il me vole ! À la garde !"]
+var _cri_ms := -100000  # civil : moment de son dernier cri
+var _voleur_vu := Vector3.ZERO  # civil : où il a vu le joueur pour la dernière fois
+var _course_temps := 0.0  # civil : depuis combien de temps il cherche un garde
+var _apres_alerte := 0.0  # civil : temps restant à attendre près du garde prévenu, avant de rentrer
+var _appele := false  # garde : un habitant est venu le chercher, il y va en courant
+const VITESSE_APPELE := 3.4
+const DUREE_APPELE := 60.0
 const DISTANCE_PREVENIR := 2.5  # civil : à cette distance d'un garde, il lui donne l'alerte
 const DUREE_OUBLI_SURPRISE := 6.0  # civil : temps sans voir le joueur avant de pouvoir être surpris à nouveau
 var _silhouette: MeshInstance3D
@@ -639,6 +669,9 @@ func est_vivant() -> bool:
 
 # On peut lui parler s'il a quelque chose à dire et que le joueur ne l'a pas frappé.
 func peut_parler() -> bool:
+	# Un habitant qui vient de dire au joueur de partir ne bavarde plus.
+	if _averti >= 0.0:
+		return false
 	return _est_civil() and (repliques.strip_edges() != "" or fichier_dialogue != "") and _etat == Etat.MARCHE and not _maltraite \
 			and not _en_dialogue and not _repere and not _fuite
 
@@ -966,6 +999,10 @@ func _reinitialiser() -> void:
 	_fuite = false
 	_garde_vise = null
 	_a_prevenu = false
+	_appele = false
+	_apres_alerte = 0.0
+	_cri_ms = -100000
+	_oublier_l_intrus()
 	_civil_a_vu = false
 	_civil_prevenu = 0.0
 	_en_dialogue = false
@@ -1043,6 +1080,12 @@ func _physics_process(delta: float) -> void:
 	# Le délai entre deux coups s'écoule en continu, où que soit le joueur.
 	_attente_attaque = maxf(_attente_attaque - delta, 0.0)
 	_civil_prevenu = maxf(_civil_prevenu - delta, 0.0)
+	if _averti >= 0.0:
+		_averti += delta
+		if not _sorti and not _joueur_dans_le_logis():
+			_sorti = true
+		if _averti > DUREE_RANCUNE and not _fuite:
+			_oublier_l_intrus()
 	# Civil déjà surpris : il ne sursaute de nouveau qu'après avoir perdu le joueur de vue un moment.
 	if _surprise_verrouillee and _surprise_restante <= 0.0:
 		var proche := _joueur != null and is_instance_valid(_joueur) \
@@ -1097,6 +1140,8 @@ func _physics_process(delta: float) -> void:
 		# Civil qui vient de sursauter : il reste immobile et regarde le joueur, puis reprend sa vie.
 		if _est_civil() and _surprise_restante > 0.0:
 			_surprise_restante -= delta
+			if donne_l_alerte and _surveiller_l_intrus(vers, delta):
+				return
 			if _surprise_restante <= 0.0:
 				_mettre_a_jour_signal()
 			_arreter()
@@ -1382,7 +1427,8 @@ func _enqueter(delta: float) -> void:
 		_journaliser_recherche(delta)
 	if _enquete == 1:
 		# Sécurité : s'il n'arrive pas à y aller au bout de 15 s, il abandonne.
-		if aller_vers(_enquete_cible, vitesse_enquete, delta):
+		if aller_vers(_enquete_cible, VITESSE_APPELE if _appele else vitesse_enquete, delta):
+			_appele = false
 			_enquete = 2
 			_temps_enquete = 0.0
 			_yaw_enquete = rotation.y
@@ -1394,7 +1440,8 @@ func _enqueter(delta: float) -> void:
 				_balade_cote = [-1.0, 1.0].pick_random()
 				_depart_balade_ms = Time.get_ticks_msec()
 				print("[%s] recherche : arrivé, il se balade dans %.0f m autour (jauge %d %%)" % [name, rayon_balade_recherche, roundi(_suspicion * 100.0)])
-		elif _temps_enquete > 15.0:
+		elif _temps_enquete > (DUREE_APPELE if _appele else 15.0):
+			_appele = false
 			_enquete = 0
 			if _recherche:
 				_suspicion = 0.0
@@ -1555,7 +1602,13 @@ func aller_vers(cible: Vector3, vitesse: float, delta: float) -> bool:
 	var ecart := cible - global_position
 	ecart.y = 0.0
 	var distance := ecart.length()
-	if distance < 0.25:
+	# Juste en dessous ou au dessus (un autre étage), il n'est pas arrivé.
+	var meme_etage := absf(global_position.y - 0.9 - cible.y) < 1.8
+	if distance < 0.25 and meme_etage:
+		_arreter()
+		return true
+	# Quelqu'un est déjà à cette place : il s'arrête à côté.
+	if distance < 1.9 and meme_etage and _place_prise(cible):
 		_arreter()
 		return true
 	# Il suit le chemin de la carte de marche (il contourne les obstacles) ; sans carte, il va tout droit.
@@ -1567,10 +1620,51 @@ func aller_vers(cible: Vector3, vitesse: float, delta: float) -> bool:
 		_arreter()
 		return true
 	var direction := vers_but.normalized() if vers_but.length() > 0.01 else ecart / distance
+	direction = _contourner(direction, cible)
+	direction = _se_decoincer(direction, delta)
 	velocity.x = direction.x * vitesse * _ralentissement
 	velocity.z = direction.z * vitesse * _ralentissement
 	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), vitesse_rotation * delta)
 	return false
+
+
+var _coince_ou := Vector3.ZERO
+var _coince_temps := 0.0
+var _coince_sortie := 0.0
+var _coince_sens := Vector3.ZERO
+
+
+# Il pousse contre un coin de meuble ou un poteau sans avancer : il recule un peu de côté, puis reprend son chemin.
+func _se_decoincer(direction: Vector3, delta: float) -> Vector3:
+	if _coince_sortie > 0.0:
+		_coince_sortie -= delta
+		_coince_temps = 0.0
+		_coince_ou = global_position
+		return _coince_sens
+	if Vector2(global_position.x - _coince_ou.x, global_position.z - _coince_ou.z).length() > 0.15:
+		_coince_ou = global_position
+		_coince_temps = 0.0
+		return direction
+	_coince_temps += delta
+	if _coince_temps < 1.0:
+		return direction
+	if not is_on_wall():
+		# Ses pieds accrochent une couture du sol : on le soulève d'un rien.
+		if velocity.length() > 0.3 and is_on_floor():
+			global_position.y += 0.04
+			_coince_temps = 0.5
+		return direction
+	var normale := get_wall_normal()
+	normale.y = 0.0
+	if normale.length() < 0.1:
+		return direction
+	normale = normale.normalized()
+	var cote := normale.cross(Vector3.UP)
+	if cote.dot(direction) < 0.0:
+		cote = -cote
+	_coince_sens = (normale + cote * 0.8).normalized()
+	_coince_sortie = 0.4
+	return _coince_sens
 
 
 # Le prochain point du chemin vers "cible" (recalculé de temps en temps ou si la cible bouge).
@@ -1665,6 +1759,124 @@ func _prochaine_etape(cible: Vector3) -> Vector3:
 	return _chemin[_chemin_index]
 
 
+# --- Se croiser : gardes et passants ---
+
+var _croisements := {}
+var _traverses: Array[Node3D] = []
+var _temps_contact := 0.0
+var _depart_contact := Vector3.ZERO
+
+
+# Quelqu'un arrive en face, ou se tient sur son chemin : il s'écarte d'un pas, s'il y a la place.
+# Le côté est choisi une seule fois pour les deux (chacun le sien), sinon ils hésitent face à face.
+func _contourner(direction: Vector3, cible: Vector3) -> Vector3:
+	var gene: Node3D = null
+	var pres := 4.0
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre == self or not (autre is CharacterBody3D) or not autre.call(&"est_vivant") or autre in _traverses:
+			continue
+		var vers: Vector3 = autre.global_position - global_position
+		if absf(vers.y) > 1.2:
+			continue
+		vers.y = 0.0
+		var d := vers.length()
+		# Il n'est gênant que s'il est devant, sur sa ligne, et s'ils se rapprochent.
+		if d >= pres or d < 0.05 or vers.dot(direction) <= 0.0 or absf(vers.dot(direction.cross(Vector3.UP))) > 1.05:
+			continue
+		if d > 1.1 and (velocity - (autre as CharacterBody3D).velocity).dot(vers) <= 0.1:
+			continue
+		# Il est pile à l'endroit où il doit aller : inutile de tourner autour.
+		if Vector2(cible.x - autre.global_position.x, cible.z - autre.global_position.z).length() < 0.9:
+			continue
+		gene = autre
+		pres = d
+	if gene == null:
+		return direction
+	# Un petit coude de son chemin est sous les pieds de l'autre : il vise le coude suivant.
+	while _chemin_index < _chemin.size() - 1 and Vector2(_chemin[_chemin_index].x - gene.global_position.x, _chemin[_chemin_index].z - gene.global_position.z).length() < 0.9:
+		_chemin_index += 1
+	var image := Engine.get_physics_frames()
+	var accord: Array = _croisements.get(gene, [])
+	if accord.is_empty() or int(accord[1]) < image:
+		var droite := direction.cross(Vector3.UP).normalized()
+		var decalage := (gene.global_position - global_position).dot(droite)
+		var choix := Vector3.ZERO
+		var note_max := 0.0
+		for cote: Vector3 in [droite, -droite]:
+			if not _place_libre(cote):
+				continue
+			var note := 2.0 + (1.0 if bool(gene.call(&"_place_libre", -cote)) else 0.0)
+			# De préférence du côté où il est déjà le plus dégagé, sinon à droite.
+			if absf(decalage) > 0.2 and cote.dot(droite) * decalage < 0.0:
+				note += 1.5
+			elif cote == droite:
+				note += 0.5
+			if note > note_max:
+				note_max = note
+				choix = cote
+		accord = [choix, 0]
+		(gene.get(&"_croisements") as Dictionary)[self] = [-choix, image + 90]
+	accord[1] = image + 90
+	_croisements[gene] = accord
+	var ecart: Vector3 = accord[0]
+	if ecart == Vector3.ZERO or not _place_libre(ecart):
+		return direction
+	return (direction + ecart * lerpf(1.6, 0.5, clampf((pres - 1.0) / 2.5, 0.0, 1.0))).normalized()
+
+
+func _place_prise(cible: Vector3) -> bool:
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre != self and autre is CharacterBody3D and autre.call(&"est_vivant"):
+			var vers: Vector3 = autre.global_position - cible
+			if Vector2(vers.x, vers.z).length() < 0.8 and absf(vers.y) < 1.8:
+				return true
+	return false
+
+
+# Y a-t-il du sol où marcher, un pas de ce côté ?
+func _place_libre(cote: Vector3) -> bool:
+	if not get_tree().has_meta(&"navmesh_pret"):
+		return true
+	var carte := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(carte) == 0:
+		return true
+	var point := global_position + cote * 0.35
+	var sol := NavigationServer3D.map_get_closest_point_to_segment(carte, point + Vector3.UP * 0.3, point + Vector3.DOWN * 1.6)
+	return Vector2(sol.x - point.x, sol.z - point.z).length() < 0.12
+
+
+# Trop étroit pour s'écarter : au bout d'un moment, ils passent l'un à travers l'autre au lieu de rester bloqués.
+# Jamais entre deux ennemis en chasse, et jamais avec le joueur.
+func _debloquer(voulu: Vector3, delta: float) -> void:
+	for i in range(_traverses.size() - 1, -1, -1):
+		var autre := _traverses[i]
+		if is_instance_valid(autre):
+			var vers := autre.global_position - global_position
+			if Vector2(vers.x, vers.z).length() < 1.1 and absf(vers.y) < 1.9:
+				continue
+			remove_collision_exception_with(autre)
+			(autre as CharacterBody3D).remove_collision_exception_with(self)
+		_traverses.remove_at(i)
+	var bloque_par: Node3D = null
+	if voulu.length() > 0.2:
+		for i in get_slide_collision_count():
+			var corps := get_slide_collision(i).get_collider() as Node3D
+			if corps is CharacterBody3D and corps.is_in_group(&"ennemi") and not (est_en_chasse() and bool(corps.call(&"est_en_chasse"))):
+				bloque_par = corps
+	if bloque_par == null:
+		_temps_contact = maxf(_temps_contact - delta * 0.5, 0.0)
+		return
+	if _temps_contact <= 0.0 or global_position.distance_to(_depart_contact) > 1.0:
+		_depart_contact = global_position
+		_temps_contact = 0.0
+	_temps_contact += delta
+	if _temps_contact >= 1.5:
+		_temps_contact = 0.0
+		_traverses.append(bloque_par)
+		add_collision_exception_with(bloque_par)
+		(bloque_par as CharacterBody3D).add_collision_exception_with(self)
+
+
 # Déplacement avec montée de marche : s'il est bloqué par un obstacle bas (une marche, une petite caisse),
 # il s'élève doucement jusqu'au dessus de l'obstacle, comme le dit la carte de marche.
 # À la descente, il reste collé au sol (pas de petits sauts d'une marche à l'autre).
@@ -1678,6 +1890,7 @@ func _deplacer(delta: float) -> void:
 		velocity.y = 0.0
 	floor_snap_length = hauteur_marche if _montee <= 0.0 else 0.0
 	move_and_slide()
+	_debloquer(voulu, delta)
 	if hauteur_marche <= 0.0 or _montee > 0.0 or voulu.length() < 0.2 or not is_on_floor():
 		return
 	var direction := voulu.normalized()
@@ -1840,7 +2053,9 @@ func _mettre_a_jour_vigilance(vers: Vector3, delta: float) -> void:
 			_civil_a_vu = false
 		elif _suspicion >= 1.0:
 			_suspicion = 0.99
-			if not _civil_a_vu:
+			if donne_l_alerte and _joueur_chez_lui():
+				_surprendre(true)
+			elif not _civil_a_vu:
 				_civil_a_vu = true
 				if vers.length() <= distance_surprise and _civil_prevenu <= 0.0:
 					_surprendre()
@@ -1872,7 +2087,12 @@ func _surprendre(force := false) -> void:
 	_surprise_verrouillee = true
 	_oubli_surprise = DUREE_OUBLI_SURPRISE
 	_surprise_restante = duree_surprise
+	_revu = 0.0
 	_calme_jusqua_ms = Time.get_ticks_msec() + int((duree_surprise + 5.0) * 1000.0)
+	# Un habitant reste sur ses gardes : il ne se laisse pas surprendre deux fois sans réagir.
+	if donne_l_alerte:
+		_calme_jusqua_ms = Time.get_ticks_msec()
+		_dort = false
 	_suspicion = 0.0
 	_civil_a_vu = false
 	if _joueur != null and is_instance_valid(_joueur):
@@ -1898,16 +2118,188 @@ func _commencer_fuite() -> void:
 	_fuite_pos_attente = 0.0
 	_a_prevenu = false
 	_garde_vise = null
+	_course_temps = 0.0
+	_apres_alerte = 0.0
+	if donne_l_alerte:
+		if _joueur != null and is_instance_valid(_joueur):
+			_voleur_vu = _joueur.global_position
+		_crier()
 	_mettre_a_jour_signal()
+
+
+# --- Alerte donnée par un habitant ---
+
+# Il regarde le joueur entré chez lui. D'abord il lui dit de partir, puis il menace, puis il crie.
+# Renvoie vrai quand il vient de donner l'alerte.
+func _surveiller_l_intrus(vers: Vector3, delta: float) -> bool:
+	if not _joueur_chez_lui():
+		# Le joueur est parti : il se calme vite.
+		_surprise_restante = minf(_surprise_restante, 1.0)
+		return false
+	if not _voit_le_joueur(vers):
+		return false
+	_surprise_restante = maxf(_surprise_restante, 2.0)
+	_voleur_vu = _joueur.global_position
+	_revu += delta
+	if _averti < 0.0:
+		# Un court instant de surprise, puis il parle.
+		if _revu >= 0.5:
+			_averti = 0.0
+			_sorti = false
+			_menace = false
+			_temps_sous_yeux = 0.0
+			_dire(PHRASES_PARTIR.pick_random())
+		return false
+	_temps_sous_yeux += delta
+	# Averti, il est revenu, ou il traîne encore là : plus de deuxième chance.
+	var deja_dit := _sorti or _averti > DUREE_POUR_SORTIR
+	if (deja_dit and _revu >= 1.0 and _revu < _averti - 0.5) or _temps_sous_yeux >= delai_depart:
+		_dire(PHRASES_ENCORE.pick_random() if deja_dit and _revu < _averti - 0.5 else "À la garde !")
+		_commencer_fuite()
+		return true
+	if not _menace and _temps_sous_yeux >= delai_depart * 0.5:
+		_menace = true
+		_dire(PHRASES_MENACE.pick_random())
+	return false
+
+
+func _oublier_l_intrus() -> void:
+	_averti = -1.0
+	_sorti = false
+	_menace = false
+	_temps_sous_yeux = 0.0
+
+
+# Appelé quand le joueur vole (il ouvre un meuble, prend un objet, fait une poche) : s'il le voit faire, il crie tout de suite.
+func voir_voler() -> void:
+	if not donne_l_alerte or not _est_civil() or _etat == Etat.MORT or _fuite or _dort or not _joueur_chez_lui():
+		return
+	var vers := _joueur.global_position - global_position
+	vers.y = 0.0
+	if not _voit_le_joueur(vers):
+		return
+	_dire(PHRASES_VOLEUR.pick_random())
+	_commencer_fuite()
+
+
+# Sa phrase s'affiche en bas de l'écran, même si le joueur lui tourne le dos.
+func _dire(phrase: String) -> void:
+	if _joueur != null and _joueur.has_method(&"annoncer"):
+		_joueur.call(&"annoncer", "%s : « %s »" % [nom_pnj, phrase])
+
+
+# Le joueur est-il dans son logis, au même étage ou presque ? (Sans logis réglé : tout près de lui.)
+func _joueur_chez_lui() -> bool:
+	return _joueur_dans_le_logis() and absf(_joueur.global_position.y - global_position.y) <= 4.0
+
+
+func _joueur_dans_le_logis() -> bool:
+	if _joueur == null or not is_instance_valid(_joueur):
+		return false
+	var ecart := _joueur.global_position - global_position
+	if logis_taille == Vector2.ZERO:
+		return ecart.length() <= distance_surprise
+	var local := (_joueur.global_position - logis_centre).rotated(Vector3.UP, -logis_angle)
+	return absf(local.x) <= logis_taille.x * 0.5 and absf(local.z) <= logis_taille.y * 0.5
+
+
+func _crier() -> void:
+	_cri_ms = Time.get_ticks_msec()
+	_bruit_ennemi(rayon_cri_civil, "À la garde !")
+
+
+# Le garde qu'il peut rejoindre le plus vite à pied, sans passer tout près du joueur. Il n'a pas besoin de le voir : il connaît son quartier.
+func _trouver_garde_a_pied() -> Node3D:
+	var carte := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(carte) == 0:
+		return null
+	var candidats: Array[Node3D] = []
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre == self or not (autre is Node3D) or not autre.has_method(&"appeler") or not autre.call(&"est_vivant") or autre.call(&"_est_civil"):
+			continue
+		if (autre as Node3D).global_position.distance_to(global_position) <= distance_course_garde:
+			candidats.append(autre)
+	candidats.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
+	var depart := NavigationServer3D.map_get_closest_point_to_segment(carte, global_position, global_position + Vector3.DOWN * 1.4)
+	var meilleur: Node3D = null
+	var meilleure_longueur := distance_course_garde * 1.6
+	for garde in candidats.slice(0, 8):
+		if garde.global_position.distance_to(global_position) >= meilleure_longueur:
+			break
+		var chemin := NavigationServer3D.map_get_path(carte, depart, garde.global_position + Vector3.DOWN * 0.9, true)
+		if chemin.is_empty() or chemin[-1].distance_to(garde.global_position + Vector3.DOWN * 0.9) > 2.0:
+			continue
+		var longueur := 0.0
+		var libre := true
+		for i in range(1, chemin.size()):
+			longueur += chemin[i].distance_to(chemin[i - 1])
+			if _joueur != null and is_instance_valid(_joueur) and longueur < 25.0:
+				var pieds := _joueur.global_position + Vector3.DOWN * 0.9
+				if Geometry3D.get_closest_point_to_segment(pieds, chemin[i - 1], chemin[i]).distance_to(pieds) < 1.6:
+					libre = false
+					break
+		if libre and longueur < meilleure_longueur:
+			meilleur = garde
+			meilleure_longueur = longueur
+	return meilleur
+
+
+# Garde : un habitant vient de lui dire où il a vu le voleur. Il y court et il cherche, mais il doit le repérer lui-même.
+func appeler(point: Vector3) -> void:
+	if _etat == Etat.MORT or _repere or _est_civil():
+		return
+	print("[%s] appelé par un habitant : il va voir à %.0f m" % [name, global_position.distance_to(point)])
+	_dort = false
+	_appele = true
+	_suspicion = jauge_depart_recherche
+	_recherche = true
+	_enquete = 1
+	_enquete_cible = point
+	_temps_enquete = 0.0
+	_mettre_a_jour_signal()
+
+
+# L'habitant est arrivé près du garde : il l'envoie chez lui, avec les gardes tout proches.
+func _prevenir(garde: Node3D) -> void:
+	_cri_ms = Time.get_ticks_msec()
+	for autre in get_tree().get_nodes_in_group(&"ennemi"):
+		if autre is Node3D and autre.has_method(&"appeler") \
+				and (autre == garde or (autre as Node3D).global_position.distance_to(garde.global_position) < 10.0):
+			autre.call(&"appeler", _voleur_vu)
 
 
 func _fuir(vers: Vector3, delta: float) -> void:
 	_ralentissement = 1.0
+	if donne_l_alerte:
+		_course_temps += delta
+		# Il a prévenu un garde : il reste là un moment, puis il rentre chez lui.
+		if _apres_alerte > 0.0 and vers.length() > distance_relance_fuite:
+			_apres_alerte -= delta
+			if _apres_alerte <= 0.0:
+				_fuite = false
+				_oublier_l_intrus()
+				_calme_jusqua_ms = Time.get_ticks_msec() + 3000
+				_mettre_a_jour_signal()
+			_arreter()
+			_deplacer(delta)
+			return
+		if not _a_prevenu:
+			if _voit_le_joueur(vers):
+				_voleur_vu = _joueur.global_position
+			# Tant qu'il n'a trouvé personne, il continue d'appeler.
+			if Time.get_ticks_msec() - _cri_ms > 4000:
+				_crier()
+			if _course_temps > 60.0:
+				_a_prevenu = true
+				_garde_vise = null
+				_fuite_but_ok = false
 	# Il se calme quand le joueur est loin depuis un moment.
-	if vers.length() > DISTANCE_FIN_FUITE:
+	if vers.length() > DISTANCE_FIN_FUITE and not (donne_l_alerte and _garde_vise != null):
 		_fuite_loin += delta
 		if _fuite_loin >= DUREE_FIN_FUITE:
 			_fuite = false
+			_oublier_l_intrus()
 			_garde_vise = null
 			_arreter()
 			_deplacer(delta)
@@ -1930,7 +2322,7 @@ func _fuir(vers: Vector3, delta: float) -> void:
 	# Tant qu'il n'a pas prévenu de garde, il regarde de temps en temps s'il en voit un.
 	if not _a_prevenu and _garde_vise == null and _fuite_garde_attente <= 0.0:
 		_fuite_garde_attente = 1.0
-		var garde := _trouver_garde()
+		var garde := _trouver_garde_a_pied() if donne_l_alerte else _trouver_garde()
 		if garde != null:
 			_garde_vise = garde
 			_fuite_but_ok = true
@@ -1940,9 +2332,13 @@ func _fuir(vers: Vector3, delta: float) -> void:
 			var ecart := _fuite_but - global_position
 			ecart.y = 0.0
 			# Arrivé près du garde : il lui donne l'alerte, puis continue de fuir le joueur.
-			if ecart.length() <= DISTANCE_PREVENIR:
+			if ecart.length() <= DISTANCE_PREVENIR and absf(_fuite_but.y - global_position.y) < 2.0:
 				_a_prevenu = true
-				_garde_vise.call(&"_etre_alerte")
+				if donne_l_alerte:
+					_prevenir(_garde_vise)
+					_apres_alerte = 12.0
+				else:
+					_garde_vise.call(&"_etre_alerte")
 				_garde_vise = null
 				_fuite_but_ok = false
 		else:
@@ -2081,6 +2477,7 @@ func _etre_alerte() -> void:
 	if not _repere:
 		_bruit_ennemi(rayon_cri_alerte, "cri d'alerte")
 	_repere = true
+	_appele = false
 	_temps_signal_alerte = 0.0
 	_dort = false
 	_enquete = 0
@@ -2267,8 +2664,8 @@ func _rafraichir_icone() -> void:
 		texte = ""
 	elif _est_civil():
 		# Un civil n'affiche un signe que lorsqu'il est surpris ; sinon il regarde le joueur tranquillement.
-		if _fuite:
-			texte = "!"
+		if _fuite and _apres_alerte <= 0.0:
+			texte = "À la garde !" if Time.get_ticks_msec() - _cri_ms < 1800 else "!"
 			couleur = Color(1.0, 0.2, 0.15)
 		elif _surprise_restante > 0.0:
 			texte = "?!"
@@ -2313,7 +2710,7 @@ func _rafraichir_icone() -> void:
 		_signal.text = texte
 		_signal.modulate = couleur
 		_signal.no_depth_test = icone_a_travers_murs and texte != "z z"
-	_mettre_a_jour_icone_bord(texte, couleur)
+	_mettre_a_jour_icone_bord("!" if texte == "À la garde !" else texte, couleur)
 
 
 # Vrai si un mur se trouve entre la caméra du joueur et la tête de l'ennemi (les ennemis ne comptent pas).

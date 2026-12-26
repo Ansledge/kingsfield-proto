@@ -93,13 +93,13 @@ func _lister_formes(racine: Node) -> Array[Node]:
 	return liste
 
 
-# Les coffres : corps fixes avec le script des coffres (ils sont ignorés par la liste ci-dessus).
+# Les coffres et les meubles à fouiller : corps fixes avec le script des coffres ou des meubles (ils sont ignorés par la liste ci-dessus).
 func _lister_coffres(racine: Node) -> Array[Node]:
 	var liste: Array[Node] = []
 	for enfant in racine.get_children():
 		if enfant is StaticBody3D:
 			var script := enfant.get_script() as Script
-			if script != null and script.resource_path.ends_with("coffre.gd"):
+			if script != null and (script.resource_path.ends_with("coffre.gd") or script.resource_path.ends_with("meuble.gd")):
 				liste.append(enfant)
 		liste.append_array(_lister_coffres(enfant))
 	return liste

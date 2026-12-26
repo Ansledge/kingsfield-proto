@@ -9,6 +9,7 @@ extends RefCounted
 # - Decor/Maison1, Maison2... : une maison à visiter, avec ses étages, ses cloisons, ses meubles et son butin.
 # - Decor/Gardes et Decor/Passants.
 # - Decor/SousLaVille : les lampes, les flèches et les objets des égouts et des catacombes.
+# - Decor/Couvertures : les objets des rues derrière lesquels on se cache.
 # - Decor/Cachettes : des coffres vides, à remplir à la main (Contenu > Equipement).
 
 const DOSSIER := "res://scenes/"
@@ -49,6 +50,7 @@ var nombre := 0
 var _racine: Node3D
 var _compteurs := {}
 var _editables: Array[Node] = []
+var _pieces_lues: Array = []   # les pièces du fichier, pour retrouver la maison d'un habitant
 
 
 # Lit le fichier, construit la scène et l'enregistre. Renvoie le chemin de la nouvelle scène, ou "" (voir « erreur »).
@@ -91,6 +93,7 @@ func construire(donnees: Dictionary) -> Node3D:
 	_ajouter_base(donnees)
 	var decor := _noeud("Decor", _racine)
 	var pieces: Array = donnees["pieces"]
+	_pieces_lues = pieces
 
 	# 1. Les étages des maisons à visiter : un groupe par maison (même emprise au sol).
 	var maisons := {}
@@ -117,6 +120,7 @@ func construire(donnees: Dictionary) -> Node3D:
 	var facades := _noeud("Facades", decor)
 	var cachettes := _noeud("Cachettes", decor)
 	var dessous := _noeud("SousLaVille", decor)
+	var groupes := {}   # des objets rangés à part, par exemple « Couvertures »
 	for p in pieces:
 		var type := String(p["piece"])
 		if type == "batiment" and bool(p["reglages"].get("maison_creuse", false)):
@@ -130,6 +134,11 @@ func construire(donnees: Dictionary) -> Node3D:
 			parent = murets
 		elif type == "coffre":
 			parent = cachettes
+		elif SOUS_SOL.has(type) and p["reglages"].has("groupe"):
+			var nom_groupe := String(p["reglages"]["groupe"]).validate_node_name()
+			if not groupes.has(nom_groupe):
+				groupes[nom_groupe] = _noeud(nom_groupe, decor)
+			parent = groupes[nom_groupe]
 		elif SOUS_SOL.has(type):
 			parent = dessous
 		elif type == "colonne":
@@ -290,7 +299,7 @@ func _poser(p: Dictionary, parent: Node3D, nom_voulu := "") -> Node3D:
 			pass
 		_:
 			for cle in reglages:
-				if cle == "nom" and SOUS_SOL.has(type):
+				if (cle == "nom" or cle == "groupe") and SOUS_SOL.has(type):
 					continue
 				noeud.set(cle, _valeur(noeud, cle, reglages[cle]))
 			if type == "passage":
@@ -338,12 +347,33 @@ func _regler_meuble(noeud: Node3D, reglages: Dictionary) -> void:
 	noeud.set("lot", lot)
 
 
+# La maison où il habite : celle dont les murs l'entourent.
+func _regler_logis(noeud: Node3D) -> void:
+	noeud.set("donne_l_alerte", true)
+	for p in _pieces_lues:
+		var r: Dictionary = p.get("reglages", {})
+		if p["piece"] != "batiment" or not r.get("maison_creuse", false):
+			continue
+		var angle := deg_to_rad(float(p.get("rot", 0.0)))
+		var centre := Vector3(p["x"], p["y"], p["z"])
+		var local := (noeud.position - centre).rotated(Vector3.UP, -angle)
+		if absf(local.x) < float(r["largeur"]) * 0.5 and absf(local.z) < float(r["profondeur"]) * 0.5 \
+				and local.y > 0.0 and local.y < float(r["hauteur"]):
+			noeud.set("logis_centre", centre)
+			noeud.set("logis_taille", Vector2(r["largeur"], r["profondeur"]))
+			noeud.set("logis_angle", angle)
+			return
+
+
 func _regler_personnage(noeud: Node3D, reglages: Dictionary) -> void:
 	if reglages.has("apparence"):
 		noeud.set("apparence", int(reglages["apparence"]))
 	if reglages.has("nom_pnj"):
 		noeud.set("nom_pnj", reglages["nom_pnj"])
 		noeud.set("repliques", reglages.get("repliques", ""))
+		# Un habitant (il fait des pauses chez lui) : s'il surprend le joueur dans son logis, il crie et va chercher un garde.
+		if reglages.has("ronde") and reglages["ronde"].has("pause"):
+			_regler_logis(noeud)
 	if reglages.has("poche"):
 		var poche: Dictionary = reglages["poche"]
 		if poche.has("argent"):
@@ -367,10 +397,33 @@ func _regler_personnage(noeud: Node3D, reglages: Dictionary) -> void:
 	_editables.append(noeud)
 	point.comportement = PointRoutine.Comportement.PATROUILLE
 	point.boucle = bool(reglages["ronde"]["boucle"])
+	# Dans les maisons : combien de temps il s'arrête, et de quel côté il regarde à chaque étape.
+	var regards: Array = reglages["ronde"].get("regards", [])
+	if reglages["ronde"].has("pause"):
+		point.pause_patrouille = float(reglages["ronde"]["pause"])
+	if not regards.is_empty() and regards[0] != null:
+		point.rotation.y = deg_to_rad(float(regards[0])) - noeud.rotation.y
+		point.regarder_fleche_patrouille = true
 	var inverse := (noeud.transform * point.transform).affine_inverse()
 	var etapes: Array = reglages["ronde"]["etapes"]
 	for i in range(1, etapes.size()):
 		var etape := EtapePatrouille.new()
 		etape.name = "Etape" + str(i)
 		etape.position = inverse * (Vector3(etapes[i][0], etapes[i][1], etapes[i][2]) + Vector3.UP * 0.05)
+		if reglages["ronde"].has("pause"):
+			etape.pause = float(reglages["ronde"]["pause"])
+		if i < regards.size() and regards[i] != null:
+			etape.regarder_dans_le_sens_de_la_fleche = true
+			etape.basis = inverse.basis * Basis(Vector3.UP, deg_to_rad(float(regards[i])))
 		_adopter(etape, point)
+	# La nuit, il va dormir : un deuxième point, à son heure.
+	if reglages["ronde"].has("nuit"):
+		var nuit: Dictionary = reglages["ronde"]["nuit"]
+		point.heure = float(nuit["fin"])
+		var lit := PointRoutine.new()
+		lit.name = "Nuit"
+		lit.heure = float(nuit["debut"])
+		lit.comportement = PointRoutine.Comportement.SOMMEIL
+		lit.position = noeud.transform.affine_inverse() * (Vector3(nuit["p"][0], nuit["p"][1], nuit["p"][2]) + Vector3.UP * 0.05)
+		lit.rotation.y = deg_to_rad(float(nuit["rot"])) - noeud.rotation.y
+		_adopter(lit, noeud)

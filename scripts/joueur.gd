@@ -2227,6 +2227,7 @@ const COULEURS_RARETE := [Color(0.62, 0.6, 0.58), Color(0.85, 0.88, 0.92), Color
 
 
 func ramasser_butin(nom: String, categorie: String, rarete: int, valeur: int) -> void:
+	get_tree().call_group(&"ennemi", &"voir_voler")
 	_butin_compteur += 1
 	if butin_sac.has(nom):
 		butin_sac[nom]["nombre"] += 1

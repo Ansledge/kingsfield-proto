@@ -66,7 +66,8 @@ func _ready() -> void:
 # Une porte normale fermée s'ouvre quand un ennemi (réveillé, vivant) arrive près d'elle.
 # Les portes à interrupteur, à clé, secrètes et fermées de l'intérieur restent fermées pour eux.
 func _physics_process(_delta: float) -> void:
-    if Engine.is_editor_hint() or _ouverte or type_porte != TypePorte.NORMALE or distance_ouverture_ennemi <= 0.0:
+    var de_l_interieur := type_porte == TypePorte.FERMEE_INTERIEUR
+    if Engine.is_editor_hint() or _ouverte or (type_porte != TypePorte.NORMALE and not de_l_interieur) or distance_ouverture_ennemi <= 0.0:
         return
     var a := to_global(Vector3.ZERO)
     var b := to_global(Vector3(largeur, 0.0, 0.0))
@@ -74,6 +75,9 @@ func _physics_process(_delta: float) -> void:
         if ennemi.get(&"_etat") == 4 or ennemi.get(&"_dort") == true:
             continue
         var pos: Vector3 = ennemi.global_position
+        # Fermée de l'intérieur : seul un habitant qui court donner l'alerte l'ouvre, et seulement depuis le dedans.
+        if de_l_interieur and (ennemi.get(&"_fuite") != true or to_local(pos).z < 0.0):
+            continue
         if absf(pos.y - global_position.y) > hauteur * 0.5 + 0.5:
             continue
         var plat := Vector2(pos.x, pos.z)
